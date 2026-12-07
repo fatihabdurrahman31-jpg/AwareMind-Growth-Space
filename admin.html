@@ -119,11 +119,12 @@
       <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 id="form-heading" class="font-extrabold text-lg text-[var(--ink-navy)]">Tambah / Edit Produk Digital</h2>
-            <p class="text-xs text-[var(--ink-muted)] mt-0.5">Unggah file PDF langsung atau tempel tautan akses (`/copy` Docs/Sheets, Template Link Canva, atau link Notion).</p>
+            <h2 id="form-heading" class="font-extrabold text-lg text-[var(--ink-navy)]">Tambah Produk Baru</h2>
+            <p class="text-xs text-[var(--ink-muted)] mt-0.5">Isi data produk baru di bawah lalu klik Simpan, atau klik <strong>Edit / Isi Link</strong> pada daftar produk untuk mengubah produk lama.</p>
           </div>
-          <button type="button" onclick="resetForm()" class="px-3 py-1.5 rounded-full bg-[var(--bg-subtle)] text-[var(--brand-royal)] text-xs font-bold">Reset Form</button>
+          <button type="button" onclick="startNewProduct()" class="px-3.5 py-2 rounded-full bg-[var(--brand-royal)] text-white text-xs font-bold hover:opacity-90">+ Tambah Produk Baru</button>
         </div>
+        <div id="product-form-status" class="hidden px-4 py-2.5 rounded-xl text-xs font-semibold"></div>
 
         <form onsubmit="saveProduct(event)" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
           <div>
@@ -132,7 +133,7 @@
           </div>
           <div>
             <label class="font-bold block mb-1 text-[var(--ink-navy)]">Ruang Pertumbuhan</label>
-            <select id="p-space" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white font-semibold">
+            <select id="p-space" onchange="autoSuggestId()" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white font-semibold">
               <option value="Self Space">01. Self Space</option>
               <option value="Interpersonal">02. Interpersonal</option>
               <option value="Brain Boost">03. Brain Boost</option>
@@ -155,7 +156,7 @@
           </div>
           <div class="sm:col-span-2">
             <label class="font-bold block mb-1 text-[var(--ink-navy)]">Link Akses Produk (Google Docs /copy, Sheets /copy, Canva Template, Notion)</label>
-            <input id="p-url" type="url" placeholder="https://docs.google.com/.../copy atau https://canva.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white" />
+            <input id="p-url" type="text" placeholder="https://docs.google.com/.../copy atau https://canva.com/..." class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white" />
           </div>
           <div>
             <label class="font-bold block mb-1 text-[var(--ink-navy)]">Atau Upload File PDF Langsung</label>
@@ -171,9 +172,7 @@
           </div>
           <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-hairline)]">
             <span class="text-[11px] text-[var(--ink-muted)]">Pastikan akses Google Docs/Sheets sudah diatur <em>Anyone with the link can view</em>.</span>
-            <button type="submit" class="px-6 py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-xs sm:text-sm hover:bg-[var(--brand-royal-dark)] shadow-sm">
-              Simpan &amp; Tayangkan ke Web
-            </button>
+            <button id="btn-save-product" type="submit" class="px-6 py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-xs sm:text-sm hover:bg-[var(--brand-royal-dark)] shadow-sm">Simpan &amp; Tayangkan ke Web</button>
           </div>
         </form>
       </div>
@@ -354,25 +353,76 @@
       updateKPIs();
     }
 
+    let isEditingMode = false;
+    const SPACE_PREFIX = {
+      "Self Space": "ss",
+      "Interpersonal": "ip",
+      "Brain Boost": "bb",
+      "Money Wise": "mw",
+      "Future Ready": "fr",
+      "Create": "cr"
+    };
+
+    function nextProductId(space) {
+      const prefix = SPACE_PREFIX[space] || "pr";
+      let n = 1;
+      while (demoProducts.some(x => x.id === `${prefix}-${n}`)) n++;
+      return `${prefix}-${n}`;
+    }
+
+    function autoSuggestId() {
+      if (isEditingMode) return;
+      const space = document.getElementById("p-space").value;
+      document.getElementById("p-id").value = nextProductId(space);
+    }
+
+    function showProductStatus(msg, isError = false) {
+      const box = document.getElementById("product-form-status");
+      if (!box) return;
+      box.textContent = msg;
+      box.className = isError
+        ? "px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--coral-soft)] text-[var(--coral-alert)]"
+        : "px-4 py-2.5 rounded-xl text-xs font-semibold bg-[var(--teal-soft)] text-[var(--teal-ok)]";
+    }
+
     function editProduct(id) {
       const p = demoProducts.find(x => x.id === id);
       if (!p) return;
+      isEditingMode = true;
       document.getElementById("form-heading").textContent = `Edit Produk: ${p.title}`;
       document.getElementById("p-id").value = p.id;
+      document.getElementById("p-id").readOnly = true;
       document.getElementById("p-space").value = p.space;
       document.getElementById("p-title").value = p.title;
       document.getElementById("p-price").value = p.price;
-      document.getElementById("p-fmt").value = p.format_label;
+      document.getElementById("p-fmt").value = p.format_label || "PDF Interaktif / Canva";
       document.getElementById("p-url").value = p.access_url || "";
       document.getElementById("p-desc").value = p.description || p.desc || "";
+      document.getElementById("p-file").value = "";
+      document.getElementById("p-banner").value = "";
+      showProductStatus(`Sedang mengedit "${p.title}". Ubah link/isi lalu klik Simpan & Tayangkan ke Web.`);
       window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast(`Mengedit "${p.title}". Tempel link /copy atau unggah PDF lalu klik Simpan.`);
+      showToast(`Mengedit "${p.title}".`);
+    }
+
+    function startNewProduct() {
+      isEditingMode = false;
+      document.getElementById("form-heading").textContent = "Tambah Produk Baru";
+      document.getElementById("p-id").readOnly = false;
+      const space = document.getElementById("p-space").value || "Self Space";
+      document.getElementById("p-id").value = nextProductId(space);
+      ["p-title", "p-url", "p-desc", "p-file", "p-banner"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      document.getElementById("p-price").value = "8000";
+      document.getElementById("p-fmt").value = "PDF Interaktif / Canva";
+      showProductStatus("Mode Tambah Produk Baru siap. Kode produk sudah dibuat otomatis—tinggal isi judul, harga, dan link lalu Simpan.");
+      document.getElementById("p-title").focus();
     }
 
     function resetForm() {
-      document.getElementById("form-heading").textContent = "Tambah / Edit Produk Digital";
-      ["p-id", "p-title", "p-url", "p-desc"].forEach(id => document.getElementById(id).value = "");
-      document.getElementById("p-price").value = "8000";
+      startNewProduct();
     }
 
     async function loadLiveAdminData() {
@@ -396,46 +446,74 @@
         if (wa) document.getElementById("set-wa").value = wa.value;
         if (dn) document.getElementById("set-dana").value = dn.value;
       }
-      renderProducts(); renderOrders();
+      renderProducts(); renderOrders(); autoSuggestId();
+      if (!isEditingMode && !document.getElementById("p-id").value.trim()) {
+        autoSuggestId();
+      }
     }
 
     async function saveProduct(e) {
       e.preventDefault();
+      const saveBtn = document.getElementById("btn-save-product");
+      const space = document.getElementById("p-space").value;
+      const prodId = (document.getElementById("p-id").value || "").trim() || nextProductId(space);
+      const rawUrl = (document.getElementById("p-url").value || "").trim();
+      const normalizedUrl = rawUrl && !/^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith("file://") ? "https://" + rawUrl : rawUrl;
       const item = {
-        id: document.getElementById("p-id").value.trim(),
-        space: document.getElementById("p-space").value,
+        id: prodId,
+        space,
         title: document.getElementById("p-title").value.trim(),
-        price: parseInt(document.getElementById("p-price").value, 10),
-        format_label: document.getElementById("p-fmt").value.trim(),
-        access_url: document.getElementById("p-url").value.trim() || (document.getElementById("p-file").files[0] ? "file://" + document.getElementById("p-file").files[0].name : ""),
+        price: parseInt(document.getElementById("p-price").value, 10) || 0,
+        format_label: document.getElementById("p-fmt").value.trim() || "PDF Interaktif / Canva",
+        access_url: normalizedUrl || (document.getElementById("p-file").files[0] ? "file://" + document.getElementById("p-file").files[0].name : ""),
         desc: document.getElementById("p-desc").value.trim()
       };
-      if (sb) {
-        let accessUrl = item.access_url;
-        let bannerUrl = "";
-        const fPdf = document.getElementById("p-file").files[0];
-        const fBan = document.getElementById("p-banner").files[0];
-        if (fPdf) {
-          const p = `${Date.now()}_${fPdf.name}`;
-          const { error: e1 } = await sb.storage.from("product-files").upload(p, fPdf);
-          if (!e1) accessUrl = sb.storage.from("product-files").getPublicUrl(p).data.publicUrl;
-        }
-        if (fBan) {
-          const p = `${Date.now()}_${fBan.name}`;
-          const { error: e2 } = await sb.storage.from("product-banners").upload(p, fBan);
-          if (!e2) bannerUrl = sb.storage.from("product-banners").getPublicUrl(p).data.publicUrl;
-        }
-        const payload = { id: item.id, space: item.space, title: item.title, price: item.price, format_label: item.format_label, description: item.desc, access_url: accessUrl };
-        if (bannerUrl) payload.banner_url = bannerUrl;
-        const { error } = await sb.from("products").upsert(payload);
-        if (error) { showToast("Gagal simpan ke Supabase: " + error.message); return; }
-        await loadLiveAdminData(); resetForm(); showToast("Produk tersimpan langsung ke Supabase!"); return;
+      if (!item.title) {
+        showProductStatus("Judul produk wajib diisi.", true);
+        return;
       }
-      const idx = demoProducts.findIndex(x => x.id === item.id);
-      if (idx >= 0) demoProducts[idx] = item; else demoProducts.unshift(item);
-      resetForm();
-      renderProducts();
-      showToast(`Produk "${item.title}" berhasil disimpan & tayang!`);
+      if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Menyimpan..."; }
+      try {
+        if (sb) {
+          let accessUrl = item.access_url;
+          let bannerUrl = "";
+          const fPdf = document.getElementById("p-file").files[0];
+          const fBan = document.getElementById("p-banner").files[0];
+          if (fPdf) {
+            const p = `${Date.now()}_${fPdf.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+            const { error: e1 } = await sb.storage.from("product-files").upload(p, fPdf);
+            if (e1) { showProductStatus("Gagal unggah file PDF: " + e1.message, true); return; }
+            accessUrl = sb.storage.from("product-files").getPublicUrl(p).data.publicUrl;
+          }
+          if (fBan) {
+            const p = `${Date.now()}_${fBan.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+            const { error: e2 } = await sb.storage.from("product-banners").upload(p, fBan);
+            if (e2) { showProductStatus("Gagal unggah banner: " + e2.message, true); return; }
+            bannerUrl = sb.storage.from("product-banners").getPublicUrl(p).data.publicUrl;
+          }
+          const payload = { id: item.id, space: item.space, title: item.title, price: item.price, format_label: item.format_label, description: item.desc, access_url: accessUrl, is_active: true };
+          if (bannerUrl) payload.banner_url = bannerUrl;
+          const { error } = await sb.from("products").upsert(payload);
+          if (error) {
+            showProductStatus("Gagal simpan ke Supabase: " + error.message + " (Pastikan sudah Login Admin)", true);
+            showToast("Gagal simpan: " + error.message);
+            return;
+          }
+          await loadLiveAdminData();
+          startNewProduct();
+          showProductStatus(`Berhasil! Produk "${item.title}" (${item.id}) sudah tersimpan di Supabase & tayang di web.`);
+          showToast(`Produk "${item.title}" tersimpan!`);
+          return;
+        }
+        const idx = demoProducts.findIndex(x => x.id === item.id);
+        if (idx >= 0) demoProducts[idx] = item; else demoProducts.unshift(item);
+        startNewProduct();
+        renderProducts();
+        showProductStatus(`Produk "${item.title}" (${item.id}) berhasil disimpan!`);
+        showToast(`Produk "${item.title}" berhasil disimpan & tayang!`);
+      } finally {
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Simpan & Tayangkan ke Web"; }
+      }
     }
 
     async function deleteProduct(id) {
