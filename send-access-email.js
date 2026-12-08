@@ -20,6 +20,7 @@ export default async function handler(req,res) {
     const user=await auth.json();
     const profiles=await request(`/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=role`);
     if(profiles[0]?.role!=="admin") return res.status(403).json({error:"Hanya admin yang boleh mengirim email akses."});
+    if(req.body?.checkStatus===true) return res.status(200).json({configured:!!process.env.RESEND_API_KEY,senderConfigured:!!process.env.EMAIL_FROM,missing:process.env.RESEND_API_KEY?[]:['RESEND_API_KEY']});
     const orderId=req.body?.orderId;
     if(typeof orderId!=="string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)) return res.status(400).json({error:"orderId valid diperlukan."});
     if(!process.env.RESEND_API_KEY) return res.status(503).json({error:"Email belum aktif: konfigurasi Resend belum tersedia."});
