@@ -31,6 +31,7 @@
  function renderBuyerBundles(){
   const grid=$('bundling-grid');if(!grid)return;grid.replaceChildren();
   const available=bundles.filter(b=>b.is_active&&b.ready);
+  const featured=available.find(b=>b.id==='bnd-2');const promo=$('featured-bundle');if(promo){promo.style.display=featured?'':'none';if(featured){$('featured-bundle-title').textContent=featured.title;$('featured-bundle-price').textContent=money(featured.price);$('featured-bundle-normal').textContent=featured.normal_price>featured.price?money(featured.normal_price):'';}}
   if(!available.length){grid.append(el('p',loaded?'Paket bundling sedang disiapkan. Produk satuan tetap tersedia di katalog.':'Memuat paket bundling...','col-span-full surface-card rounded-2xl p-5 text-sm'));return;}
   for(const b of available){
    const card=el('article',undefined,'surface-card rounded-3xl overflow-hidden bg-white');
