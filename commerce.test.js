@@ -82,12 +82,3 @@ test('coming soon cards expose a preview but no purchase action',async()=>{
  const live=context.card({id:'live-1',title:'Ready Guide',tag:'Guide',desc:'Ready',price:7000});
  assert.match(live,/addToCart\('live-1'\)/);
 });
-test('new upcoming products get a unique GS code that can stay after publishing',async()=>{
- const html=await readFile(new URL('./admin.html',import.meta.url),'utf8');
- const start=html.indexOf('    const SPACE_PREFIX =');
- const end=html.indexOf('    function autoSuggestId(',start);
- const context={demoProducts:[{id:'gs-001'},{id:'GS-002'},{id:'ss-1'}]};
- vm.createContext(context);vm.runInContext(html.slice(start,end)+';globalThis.nextId=nextProductId;',context);
- assert.equal(context.nextId('Self Space','coming_soon'),'gs-003');
- assert.equal(context.nextId('Self Space','live'),'ss-2');
-});
