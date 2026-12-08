@@ -148,7 +148,7 @@
           </div>
           <div>
             <label class="font-bold block mb-1 text-[var(--ink-navy)]">Status Katalog</label>
-            <select id="p-status" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white font-semibold">
+            <select id="p-status" onchange="autoSuggestId()" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white font-semibold">
               <option value="coming_soon">Coming Soon — belum bisa dibeli</option>
               <option value="live">Tayang — siap dibeli</option>
               <option value="draft">Draft — hanya admin</option>
@@ -372,17 +372,20 @@
       "Create": "cr"
     };
 
-    function nextProductId(space) {
-      const prefix = SPACE_PREFIX[space] || "pr";
+    function nextProductId(space, status = "live") {
+      const upcoming = status === "coming_soon";
+      const prefix = upcoming ? "gs" : SPACE_PREFIX[space] || "pr";
       let n = 1;
-      while (demoProducts.some(x => x.id === `${prefix}-${n}`)) n++;
-      return `${prefix}-${n}`;
+      const candidate = () => upcoming ? `gs-${String(n).padStart(3, "0")}` : `${prefix}-${n}`;
+      while (demoProducts.some(x => x.id.toLowerCase() === candidate())) n++;
+      return candidate();
     }
 
     function autoSuggestId() {
       if (isEditingMode) return;
       const space = document.getElementById("p-space").value;
-      document.getElementById("p-id").value = nextProductId(space);
+      const status = document.getElementById("p-status").value;
+      document.getElementById("p-id").value = nextProductId(space, status);
     }
 
     function showProductStatus(msg, isError = false) {
@@ -419,16 +422,16 @@
       isEditingMode = false;
       document.getElementById("form-heading").textContent = "Tambah Produk Baru";
       document.getElementById("p-id").readOnly = false;
+      document.getElementById("p-status").value = "coming_soon";
       const space = document.getElementById("p-space").value || "Self Space";
-      document.getElementById("p-id").value = nextProductId(space);
+      document.getElementById("p-id").value = nextProductId(space, "coming_soon");
       ["p-title", "p-url", "p-desc", "p-file", "p-banner"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = "";
       });
       document.getElementById("p-price").value = "8000";
-      document.getElementById("p-status").value = "coming_soon";
       document.getElementById("p-fmt").value = "PDF Interaktif / Canva";
-      showProductStatus("Produk baru disiapkan sebagai Coming Soon. Admin dapat mengunggah link atau file lalu memilih Tayang saat sudah siap.");
+      showProductStatus("Kode GS dibuat otomatis untuk Coming Soon. Saat file atau link siap, edit produk ini dan pilih Tayang; kode produk tetap sama.");
       document.getElementById("p-title").focus();
     }
 
@@ -462,7 +465,7 @@
       const saveBtn = document.getElementById("btn-save-product");
       const space = document.getElementById("p-space").value;
       const catalogStatus = document.getElementById("p-status").value;
-      const prodId = (document.getElementById("p-id").value || "").trim() || nextProductId(space);
+      const prodId = (document.getElementById("p-id").value || "").trim() || nextProductId(space,catalogStatus);
       const rawUrl = (document.getElementById("p-url").value || "").trim();
       const normalizedUrl = rawUrl && !/^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith("file://") ? "https://" + rawUrl : rawUrl;
       const item = {
