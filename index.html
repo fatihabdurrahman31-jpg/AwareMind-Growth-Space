@@ -922,6 +922,7 @@
 
     function buildProductCard(p, isCarousel = false) {
       const owned = state.library.some(i => i.id === p.id);
+      const comingSoon = !!p.comingSoon && !owned;
       return `
         <div class="product-tile surface-card rounded-[22px] overflow-hidden flex flex-col justify-between bg-white ${isCarousel ? 'snap-start shrink-0 w-[275px] sm:w-auto' : ''}">
           <div>
@@ -929,7 +930,7 @@
             <div class="p-4 sm:p-5 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <h3 class="font-extrabold text-[15px] text-[var(--ink-navy)] leading-snug">${p.title}</h3>
-                <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] border border-[var(--border-hairline)]">${p.tag}</span>
+                <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] border border-[var(--border-hairline)]">${comingSoon ? 'Coming Soon' : p.tag}</span>
               </div>
               <p class="text-xs text-[var(--ink-muted)] leading-relaxed line-clamp-2">${p.desc}</p>
             </div>
@@ -938,8 +939,8 @@
             <div class="font-extrabold text-base text-[var(--ink-navy)]">${formatRp(p.price)}</div>
             <div class="grid grid-cols-2 gap-2">
               <button type="button" onclick="openPreview('${p.id}')" class="py-2 rounded-full border border-[var(--border-hairline)] text-[var(--ink-navy)] text-xs font-extrabold hover:bg-[var(--bg-subtle)] transition">Intip Isi</button>
-              <button type="button" onclick="${owned ? "switchView('library')" : `addToCart('${p.id}')`}" class="py-2 rounded-full ${owned ? 'bg-[var(--teal-ok)]' : 'bg-[var(--sky-primary)] hover:bg-[var(--sky-deep)]'} text-white text-xs font-extrabold transition">
-                ${owned ? 'Di Library' : 'Beli'}
+              <button type="button" ${comingSoon ? 'disabled aria-disabled="true"' : `onclick="${owned ? "switchView('library')" : `addToCart('${p.id}')`}"`} class="py-2 rounded-full ${comingSoon ? 'bg-[var(--bg-canvas)] text-[var(--ink-muted)] cursor-not-allowed' : owned ? 'bg-[var(--teal-ok)] text-white' : 'bg-[var(--sky-primary)] hover:bg-[var(--sky-deep)] text-white'} text-xs font-extrabold transition">
+                ${comingSoon ? 'Segera Hadir' : owned ? 'Di Library' : 'Beli'}
               </button>
             </div>
           </div>
@@ -949,8 +950,8 @@
 
     function renderFeatured() {
       const preferred = ["ss-2", "bb-1", "mw-1"];
-      const marked = PRODUCTS.filter(p => p.featured);
-      const selected = marked.length ? marked.slice(0,3) : [...PRODUCTS].sort((a,b) => {
+      const marked = PRODUCTS.filter(p => p.featured && !p.comingSoon);
+      const selected = marked.length ? marked.slice(0,3) : PRODUCTS.filter(p=>!p.comingSoon).sort((a,b) => {
         const rank = p => preferred.includes(p.id) ? preferred.indexOf(p.id) : 99;
         return rank(a)-rank(b);
       }).slice(0,3);
@@ -1162,13 +1163,17 @@
       document.getElementById("prev-desc").textContent = p.desc;
       document.getElementById("prev-price").textContent = formatRp(p.price);
       document.getElementById("prev-contents").innerHTML = p.contents.map(c => `<li>${c}</li>`).join("");
-      document.getElementById("prev-add-btn").onclick = () => { addToCart(p.id); closeModal("preview-modal"); };
+      const previewButton = document.getElementById("prev-add-btn");
+      previewButton.disabled = !!p.comingSoon;
+      previewButton.textContent = p.comingSoon ? "Coming Soon" : "Tambah ke Keranjang";
+      previewButton.onclick = p.comingSoon ? null : () => { addToCart(p.id); closeModal("preview-modal"); };
       document.getElementById("preview-modal").classList.remove("hidden");
     }
 
     function addToCart(id) {
       const p = PRODUCTS.find(x => x.id === id);
       if (!p) return;
+      if(p.comingSoon) { showToast("Produk ini masih Coming Soon dan belum bisa dibeli."); return; }
       requireAuth(() => {
         if (!state.cart.some(c => c.id === id)) {
           state.cart.push({ id: p.id, title: p.title, meta: p.space + " · " + p.formatLabel, price: p.price, kind: "product" });
@@ -1690,11 +1695,11 @@
         }
 
         // 2. Sync Produk dari tabel products (termasuk produk baru yang diupload dari admin.html)
-        const { data: dbProds } = await sb.from("products").select("id,space,tag,title,format,format_label,price,description,contents,banner_url,is_featured,is_active").eq("is_active", true);
+        const { data: dbProds } = await sb.from("products").select("id,space,tag,title,format,format_label,price,description,contents,banner_url,is_featured,is_active,coming_soon").or("is_active.eq.true,coming_soon.eq.true");
         if (dbProds) {
           const originals = new Map(PRODUCTS.map(p=>[p.id,p]));
           PRODUCTS.splice(0,PRODUCTS.length,...dbProds.map(dp=>({
-            id:dp.id,featured:!!dp.is_featured,space:dp.space,tag:dp.tag||'Toolkit',
+            id:dp.id,featured:!!dp.is_featured && !!dp.is_active,comingSoon:!!dp.coming_soon&&!dp.is_active,space:dp.space,tag:dp.tag||'Toolkit',
             img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,
             format:dp.format,formatLabel:dp.format_label,price:dp.price,
             desc:dp.description||'',contents:Array.isArray(dp.contents)?dp.contents:[]

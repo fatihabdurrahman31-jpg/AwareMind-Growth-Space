@@ -20,10 +20,14 @@ export default async function handler(req,res) {
     const user=await auth.json();
     const profiles=await request(`/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=role`);
     if(profiles[0]?.role!=="admin") return res.status(403).json({error:"Hanya admin yang boleh mengirim email akses."});
-    if(req.body?.checkStatus===true) return res.status(200).json({configured:!!process.env.RESEND_API_KEY,senderConfigured:!!process.env.EMAIL_FROM,missing:process.env.RESEND_API_KEY?[]:['RESEND_API_KEY']});
+    if(req.body?.checkStatus===true) {
+      const missing=['RESEND_API_KEY','EMAIL_FROM'].filter(name=>!process.env[name]);
+      return res.status(200).json({configured:missing.length===0,senderConfigured:!!process.env.EMAIL_FROM,missing});
+    }
     const orderId=req.body?.orderId;
     if(typeof orderId!=="string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)) return res.status(400).json({error:"orderId valid diperlukan."});
     if(!process.env.RESEND_API_KEY) return res.status(503).json({error:"Email belum aktif: konfigurasi Resend belum tersedia."});
+    if(!process.env.EMAIL_FROM) return res.status(503).json({error:"Email belum aktif: domain pengirim belum dikonfigurasi. Library tetap tersedia setelah ACC."});
     const orders=await request(`/rest/v1/orders?id=eq.${orderId}&select=id,status,user_id,buyer_email,buyer_name,items,email_sent,fulfilled_product_ids,fulfillment_version`);
     const order=orders[0];
     if(!order || order.status!=="paid") return res.status(409).json({error:"Pesanan belum terverifikasi."});
@@ -39,7 +43,7 @@ export default async function handler(req,res) {
     const response=await fetch("https://api.resend.com/emails",{
       method:"POST",signal:AbortSignal.timeout(15000),
       headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,"Content-Type":"application/json","Idempotency-Key":`ags-access-${orderId}`},
-      body:JSON.stringify({from:process.env.EMAIL_FROM||"AwareMind Growth Space <onboarding@resend.dev>",to:[order.buyer_email],subject:"Pembayaranmu Terverifikasi — AwareMind Growth Space",html:`<div style="font-family:Arial,sans-serif;color:#121A4A;padding:24px"><h1>Pembayaranmu Terverifikasi!</h1><p>Halo ${escapeHtml(order.buyer_name||"Mindbuddy")}, pembayaranmu sudah diverifikasi.</p><ul>${items}</ul><p>Produk digital dan seluruh isi bundling tersedia di Library Saya. Buka dengan akun pembelianmu.</p>${hasMentoring?'<p>Sesi mentoring tercatat di Jadwal Sesi Saya pada menu HealMind &amp; Mentoring. Jadwal waktunya akan ditentukan bersama admin.</p>':''}<p><a href="${library}">Buka Library Saya</a></p><p>Tautan komunitas pembeli tersedia setelah kamu masuk ke akunmu.</p><p>AwareMind Growth Space · Platform edukasi non-klinis</p></div>`})
+      body:JSON.stringify({from:process.env.EMAIL_FROM,to:[order.buyer_email],subject:"Pembayaranmu Terverifikasi — AwareMind Growth Space",html:`<div style="font-family:Arial,sans-serif;color:#121A4A;padding:24px"><h1>Pembayaranmu Terverifikasi!</h1><p>Halo ${escapeHtml(order.buyer_name||"Mindbuddy")}, pembayaranmu sudah diverifikasi.</p><ul>${items}</ul><p>Produk digital dan seluruh isi bundling tersedia di Library Saya. Buka dengan akun pembelianmu.</p>${hasMentoring?'<p>Sesi mentoring tercatat di Jadwal Sesi Saya pada menu HealMind &amp; Mentoring. Jadwal waktunya akan ditentukan bersama admin.</p>':''}<p><a href="${library}">Buka Library Saya</a></p><p>Tautan komunitas pembeli tersedia setelah kamu masuk ke akunmu.</p><p>AwareMind Growth Space · Platform edukasi non-klinis</p></div>`})
     });
     const result=await response.json().catch(()=>({}));
     if(!response.ok || !result.id) return res.status(502).json({error:"Layanan email belum menerima pengiriman. Coba lagi setelah 60 detik."});

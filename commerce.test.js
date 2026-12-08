@@ -26,6 +26,7 @@ before(async()=>{
  await db.exec((await readFile(new URL('./supabase_schema.sql',import.meta.url),'utf8')).replace('create extension if not exists "pgcrypto";',''));
  await db.exec('grant select,insert,update,delete on all tables in schema public to authenticated;grant select on products,app_settings to anon;');
  await db.exec(await readFile(new URL('./commerce_schema.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('./coming_soon_schema.sql',import.meta.url),'utf8'));
  for(const [name,id] of Object.entries(uid))await q('insert into auth.users(id,email) values($1,$2)',[id,`${name}@example.test`]);
  await q("update profiles set role='admin' where id=$1",[uid.admin]);
  for(let i=1;i<=4;i++)await q("insert into products(id,space,title,price,access_url) values($1,'Brain Boost',$1,5000,$2)",['p-'+i,'https://example.test/'+i]);
@@ -36,6 +37,18 @@ test('non-admin cannot manage bundle, QRIS or approve',()=>as(uid.buyer,async()=
  for(const sql of ["select save_ags_bundle('new','x','',1,array['p-1','p-2','p-3'],true,null)","select save_ags_qris('qris/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa.png','')","select approve_ags_checkout('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa')"]){await db.exec('savepoint deny');await assert.rejects(q(sql),/admin/i);await db.exec('rollback to deny');}
 }));
 test('drafts are hidden from buyers',()=>as(uid.buyer,async()=>assert.deepEqual((await q('select list_ags_bundles() doc')).rows[0].doc,[])));
+test('coming soon metadata is public but cannot be checked out, while drafts stay hidden',()=>as(uid.admin,async()=>{
+ await q("insert into products(id,space,title,price,access_url,is_active,coming_soon) values('teaser-1','Interpersonal','Upcoming Guide',7000,'',false,true),('draft-1','Interpersonal','Private Draft',7000,'',false,false)");
+ await claim(uid.buyer);
+ assert.deepEqual((await q("select id from products where id in ('teaser-1','draft-1') order by id")).rows.map(row=>row.id),['teaser-1']);
+ await db.exec('savepoint blocked_checkout');
+ await assert.rejects(quote([{id:'teaser-1',kind:'product'}]),/belum siap dibeli/i);
+ await db.exec('rollback to blocked_checkout');
+ await claim(uid.admin);
+ await db.exec('savepoint invalid_teaser');
+ await assert.rejects(q("update products set access_url='https://example.test/early' where id='teaser-1'"),/ags_coming_soon_without_access/);
+ await db.exec('rollback to invalid_teaser');
+}));
 test('three real products publish without exposing access URLs',()=>as(uid.admin,async()=>{await draft();await claim(uid.buyer);const list=(await q('select list_ags_bundles() doc')).rows[0].doc;assert.equal(list.length,1);assert.equal(list[0].products.length,3);assert.equal(list[0].ready,true);assert.ok(!JSON.stringify(list).includes('example.test'));}));
 test('cannot publish missing or duplicate components',()=>as(uid.admin,async()=>{await assert.rejects(draft(['p-1','p-1','p-3']),/berbeda/);}));
 test('cannot publish fewer than three components',()=>as(uid.admin,async()=>assert.rejects(draft(['p-1']),/tiga/)));
@@ -58,3 +71,14 @@ test('QRIS validates storage existence and rejects stale overwrites',()=>as(uid.
 test('regular member cannot upload a QRIS image',()=>as(uid.buyer,async()=>assert.rejects(q("insert into storage.objects(bucket_id,name) values('payment-assets','qris/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb.png')"),/row-level security/)));
 test('email claim is limited to one concurrent attempt',()=>as(uid.admin,async()=>{const o=await publishAndBuy();await claim(uid.admin);await q('select approve_ags_checkout($1)',[o.id]);assert.equal((await q('select claim_ags_order_email($1) yes',[o.id])).rows[0].yes,true);assert.equal((await q('select claim_ags_order_email($1) yes',[o.id])).rows[0].yes,false);}));
 test('HTML inline scripts remain syntactically valid',async()=>{for(const name of ['index.html','admin.html']){const html=await readFile(new URL(name,import.meta.url),'utf8');for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);}});
+test('coming soon cards expose a preview but no purchase action',async()=>{
+ const html=await readFile(new URL('./index.html',import.meta.url),'utf8');
+ const start=html.indexOf('    function buildProductCard(');
+ const end=html.indexOf('    function renderFeatured(',start);
+ const context={state:{library:[]},buildProductVisual:()=>'',formatRp:n=>String(n)};
+ vm.createContext(context);vm.runInContext(html.slice(start,end)+'; globalThis.card=buildProductCard;',context);
+ const teaser=context.card({id:'teaser-1',title:'Upcoming Guide',tag:'Guide',desc:'Draft preview',price:7000,comingSoon:true});
+ assert.match(teaser,/Coming Soon/);assert.match(teaser,/Segera Hadir/);assert.match(teaser,/disabled aria-disabled="true"/);assert.doesNotMatch(teaser,/addToCart\('teaser-1'\)/);
+ const live=context.card({id:'live-1',title:'Ready Guide',tag:'Guide',desc:'Ready',price:7000});
+ assert.match(live,/addToCart\('live-1'\)/);
+});

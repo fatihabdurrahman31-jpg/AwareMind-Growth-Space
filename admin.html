@@ -146,6 +146,14 @@
             <label class="font-bold block mb-1 text-[var(--ink-navy)]">Harga Jual (Rp)</label>
             <input id="p-price" type="number" value="8000" min="0" step="500" required class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white font-semibold" />
           </div>
+          <div>
+            <label class="font-bold block mb-1 text-[var(--ink-navy)]">Status Katalog</label>
+            <select id="p-status" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white font-semibold">
+              <option value="coming_soon">Coming Soon — belum bisa dibeli</option>
+              <option value="live">Tayang — siap dibeli</option>
+              <option value="draft">Draft — hanya admin</option>
+            </select>
+          </div>
           <div class="sm:col-span-2">
             <label class="font-bold block mb-1 text-[var(--ink-navy)]">Judul Produk</label>
             <input id="p-title" required placeholder="Contoh: Emotional Reset Workbook" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-white font-semibold" />
@@ -172,7 +180,7 @@
           </div>
           <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-hairline)]">
             <span class="text-[11px] text-[var(--ink-muted)]">Pastikan akses Google Docs/Sheets sudah diatur <em>Anyone with the link can view</em>.</span>
-            <button id="btn-save-product" type="submit" class="px-6 py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-xs sm:text-sm hover:bg-[var(--brand-royal-dark)] shadow-sm">Simpan &amp; Tayangkan ke Web</button>
+            <button id="btn-save-product" type="submit" class="px-6 py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-xs sm:text-sm hover:bg-[var(--brand-royal-dark)] shadow-sm">Simpan Status Produk</button>
           </div>
         </form>
       </div>
@@ -180,7 +188,7 @@
       <!-- Product Table -->
       <div class="surface-card rounded-3xl p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="font-extrabold text-base text-[var(--ink-navy)]">Daftar Produk Aktif di Katalog</h3>
+          <h3 class="font-extrabold text-base text-[var(--ink-navy)]">Daftar Produk &amp; Status Katalog</h3>
           <select id="admin-filter-space" onchange="renderProducts()" class="px-3 py-1.5 rounded-full border border-[var(--border-hairline)] text-xs font-bold bg-white">
             <option value="ALL">Semua 6 Ruang</option>
             <option value="Self Space">01. Self Space</option>
@@ -339,6 +347,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)]">${p.space}</span>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[var(--border-hairline)] text-[var(--ink-muted)]">${p.format_label}</span>
+              <span class="text-[10px] font-extrabold ${p.is_active ? 'text-[var(--teal-ok)]' : 'text-[var(--amber-warn)]'}">${p.is_active ? 'Tayang' : p.coming_soon ? 'Coming Soon' : 'Draft'}</span>
               <span class="text-[10px] font-extrabold ${p.access_url ? 'text-[var(--teal-ok)]' : 'text-[var(--amber-warn)]'}">${p.access_url ? 'Link Siap' : 'Link Belum Diisi'}</span>
             </div>
             <div class="font-extrabold text-sm text-[var(--ink-navy)] truncate">${p.title} &middot; <span class="text-[var(--brand-royal)]">${formatRp(p.price)}</span></div>
@@ -397,10 +406,11 @@
       document.getElementById("p-price").value = p.price;
       document.getElementById("p-fmt").value = p.format_label || "PDF Interaktif / Canva";
       document.getElementById("p-url").value = p.access_url || "";
+      document.getElementById("p-status").value = p.is_active ? "live" : p.coming_soon ? "coming_soon" : "draft";
       document.getElementById("p-desc").value = p.description || p.desc || "";
       document.getElementById("p-file").value = "";
       document.getElementById("p-banner").value = "";
-      showProductStatus(`Sedang mengedit "${p.title}". Ubah link/isi lalu klik Simpan & Tayangkan ke Web.`);
+      showProductStatus(`Sedang mengedit "${p.title}". Periksa status katalog dan link sebelum menyimpan.`);
       window.scrollTo({ top: 0, behavior: "smooth" });
       showToast(`Mengedit "${p.title}".`);
     }
@@ -416,8 +426,9 @@
         if (el) el.value = "";
       });
       document.getElementById("p-price").value = "8000";
+      document.getElementById("p-status").value = "coming_soon";
       document.getElementById("p-fmt").value = "PDF Interaktif / Canva";
-      showProductStatus("Mode Tambah Produk Baru siap. Kode produk sudah dibuat otomatis—tinggal isi judul, harga, dan link lalu Simpan.");
+      showProductStatus("Produk baru disiapkan sebagai Coming Soon. Admin dapat mengunggah link atau file lalu memilih Tayang saat sudah siap.");
       document.getElementById("p-title").focus();
     }
 
@@ -450,6 +461,7 @@
       e.preventDefault();
       const saveBtn = document.getElementById("btn-save-product");
       const space = document.getElementById("p-space").value;
+      const catalogStatus = document.getElementById("p-status").value;
       const prodId = (document.getElementById("p-id").value || "").trim() || nextProductId(space);
       const rawUrl = (document.getElementById("p-url").value || "").trim();
       const normalizedUrl = rawUrl && !/^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith("file://") ? "https://" + rawUrl : rawUrl;
@@ -464,6 +476,14 @@
       };
       if (!item.title) {
         showProductStatus("Judul produk wajib diisi.", true);
+        return;
+      }
+      if(catalogStatus==="live" && !/^https?:\/\//i.test(item.access_url) && !document.getElementById("p-file").files[0]) {
+        showProductStatus("Produk baru bisa ditayangkan setelah link atau file akses diisi. Simpan sebagai Coming Soon dahulu.", true);
+        return;
+      }
+      if(catalogStatus==="coming_soon" && item.access_url) {
+        showProductStatus("Coming Soon harus tanpa link akses. Kosongkan link atau pilih Tayang setelah produknya siap.", true);
         return;
       }
       if (saveBtn) { saveBtn.disabled = true; saveBtn.textContent = "Menyimpan..."; }
@@ -485,7 +505,15 @@
             if (e2) { showProductStatus("Gagal unggah banner: " + e2.message, true); return; }
             bannerUrl = sb.storage.from("product-banners").getPublicUrl(p).data.publicUrl;
           }
-          const payload = { id: item.id, space: item.space, title: item.title, price: item.price, format_label: item.format_label, description: item.desc, access_url: accessUrl, is_active: true };
+          if(catalogStatus==="live" && !/^https?:\/\//i.test(accessUrl||"")) {
+            showProductStatus("File belum menghasilkan link akses valid. Produk belum ditayangkan.", true);
+            return;
+          }
+          if(catalogStatus==="coming_soon" && accessUrl) {
+            showProductStatus("Coming Soon harus tanpa link akses. Simpan sebagai Draft atau Tayang setelah file siap.", true);
+            return;
+          }
+          const payload = { id: item.id, space: item.space, title: item.title, price: item.price, format_label: item.format_label, description: item.desc, access_url: accessUrl, is_active: catalogStatus==="live", coming_soon: catalogStatus==="coming_soon" };
           if (bannerUrl) payload.banner_url = bannerUrl;
           const { error } = await sb.from("products").upsert(payload);
           if (error) {
@@ -495,7 +523,7 @@
           }
           await loadLiveAdminData();
           startNewProduct();
-          showProductStatus(`Berhasil! Produk "${item.title}" (${item.id}) sudah tersimpan di Supabase & tayang di web.`);
+          showProductStatus(`Berhasil! Produk "${item.title}" (${item.id}) tersimpan sebagai ${catalogStatus==="live" ? "Tayang" : catalogStatus==="coming_soon" ? "Coming Soon" : "Draft"}.`);
           showToast(`Produk "${item.title}" tersimpan!`);
           return;
         }
@@ -506,7 +534,7 @@
         showProductStatus(`Produk "${item.title}" (${item.id}) berhasil disimpan!`);
         showToast(`Produk "${item.title}" berhasil disimpan & tayang!`);
       } finally {
-        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Simpan & Tayangkan ke Web"; }
+        if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Simpan Status Produk"; }
       }
     }
 
@@ -551,7 +579,7 @@
         const response=await fetch('/api/send-access-email',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({checkStatus:true})});
         const result=await response.json();
         if(!response.ok)throw Error(result.error||'Status email belum dapat diperiksa.');
-        box.textContent=result.configured?'Layanan email terkonfigurasi. Periksa hasil pengiriman pada masing-masing pesanan.':'Email otomatis belum aktif: RESEND_API_KEY belum dipasang di Vercel. Akses Library tetap aktif setelah ACC.';
+        box.textContent=result.configured?'Konfigurasi email tersedia. Pastikan domain pengirim sudah terverifikasi di Resend; periksa status tiap pesanan.':`Email otomatis belum aktif: ${(result.missing||[]).join(' dan ')||'konfigurasi pengirim belum lengkap'} belum dipasang di Vercel. Akses Library tetap aktif setelah ACC.`;
       } catch(error){box.textContent=error.message;}
     }
     const approvalInFlight = new Set();
