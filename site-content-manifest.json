@@ -1,0 +1,895 @@
+{
+  "version": 1,
+  "fields": [
+    {
+      "key": "copy_609ea902a27823ec2d58",
+      "area": "Navigasi",
+      "label": "awaremind",
+      "default": "awaremind",
+      "kind": "text"
+    },
+    {
+      "key": "copy_70b095d37ddb510300ff",
+      "area": "Navigasi",
+      "label": "INDONESIA",
+      "default": "INDONESIA",
+      "kind": "text"
+    },
+    {
+      "key": "copy_bac50f905c9fe66d7310",
+      "area": "Navigasi",
+      "label": "Growth Space",
+      "default": "Growth Space",
+      "kind": "text"
+    },
+    {
+      "key": "copy_209a076ca8d85fcd4d7e",
+      "area": "Navigasi",
+      "label": "Marketplace",
+      "default": "Marketplace",
+      "kind": "text"
+    },
+    {
+      "key": "copy_5c00cce18cee7cd975e5",
+      "area": "Navigasi",
+      "label": "Jurnal & Level",
+      "default": "Jurnal & Level",
+      "kind": "text"
+    },
+    {
+      "key": "copy_89735adc045f7f32948b",
+      "area": "Navigasi",
+      "label": "HealMind & Mentoring",
+      "default": "HealMind & Mentoring",
+      "kind": "text"
+    },
+    {
+      "key": "copy_8c069aa4f9968cc13be3",
+      "area": "Navigasi",
+      "label": "Library Saya",
+      "default": "Library Saya",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6af6a8c070e3ff66755c",
+      "area": "Navigasi",
+      "label": "Keranjang",
+      "default": "Keranjang",
+      "kind": "text"
+    },
+    {
+      "key": "copy_004ebee335c81ed9d1c2",
+      "area": "Beranda & marketplace",
+      "label": "You Don't Have to Be",
+      "default": "You Don't Have to Be",
+      "kind": "text"
+    },
+    {
+      "key": "copy_2ee61e2a5057f1283676",
+      "area": "Beranda & marketplace",
+      "label": "Perfect to Grow",
+      "default": "Perfect to Grow",
+      "kind": "text"
+    },
+    {
+      "key": "copy_015edd156b35379863f4",
+      "area": "Beranda & marketplace",
+      "label": "Kamu nggak sendirian, ada Mindy di sini",
+      "default": "Kamu nggak sendirian, ada Mindy di sini",
+      "kind": "text"
+    },
+    {
+      "key": "copy_62a1839918b0cc68e496",
+      "area": "Beranda & marketplace",
+      "label": "Mulai Check-In Harian",
+      "default": "Mulai Check-In Harian",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6ad861879c8478912d46",
+      "area": "Beranda & marketplace",
+      "label": "Milestone Komunitas",
+      "default": "Milestone Komunitas",
+      "kind": "text"
+    },
+    {
+      "key": "copy_ea23230a70f05a70333f",
+      "area": "Beranda & marketplace",
+      "label": "Dapatkan Webinar & Mentoring Bareng Gratis bersama saat target tercapai!",
+      "default": "Dapatkan Webinar & Mentoring Bareng Gratis bersama saat target tercapai!",
+      "kind": "text"
+    },
+    {
+      "key": "copy_9761c1713f88985d6f40",
+      "area": "Beranda & marketplace",
+      "label": "Bundling 3 Produk",
+      "default": "Bundling 3 Produk",
+      "kind": "text"
+    },
+    {
+      "key": "copy_73c178d05f7e83046066",
+      "area": "Beranda & marketplace",
+      "label": "Ambil",
+      "default": "Ambil",
+      "kind": "text"
+    },
+    {
+      "key": "copy_7bad3b887d43458fb1c7",
+      "area": "Beranda & marketplace",
+      "label": "Spesial untuk Kamu",
+      "default": "Spesial untuk Kamu",
+      "kind": "text"
+    },
+    {
+      "key": "copy_cd89c616e0da6e259f4b",
+      "area": "Beranda & marketplace",
+      "label": "Toolkit pilihan paling banyak dicari untuk bantu merapikan emosi, fokus belajar, dan anggaran harian",
+      "default": "Toolkit pilihan paling banyak dicari untuk bantu merapikan emosi, fokus belajar, dan anggaran harianmu.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_1b7e2d55acbaf67b1b5f",
+      "area": "Beranda & marketplace",
+      "label": "Jelajahi semua 12 toolkit",
+      "default": "Jelajahi semua 12 toolkit",
+      "kind": "text"
+    },
+    {
+      "key": "copy_4882b26cf366a55aa83d",
+      "area": "Beranda & marketplace",
+      "label": "Katalog 6 Ruang Pertumbuhan",
+      "default": "Katalog 6 Ruang Pertumbuhan",
+      "kind": "text"
+    },
+    {
+      "key": "copy_1a7516a49ece5d62966d",
+      "area": "Beranda & marketplace",
+      "label": "Pilih Toolkit Sesuai Kebutuhanmu",
+      "default": "Pilih Toolkit Sesuai Kebutuhanmu",
+      "kind": "text"
+    },
+    {
+      "key": "placeholder_b93cd4a79661d1db5c93",
+      "area": "Beranda & marketplace",
+      "label": "Placeholder: Cari toolkit, tracker, CV...",
+      "default": "Cari toolkit, tracker, CV...",
+      "kind": "placeholder"
+    },
+    {
+      "key": "copy_c3263ce2939b66f92bf0",
+      "area": "Beranda & marketplace",
+      "label": "Hemat Lintas Ruang",
+      "default": "Hemat Lintas Ruang",
+      "kind": "text"
+    },
+    {
+      "key": "copy_f94e7a9a272c9aa299d0",
+      "area": "Beranda & marketplace",
+      "label": "Paket Bundling Tematik (3 Produk)",
+      "default": "Paket Bundling Tematik (3 Produk)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_4ca98989b9c4f5946725",
+      "area": "Jurnal & level",
+      "label": "Level Progression",
+      "default": "Level Progression",
+      "kind": "text"
+    },
+    {
+      "key": "copy_b8768c7b92f6f2f5ed90",
+      "area": "Jurnal & level",
+      "label": "Pratinjau tahap:",
+      "default": "Pratinjau tahap:",
+      "kind": "text"
+    },
+    {
+      "key": "copy_77b63fd436731d0a4f98",
+      "area": "Jurnal & level",
+      "label": "Level 1",
+      "default": "Level 1",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6b936bb70a3c5eb4eda1",
+      "area": "Jurnal & level",
+      "label": "Level 2",
+      "default": "Level 2",
+      "kind": "text"
+    },
+    {
+      "key": "copy_c593f2b716ff4e71d201",
+      "area": "Jurnal & level",
+      "label": "Level 3",
+      "default": "Level 3",
+      "kind": "text"
+    },
+    {
+      "key": "copy_a523b59a1c15af7bbd01",
+      "area": "Jurnal & level",
+      "label": "Jurnal Terkunci (PIN Privasi)",
+      "default": "Jurnal Terkunci (PIN Privasi)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_7f005c99dc78df13989b",
+      "area": "Jurnal & level",
+      "label": "Masukkan 4 digit PIN pribadimu (default: 1234) untuk membuka catatan jurnal.",
+      "default": "Masukkan 4 digit PIN pribadimu (default: 1234) untuk membuka catatan jurnal.",
+      "kind": "text"
+    },
+    {
+      "key": "placeholder_89408d540b342b112efd",
+      "area": "Jurnal & level",
+      "label": "Placeholder: ••••",
+      "default": "••••",
+      "kind": "placeholder"
+    },
+    {
+      "key": "copy_163d010a413152e985a4",
+      "area": "Jurnal & level",
+      "label": "Buka Jurnal",
+      "default": "Buka Jurnal",
+      "kind": "text"
+    },
+    {
+      "key": "copy_d509e3b4b5b4a93fada6",
+      "area": "Jurnal & level",
+      "label": "Daily Mood & Jurnal Terpandu",
+      "default": "Daily Mood & Jurnal Terpandu",
+      "kind": "text"
+    },
+    {
+      "key": "copy_77bec87419d22222006e",
+      "area": "Jurnal & level",
+      "label": "PIN",
+      "default": "PIN",
+      "kind": "text"
+    },
+    {
+      "key": "copy_70b54a16d804fb4dc8ca",
+      "area": "Jurnal & level",
+      "label": "Bagaimana mood-mu hari ini?",
+      "default": "Bagaimana mood-mu hari ini?",
+      "kind": "text"
+    },
+    {
+      "key": "placeholder_3b87ba705aabbc0db961",
+      "area": "Jurnal & level",
+      "label": "Placeholder: Tuliskan apa yang ada di pikiranmu hari ini... (Refleksi membantumu bertumbuh)",
+      "default": "Tuliskan apa yang ada di pikiranmu hari ini... (Refleksi membantumu bertumbuh)",
+      "kind": "placeholder"
+    },
+    {
+      "key": "copy_040ea5a8b218e21a00a4",
+      "area": "Jurnal & level",
+      "label": "Simpan Refleksi",
+      "default": "Simpan Refleksi",
+      "kind": "text"
+    },
+    {
+      "key": "copy_94f6cd866f740f7b04be",
+      "area": "Jurnal & level",
+      "label": "Ringkasan Refleksi Otomatis (Premium)",
+      "default": "Ringkasan Refleksi Otomatis (Premium)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_a692f5e5fbd558d5fba1",
+      "area": "Jurnal & level",
+      "label": "Tersimpan",
+      "default": "Tersimpan",
+      "kind": "text"
+    },
+    {
+      "key": "copy_fd766e72220ce9525cdb",
+      "area": "Jurnal & level",
+      "label": "Keselamatanmu adalah prioritas utama",
+      "default": "Keselamatanmu adalah prioritas utama",
+      "kind": "text"
+    },
+    {
+      "key": "copy_d2643570c32f10b86ac5",
+      "area": "Jurnal & level",
+      "label": "Jika kamu sedang merasakan tekanan berat atau memiliki keinginan menyakiti diri, segera hubungi oran",
+      "default": "Jika kamu sedang merasakan tekanan berat atau memiliki keinginan menyakiti diri, segera hubungi orang tepercaya, konselor kampus, atau layanan darurat profesional (Layanan SEJIWA / Kemenkes 119 ext. 8 atau 112). Platform ini bersifat edukatif non-klinis.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_417bbb9831c6c0debfc3",
+      "area": "Jurnal & level",
+      "label": "Grafik Perkembangan 6 Ruang",
+      "default": "Grafik Perkembangan 6 Ruang",
+      "kind": "text"
+    },
+    {
+      "key": "copy_0c95200d469cba87bd29",
+      "area": "Jurnal & level",
+      "label": "Kalender Mood Pixels (14 Hari)",
+      "default": "Kalender Mood Pixels (14 Hari)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_4e408cbaa857c4e991b4",
+      "area": "Jurnal & level",
+      "label": "Ekspor .txt",
+      "default": "Ekspor .txt",
+      "kind": "text"
+    },
+    {
+      "key": "copy_301dab2d45245981b728",
+      "area": "Jurnal & level",
+      "label": "Lihat Weekly Wrapped",
+      "default": "Lihat Weekly Wrapped",
+      "kind": "text"
+    },
+    {
+      "key": "copy_f92e6f86ce7491bbaa85",
+      "area": "Jurnal & level",
+      "label": "Buka Mood Pixels, Weekly Wrapped & 4 Mode Jurnal",
+      "default": "Buka Mood Pixels, Weekly Wrapped & 4 Mode Jurnal",
+      "kind": "text"
+    },
+    {
+      "key": "copy_97d903818acd5814e20e",
+      "area": "Jurnal & level",
+      "label": "Riwayat Refleksi Terakhir",
+      "default": "Riwayat Refleksi Terakhir",
+      "kind": "text"
+    },
+    {
+      "key": "copy_d640b9de8e1e4e62f43d",
+      "area": "HealMind & mentoring",
+      "label": "GRATIS · KUOTA MINGGUAN",
+      "default": "GRATIS · KUOTA MINGGUAN",
+      "kind": "text"
+    },
+    {
+      "key": "copy_b1f5ce8f72520829804b",
+      "area": "HealMind & mentoring",
+      "label": "HealMind Session (Peer Support)",
+      "default": "HealMind Session (Peer Support)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_5ea3895e8f9b811aade0",
+      "area": "HealMind & mentoring",
+      "label": "Ruang berbagi cerita yang aman, hangat, dan tidak menghakimi bersama pendamping sebaya.",
+      "default": "Ruang berbagi cerita yang aman, hangat, dan tidak menghakimi bersama pendamping sebaya.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_82592aef3ac2aa39e860",
+      "area": "HealMind & mentoring",
+      "label": "Bersifat dukungan sebaya non-klinis, bukan konseling atau terapi psikologis.",
+      "default": "Bersifat dukungan sebaya non-klinis, bukan konseling atau terapi psikologis.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_31166ecefcb00628cc1d",
+      "area": "HealMind & mentoring",
+      "label": "Pendaftaran jadwal dan pemilihan pendamping",
+      "default": "Pendaftaran jadwal dan pemilihan pendamping",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6e1cb7980b2dd500f143",
+      "area": "HealMind & mentoring",
+      "label": "HealMind",
+      "default": "HealMind",
+      "kind": "text"
+    },
+    {
+      "key": "copy_c4493b80cf5d19060f0c",
+      "area": "HealMind & mentoring",
+      "label": "langsung terhubung ke portal resmi HealMind AwareMind.",
+      "default": "langsung terhubung ke portal resmi HealMind AwareMind.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_0859a9e1d43a5be2ff2f",
+      "area": "HealMind & mentoring",
+      "label": "Lanjut ke Portal HealMind (Gratis)",
+      "default": "Lanjut ke Portal HealMind (Gratis)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_895ac13b37ba4205356f",
+      "area": "HealMind & mentoring",
+      "label": "BY APPOINTMENT · 6 BIDANG",
+      "default": "BY APPOINTMENT · 6 BIDANG",
+      "kind": "text"
+    },
+    {
+      "key": "copy_713392c18ea5719cd091",
+      "area": "HealMind & mentoring",
+      "label": "1-on-1 Personal Mentoring",
+      "default": "1-on-1 Personal Mentoring",
+      "kind": "text"
+    },
+    {
+      "key": "copy_54719792c5ab8faec71f",
+      "area": "HealMind & mentoring",
+      "label": "Pendampingan privat terstruktur untuk membedah target studi, review CV & beasiswa, pengaturan keuang",
+      "default": "Pendampingan privat terstruktur untuk membedah target studi, review CV & beasiswa, pengaturan keuangan mahasiswa, atau manajemen kebiasaan harian.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_f96e6df70dcd981308d0",
+      "area": "HealMind & mentoring",
+      "label": "Pilih Bidang & Paket Sesi",
+      "default": "Pilih Bidang & Paket Sesi",
+      "kind": "text"
+    },
+    {
+      "key": "copy_cfa3e1c30131a21f4577",
+      "area": "HealMind & mentoring",
+      "label": "Pesan Sesi 1-on-1 Mentoring",
+      "default": "Pesan Sesi 1-on-1 Mentoring",
+      "kind": "text"
+    },
+    {
+      "key": "copy_c72ec97c5891222e910e",
+      "area": "HealMind & mentoring",
+      "label": "Jadwal Sesi Saya",
+      "default": "Jadwal Sesi Saya",
+      "kind": "text"
+    },
+    {
+      "key": "copy_a32d781a34ca441842d0",
+      "area": "Library Saya",
+      "label": "Akses Seumur Hidup",
+      "default": "Akses Seumur Hidup",
+      "kind": "text"
+    },
+    {
+      "key": "copy_1c671ede664bbf5d1939",
+      "area": "Library Saya",
+      "label": "Library Saya",
+      "default": "Library Saya",
+      "kind": "text"
+    },
+    {
+      "key": "copy_be8d71ed0c167e93bdcc",
+      "area": "Library Saya",
+      "label": "Tersinkronisasi ke akunmu dan bisa dibuka kapan saja dari Laptop maupun HP.",
+      "default": "Tersinkronisasi ke akunmu dan bisa dibuka kapan saja dari Laptop maupun HP.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_d268005bb7591dc9c082",
+      "area": "Library Saya",
+      "label": "Tambah Produk Lain",
+      "default": "Tambah Produk Lain",
+      "kind": "text"
+    },
+    {
+      "key": "copy_c3ca3392c305668bbab0",
+      "area": "Library Saya",
+      "label": "Bonus Pembeli Aktif",
+      "default": "Bonus Pembeli Aktif",
+      "kind": "text"
+    },
+    {
+      "key": "copy_2bc4084f5d1ceaa59ea1",
+      "area": "Library Saya",
+      "label": "Grup WhatsApp Komunitas Pembeli AwareMind",
+      "default": "Grup WhatsApp Komunitas Pembeli AwareMind",
+      "kind": "text"
+    },
+    {
+      "key": "copy_7a676e5d14f08ddaef56",
+      "area": "Library Saya",
+      "label": "Link grup WA ini juga otomatis dikirim ke emailmu bersama tautan akses produk.",
+      "default": "Link grup WA ini juga otomatis dikirim ke emailmu bersama tautan akses produk.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_8aa672ec901994bc338b",
+      "area": "Library Saya",
+      "label": "Gabung Grup WA Pembeli",
+      "default": "Gabung Grup WA Pembeli",
+      "kind": "text"
+    },
+    {
+      "key": "copy_7c20def0c9ddf33f2197",
+      "area": "Footer",
+      "label": "AwareMind Growth Space",
+      "default": "AwareMind Growth Space",
+      "kind": "text"
+    },
+    {
+      "key": "copy_c520ea3a51cc7652f562",
+      "area": "Footer",
+      "label": "Platform edukasi digital dan pengembangan diri non-klinis. Seluruh fitur jurnal, pelacak suasana hat",
+      "default": "Platform edukasi digital dan pengembangan diri non-klinis. Seluruh fitur jurnal, pelacak suasana hati, Growth Toolkit, dan pendampingan sebaya tidak menggantikan diagnosis, konsultasi, atau terapi profesional psikolog/psikiater.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_7408d1e5c10a6d306b8d",
+      "area": "Footer",
+      "label": "@awaremind.id",
+      "default": "@awaremind.id",
+      "kind": "text"
+    },
+    {
+      "key": "copy_a28c7b1c28d385bf1740",
+      "area": "Footer",
+      "label": "QRIS & DANA",
+      "default": "QRIS & DANA",
+      "kind": "text"
+    },
+    {
+      "key": "copy_96446995208da971293c",
+      "area": "Preview produk",
+      "label": "Yang Kamu Dapatkan (Akses Lifetime)",
+      "default": "Yang Kamu Dapatkan (Akses Lifetime)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_ece6b56e3a02107a9990",
+      "area": "Preview produk",
+      "label": "Harga Satuan",
+      "default": "Harga Satuan",
+      "kind": "text"
+    },
+    {
+      "key": "copy_b895020092fd76c62b00",
+      "area": "Preview produk",
+      "label": "Beli Sekarang",
+      "default": "Beli Sekarang",
+      "kind": "text"
+    },
+    {
+      "key": "copy_73bcb92a1e4683acf59e",
+      "area": "Akses produk",
+      "label": "AKSES PRODUK KAMU DI SINI",
+      "default": "AKSES PRODUK KAMU DI SINI",
+      "kind": "text"
+    },
+    {
+      "key": "copy_3f19961cd945df783bbb",
+      "area": "Akses produk",
+      "label": "Panduan Buka Template",
+      "default": "Panduan Buka Template",
+      "kind": "text"
+    },
+    {
+      "key": "copy_0de7b663d83d4d6d5560",
+      "area": "Akses produk",
+      "label": "Klik tombol di bawah untuk membuat salinan pribadi (",
+      "default": "Klik tombol di bawah untuk membuat salinan pribadi (",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6a18ca78ca3cf4e6a4a5",
+      "area": "Akses produk",
+      "label": "Make a Copy / Use Template",
+      "default": "Make a Copy / Use Template",
+      "kind": "text"
+    },
+    {
+      "key": "copy_cb960eef7e2f804cfbe5",
+      "area": "Akses produk",
+      "label": "). Tautan ini juga telah dikirimkan ke email akunmu agar bisa diakses kapan saja.",
+      "default": "). Tautan ini juga telah dikirimkan ke email akunmu agar bisa diakses kapan saja.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_45cdc36a4fd3ee25bda6",
+      "area": "Akses produk",
+      "label": "Buka & Salin Template",
+      "default": "Buka & Salin Template",
+      "kind": "text"
+    },
+    {
+      "key": "copy_f77c63bf173c3988416d",
+      "area": "Dialog wrapped",
+      "label": "Weekly Wrapped",
+      "default": "Weekly Wrapped",
+      "kind": "text"
+    },
+    {
+      "key": "copy_54d835002e0a38931f90",
+      "area": "Dialog wrapped",
+      "label": "Ringkasan Minggu Ini",
+      "default": "Ringkasan Minggu Ini",
+      "kind": "text"
+    },
+    {
+      "key": "copy_1fd9ae13ea02eac4364a",
+      "area": "Dialog wrapped",
+      "label": "Langkah Kecil yang Konsisten",
+      "default": "Langkah Kecil yang Konsisten",
+      "kind": "text"
+    },
+    {
+      "key": "copy_103d41cd2ac9b4d0d0df",
+      "area": "Dialog wrapped",
+      "label": "Mood Dominan",
+      "default": "Mood Dominan",
+      "kind": "text"
+    },
+    {
+      "key": "copy_fe9a4a7b57fe669361be",
+      "area": "Dialog wrapped",
+      "label": "Daily Streak",
+      "default": "Daily Streak",
+      "kind": "text"
+    },
+    {
+      "key": "copy_965790683c47d9fda6be",
+      "area": "Dialog wrapped",
+      "label": "Ruang Paling Aktif:",
+      "default": "Ruang Paling Aktif:",
+      "kind": "text"
+    },
+    {
+      "key": "copy_4b9557873202de0f46b0",
+      "area": "Dialog wrapped",
+      "label": "You don't have to be perfect to grow. Teruskan langkah kecilmu minggu depan.",
+      "default": "You don't have to be perfect to grow. Teruskan langkah kecilmu minggu depan.",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6eb052abab8db1b4b95b",
+      "area": "Dialog wrapped",
+      "label": "Siapkan untuk Instagram Story",
+      "default": "Siapkan untuk Instagram Story",
+      "kind": "text"
+    },
+    {
+      "key": "copy_91a0879307aec967ba22",
+      "area": "Keranjang",
+      "label": "Keranjang & Pembayaran",
+      "default": "Keranjang & Pembayaran",
+      "kind": "text"
+    },
+    {
+      "key": "copy_f12fd6e7cab9aab9e7cf",
+      "area": "Keranjang",
+      "label": "Email Penerima Link Akses Produk",
+      "default": "Email Penerima Link Akses Produk",
+      "kind": "text"
+    },
+    {
+      "key": "placeholder_b849d39d2d06ce9f8310",
+      "area": "Keranjang",
+      "label": "Placeholder: nama@email.com",
+      "default": "nama@email.com",
+      "kind": "placeholder"
+    },
+    {
+      "key": "placeholder_d2032f89d6af3f624fe1",
+      "area": "Keranjang",
+      "label": "Placeholder: Contoh: AMA7DOP-01",
+      "default": "Contoh: AMA7DOP-01",
+      "kind": "placeholder"
+    },
+    {
+      "key": "copy_7fb2a6de479efea3abc0",
+      "area": "Keranjang",
+      "label": "Terapkan",
+      "default": "Terapkan",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6c89c5646394af1af750",
+      "area": "Keranjang",
+      "label": "Metode Pembayaran Digital",
+      "default": "Metode Pembayaran Digital",
+      "kind": "text"
+    },
+    {
+      "key": "copy_aa58707b007bfe9b826d",
+      "area": "Keranjang",
+      "label": "QRIS (E-Wallet & Bank)",
+      "default": "QRIS (E-Wallet & Bank)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_f9b863f02b447528dc9a",
+      "area": "Keranjang",
+      "label": "DANA Bisnis",
+      "default": "DANA Bisnis",
+      "kind": "text"
+    },
+    {
+      "key": "copy_2896a3cf6b70e095b97c",
+      "area": "Keranjang",
+      "label": "Info Tujuan Pembayaran:",
+      "default": "Info Tujuan Pembayaran:",
+      "kind": "text"
+    },
+    {
+      "key": "copy_20d486490c2f8d54260f",
+      "area": "Keranjang",
+      "label": "Unggah Bukti Transfer (QRIS / DANA)",
+      "default": "Unggah Bukti Transfer (QRIS / DANA)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6f83fa75e780dc802514",
+      "area": "Keranjang",
+      "label": "Subtotal",
+      "default": "Subtotal",
+      "kind": "text"
+    },
+    {
+      "key": "copy_ba56701581d0f8f704db",
+      "area": "Keranjang",
+      "label": "Total Bayar",
+      "default": "Total Bayar",
+      "kind": "text"
+    },
+    {
+      "key": "copy_7c37eb9be5c9adcadcf2",
+      "area": "Premium",
+      "label": "LIFETIME MEMBERSHIP",
+      "default": "LIFETIME MEMBERSHIP",
+      "kind": "text"
+    },
+    {
+      "key": "copy_410195eee39aa042a04b",
+      "area": "Premium",
+      "label": "Akun Premium AwareMind",
+      "default": "Akun Premium AwareMind",
+      "kind": "text"
+    },
+    {
+      "key": "copy_b936ff1ce44194940b3f",
+      "area": "Premium",
+      "label": "Sekali bayar tanpa langganan bulanan. Nikmati fitur refleksi dan analitik penuh:",
+      "default": "Sekali bayar tanpa langganan bulanan. Nikmati fitur refleksi dan analitik penuh:",
+      "kind": "text"
+    },
+    {
+      "key": "copy_1e4c82829790f9494817",
+      "area": "Premium",
+      "label": "4 Mode Jurnal Terpandu (Brain Dump, Gratitude, Reframing)",
+      "default": "4 Mode Jurnal Terpandu (Brain Dump, Gratitude, Reframing)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_6784e188d40d44bcf47d",
+      "area": "Premium",
+      "label": "Ringkasan Refleksi Otomatis & Micro-Action Harian",
+      "default": "Ringkasan Refleksi Otomatis & Micro-Action Harian",
+      "kind": "text"
+    },
+    {
+      "key": "copy_fd27b5651b334797c736",
+      "area": "Premium",
+      "label": "Kalender Mood Pixels 14 Hari & Kartu Weekly Wrapped",
+      "default": "Kalender Mood Pixels 14 Hari & Kartu Weekly Wrapped",
+      "kind": "text"
+    },
+    {
+      "key": "copy_dec5d4447f4bb7267865",
+      "area": "Premium",
+      "label": "Kunci Privasi PIN 4-Digit & Ekspor Catatan (.txt)",
+      "default": "Kunci Privasi PIN 4-Digit & Ekspor Catatan (.txt)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_83ee1768e635b39ddda8",
+      "area": "Premium",
+      "label": "Sekali Bayar (Lifetime)",
+      "default": "Sekali Bayar (Lifetime)",
+      "kind": "text"
+    },
+    {
+      "key": "copy_4ab3d82c5d3556a1d52a",
+      "area": "Premium",
+      "label": "Aktifkan Sekarang",
+      "default": "Aktifkan Sekarang",
+      "kind": "text"
+    },
+    {
+      "key": "copy_50a755b51d6fd755f290",
+      "area": "Login & daftar",
+      "label": "Akun AwareMind",
+      "default": "Akun AwareMind",
+      "kind": "text"
+    },
+    {
+      "key": "copy_8849bc3fba58fd460b15",
+      "area": "Login & daftar",
+      "label": "Buka Library Saya",
+      "default": "Buka Library Saya",
+      "kind": "text"
+    },
+    {
+      "key": "copy_bc1a2fa9a772029ac9f8",
+      "area": "Login & daftar",
+      "label": "Keluar Akun",
+      "default": "Keluar Akun",
+      "kind": "text"
+    },
+    {
+      "key": "copy_66d40050efcd475e7022",
+      "area": "Login & daftar",
+      "label": "Nama Panggilan",
+      "default": "Nama Panggilan",
+      "kind": "text"
+    },
+    {
+      "key": "placeholder_60846dc8762c6c751421",
+      "area": "Login & daftar",
+      "label": "Placeholder: Contoh: Fatih",
+      "default": "Contoh: Fatih",
+      "kind": "placeholder"
+    },
+    {
+      "key": "copy_d79966890b2637a903be",
+      "area": "Login & daftar",
+      "label": "Email Aktif",
+      "default": "Email Aktif",
+      "kind": "text"
+    },
+    {
+      "key": "placeholder_aca5fa0d272620827a85",
+      "area": "Login & daftar",
+      "label": "Placeholder: nama@email.com",
+      "default": "nama@email.com",
+      "kind": "placeholder"
+    },
+    {
+      "key": "copy_df99761d53bf22cdfc82",
+      "area": "Login & daftar",
+      "label": "Password (min. 6 karakter)",
+      "default": "Password (min. 6 karakter)",
+      "kind": "text"
+    },
+    {
+      "key": "placeholder_e7adc3cad46257a27033",
+      "area": "Login & daftar",
+      "label": "Placeholder: ••••••••",
+      "default": "••••••••",
+      "kind": "placeholder"
+    },
+    {
+      "key": "copy_3bbc54d7d4a9c5f40789",
+      "area": "Login & daftar",
+      "label": "Atau kirim link login otomatis ke email",
+      "default": "Atau kirim link login otomatis ke email",
+      "kind": "text"
+    },
+    {
+      "key": "copy_69c4ddb4d12eb0ad1902",
+      "area": "Navigasi",
+      "label": "Beranda",
+      "default": "Beranda",
+      "kind": "text"
+    },
+    {
+      "key": "copy_a91ad1e3cba157104198",
+      "area": "Navigasi",
+      "label": "Jurnal",
+      "default": "Jurnal",
+      "kind": "text"
+    },
+    {
+      "key": "copy_d0aa82059149ce88950b",
+      "area": "Navigasi",
+      "label": "Sesi",
+      "default": "Sesi",
+      "kind": "text"
+    },
+    {
+      "key": "copy_0a298df621bd7b2cb154",
+      "area": "Navigasi",
+      "label": "Library",
+      "default": "Library",
+      "kind": "text"
+    },
+    {
+      "key": "page_title",
+      "area": "Identitas halaman",
+      "label": "Judul tab browser",
+      "default": "AwareMind Growth Space — Your Daily Growth Space",
+      "kind": "title"
+    }
+  ],
+  "id": "596b50cfc75c4fc3bbedc5c5"
+}

@@ -1,5 +1,11 @@
 {
   "name": "awaremind-growth-space",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "test": "node --test site-content.test.js"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.2"
+  }
 }

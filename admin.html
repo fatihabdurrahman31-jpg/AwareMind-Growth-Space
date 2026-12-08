@@ -291,6 +291,7 @@
     }
 
     function showTab(name) {
+      document.getElementById("tab-site-copy")?.classList.add("hidden");
       ["products", "orders", "settings"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
         const btn = document.getElementById("tabbtn-" + t);
@@ -601,5 +602,6 @@
       loadLiveAdminData();
     });
   </script>
+  <script src="site-content.js" defer data-admin-editor></script>
 </body>
 </html>
