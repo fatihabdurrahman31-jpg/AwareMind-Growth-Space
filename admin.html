@@ -274,9 +274,7 @@
       { id: "cr-2", space: "Create", title: "Portfolio & Content Canva Kit", format_label: "Canva Template", price: 10000, access_url: "", desc: "15+ template portofolio digital & konten personal branding." }
     ];
 
-    let demoOrders = [
-      { id: "ORD-001", buyer_name: "Contoh Pembeli (Simulasi)", buyer_email: "pembeli@email.com", items: ["Paket Sukses Kuliah & Karier"], total_amount: 11400, referral_code: "AMA7DOP-01 (5%)", pay_method: "QRIS", status: "pending" }
-    ];
+    let demoOrders = [];
     let milestoneCount = 0;
     let toastTimer = null;
 
@@ -292,7 +290,7 @@
 
     function showTab(name) {
       document.getElementById("tab-site-copy")?.classList.add("hidden");
-      ["products", "orders", "settings"].forEach(t => {
+      ["products", "orders", "settings", "bundles"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
         const btn = document.getElementById("tabbtn-" + t);
         btn.className = t === name
@@ -428,14 +426,8 @@
 
     async function loadLiveAdminData() {
       if (!sb) return;
-      const { data: prods } = await sb.from("products").select("*").order("created_at", { ascending: false });
-      if (prods && prods.length) {
-        prods.forEach(dp => {
-          const idx = demoProducts.findIndex(x => x.id === dp.id);
-          if (idx >= 0) demoProducts[idx] = { ...demoProducts[idx], ...dp, desc: dp.description || demoProducts[idx].desc };
-          else demoProducts.unshift({ ...dp, desc: dp.description || "" });
-        });
-      }
+      const { data: prods } = await sb.rpc("get_managed_products");
+      if (prods) demoProducts = prods.map(dp=>({...dp,desc:dp.description||''}));
       const { data: ords } = await sb.from("orders").select("*").order("created_at", { ascending: false });
       if (ords) demoOrders = ords.map(o => ({ ...o, items: (o.items || []).map(i => i.title || i) }));
       const { data: mCount } = await sb.rpc("get_milestone_count");
@@ -528,56 +520,52 @@
       showToast("Produk dihapus dari daftar.");
     }
 
+    function escapeOrderText(value) { return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function safeProofUrl(value) { try { const url=new URL(value); return url.protocol==='https:' && url.hostname==='lioiufvcrjgkuqzqxhhb.supabase.co' ? escapeOrderText(url.href) : ''; } catch { return ''; } }
     function renderOrders() {
       document.getElementById("admin-orders-list").innerHTML = demoOrders.map(o => `
         <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <span class="font-extrabold text-sm text-[var(--ink-navy)]">${o.buyer_name}</span>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${o.status === 'paid' ? 'bg-[var(--teal-soft)] text-[var(--teal-ok)]' : 'bg-[var(--amber-soft)] text-[var(--amber-warn)]'}">${o.status === 'paid' ? 'LUNAS & TERKIRIM' : 'MENUNGGU ACC'}</span>
+              <span class="font-extrabold text-sm text-[var(--ink-navy)]">${escapeOrderText(o.buyer_name)}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${o.status === 'paid' ? 'bg-[var(--teal-soft)] text-[var(--teal-ok)]' : 'bg-[var(--amber-soft)] text-[var(--amber-warn)]'}">${o.status === 'paid' ? (o.email_sent ? 'LUNAS · EMAIL TERKIRIM' : 'LUNAS · EMAIL BELUM TERKIRIM') : 'MENUNGGU ACC'}</span>
             </div>
-            <div class="text-xs text-[var(--ink-muted)]">${o.buyer_email} &middot; ${o.items.join(", ")}</div>
-            <div class="text-xs font-bold text-[var(--brand-royal)]">${formatRp(o.total_amount)} (${o.pay_method}) &middot; Referral: ${o.referral_code || "-"} ${o.proof_url ? `&middot; <a href="${o.proof_url}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--sky-deep)]">Lihat Bukti Transfer ↗</a>` : ""}</div>
+            <div class="text-xs text-[var(--ink-muted)]">${escapeOrderText(o.buyer_email)} &middot; ${escapeOrderText(o.items.join(", "))}</div>
+            <div class="text-xs font-bold text-[var(--brand-royal)]">${formatRp(o.total_amount)} (${escapeOrderText(o.pay_method)}) &middot; Referral: ${escapeOrderText(o.referral_code || "-")} ${safeProofUrl(o.proof_url) ? `&middot; <a href="${safeProofUrl(o.proof_url)}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--sky-deep)]">Lihat Bukti Transfer ↗</a>` : ""}</div>
           </div>
           ${o.status === 'pending'
-            ? `<button type="button" onclick="approveOrder('${o.id}')" class="px-4 py-2.5 rounded-full bg-[var(--teal-ok)] text-white text-xs font-extrabold hover:opacity-95 whitespace-nowrap">ACC &amp; Kirim Email + Link WA</button>`
-            : `<span class="text-xs font-extrabold text-[var(--teal-ok)]">Email &amp; Library Aktif</span>`
+            ? `<button type="button" onclick="approveOrder('${o.id}')" class="px-4 py-2.5 rounded-full bg-[var(--teal-ok)] text-white text-xs font-extrabold hover:opacity-95 whitespace-nowrap">ACC Pembayaran &amp; Buka Akses</button>`
+            : `${o.email_sent ? '<span class="text-xs font-extrabold text-[var(--teal-ok)]">Library aktif · Email terkirim</span>' : `<button type="button" onclick="retryAccessEmail('${o.id}')" class="px-4 py-2 rounded-full border text-xs font-bold">Kirim Ulang Email Akses</button>`}`
           }
         </div>
       `).join("");
       updateKPIs();
     }
 
+    const approvalInFlight = new Set();
+    async function sendOrderAccessEmail(orderId) {
+      const sess = (await sb.auth.getSession()).data.session;
+      const response = await fetch('/api/send-access-email', {method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${sess?.access_token||''}`},body:JSON.stringify({orderId})});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok) throw new Error(result.error||'Email belum dapat dikonfirmasi.');
+      return result;
+    }
+    async function retryAccessEmail(orderId) {
+      try { await sendOrderAccessEmail(orderId); await loadLiveAdminData(); showToast('Email akses diterima layanan pengiriman.'); }
+      catch(error) { showToast(error.message); }
+    }
     async function approveOrder(orderId) {
-      if (sb) {
-        const { data: order } = await sb.from("orders").select("*").eq("id", orderId).single();
-        if (!order) return;
-        await sb.from("orders").update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", orderId);
-        for (const it of (order.items || [])) {
-          if (it.kind === "premium" && order.user_id) {
-            await sb.from("profiles").update({ is_premium: true }).eq("id", order.user_id);
-          } else if (order.user_id) {
-            await sb.from("user_library").upsert({ user_id: order.user_id, product_id: it.id, product_title: it.title, product_meta: it.meta || "", access_url: it.access_url || "" });
-          }
-        }
-        const { data: waRow } = await sb.from("app_settings").select("value").eq("key", "wa_group_url").single();
-        const sess = (await sb.auth.getSession()).data.session;
-        await fetch("/api/send-access-email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sess?.access_token || ""}` },
-          body: JSON.stringify({ buyerEmail: order.buyer_email, buyerName: order.buyer_name, items: order.items || [], waGroupUrl: waRow?.value || "" })
-        });
-        await sb.from("orders").update({ email_sent: true }).eq("id", orderId);
+      if (!sb || approvalInFlight.has(orderId)) return;
+      if (!window.confirm('Pastikan mutasi pembayaran sudah diterima. ACC akan membuka seluruh produk pesanan di Library pembeli. Lanjutkan?')) return;
+      approvalInFlight.add(orderId);
+      try {
+        const { data, error } = await sb.rpc('approve_ags_checkout', {order_id:orderId});
+        if(error) throw error;
         await loadLiveAdminData();
-        showToast("Order di-ACC! Library terbuka & email + Link Grup WA terkirim.");
-        return;
-      }
-      const o = demoOrders.find(x => x.id === orderId);
-      if (!o) return;
-      o.status = "paid";
-      milestoneCount = Math.min(100, milestoneCount + 1);
-      renderOrders();
-      showToast(`Order ${orderId} di-ACC! Library terbuka, Milestone naik jadi ${milestoneCount}/100, dan email + Link Grup WA terkirim.`);
+        try { await sendOrderAccessEmail(orderId); showToast('Pembayaran di-ACC. Semua akses aktif dan email diterima layanan pengiriman.'); }
+        catch(emailError) { showToast('Akses Library sudah aktif. '+emailError.message); }
+      } catch(error) { showToast('ACC gagal: '+error.message); }
+      finally { approvalInFlight.delete(orderId); }
     }
 
     async function saveSettings() {
@@ -602,6 +590,7 @@
       loadLiveAdminData();
     });
   </script>
+  <script src="commerce.js" defer></script>
   <script src="site-content.js" defer data-admin-editor></script>
 </body>
 </html>

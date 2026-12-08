@@ -1160,7 +1160,7 @@
       if (!p) return;
       requireAuth(() => {
         if (!state.cart.some(c => c.id === id)) {
-          state.cart.push({ id: p.id, title: p.title, meta: p.space + " · " + p.formatLabel, price: p.price, kind: "product", access_url: p.access_url || "" });
+          state.cart.push({ id: p.id, title: p.title, meta: p.space + " · " + p.formatLabel, price: p.price, kind: "product" });
           updateBadges();
         }
         openCartModal();
@@ -1680,26 +1680,15 @@
         }
 
         // 2. Sync Produk dari tabel products (termasuk produk baru yang diupload dari admin.html)
-        const { data: dbProds } = await sb.from("products").select("*").eq("is_active", true);
-        if (dbProds && dbProds.length) {
-          dbProds.forEach(dp => {
-            const existing = PRODUCTS.find(p => p.id === dp.id);
-            if (existing) {
-              existing.title = dp.title || existing.title;
-              existing.price = dp.price ?? existing.price;
-              existing.desc = dp.description || existing.desc;
-              existing.access_url = dp.access_url || "";
-              if (dp.banner_url) existing.img = dp.banner_url;
-            } else {
-              PRODUCTS.push({
-                id: dp.id, featured: !!dp.is_featured, space: dp.space, tag: dp.tag || "Toolkit",
-                img: dp.banner_url || "", title: dp.title, format: dp.format || "PDF",
-                formatLabel: dp.format_label || "PDF Interaktif", price: dp.price || 8000,
-                desc: dp.description || "", access_url: dp.access_url || "",
-                contents: Array.isArray(dp.contents) && dp.contents.length ? dp.contents : ["Akses Lifetime di Library Saya"]
-              });
-            }
-          });
+        const { data: dbProds } = await sb.from("products").select("id,space,tag,title,format,format_label,price,description,contents,banner_url,is_featured,is_active").eq("is_active", true);
+        if (dbProds) {
+          const originals = new Map(PRODUCTS.map(p=>[p.id,p]));
+          PRODUCTS.splice(0,PRODUCTS.length,...dbProds.map(dp=>({
+            id:dp.id,featured:!!dp.is_featured,space:dp.space,tag:dp.tag||'Toolkit',
+            img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,
+            format:dp.format,formatLabel:dp.format_label,price:dp.price,
+            desc:dp.description||'',contents:Array.isArray(dp.contents)?dp.contents:[]
+          })));
           renderFeatured(); renderCatalog();
         }
 
@@ -1768,6 +1757,7 @@
       updateWordCount();
     });
   </script>
+  <script src="commerce.js" defer></script>
   <script src="site-content.js" defer></script>
 </body>
 </html>
