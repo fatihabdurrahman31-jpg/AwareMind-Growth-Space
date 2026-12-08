@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import handler from './send-access-email.js';
+const id='11111111-1111-4111-8111-111111111111';
+const realFetch=globalThis.fetch;
+async function invoke({method='POST',token='jwt',body={orderId:id},role='admin',paid=true,key=true,duplicate=false,sendOk=true}={}) {
+ process.env.NEXT_PUBLIC_SUPABASE_URL='https://lioiufvcrjgkuqzqxhhb.supabase.co';
+ process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='test-anon';
+ if(key) process.env.RESEND_API_KEY='test-resend'; else delete process.env.RESEND_API_KEY;
+ const calls=[];
+ globalThis.fetch=async(url,options={})=>{
+  calls.push({url,options});
+  if(url.endsWith('/auth/v1/user')) return Response.json({id:'admin-id'});
+  if(url.includes('/profiles?')) return Response.json([{role}]);
+  if(url.includes('/orders?') && options.method!=='PATCH') return Response.json([{id,user_id:'buyer-id',status:paid?'paid':'pending',buyer_email:'database-buyer@example.test',buyer_name:'<img src=x onerror=alert(1)>',items:[{title:'Premium'}],fulfilled_product_ids:['safe-id']}]);
+  if(url.includes('/claim_ags_email')) return Response.json(!duplicate);
+  if(url.includes('/user_library?')) return Response.json([{product_title:'<script>evil()</script>'}]);
+  if(url==='https://api.resend.com/emails') return Response.json(sendOk?{id:'email-id'}:{error:'upstream failure'},{status:sendOk?200:400});
+  if(options.method==='PATCH') return new Response(null,{status:204});
+  throw new Error('Unexpected URL '+url);
+ };
+ const res={statusCode:200,setHeader(){},status(code){this.statusCode=code;return this;},json(data){this.data=data;return this;}};
+ try {await handler({method,headers:{authorization:token?`Bearer ${token}`:''},body},res);return {res,calls};} finally {globalThis.fetch=realFetch;}
+}
+test('rejects unsupported methods before any external call',async()=>{const {res,calls}=await invoke({method:'GET'});assert.equal(res.statusCode,405);assert.equal(calls.length,0);});
+test('requires authentication',async()=>{const {res,calls}=await invoke({token:''});assert.equal(res.statusCode,401);assert.equal(calls.length,0);});
+test('rejects normal customers',async()=>{const {res,calls}=await invoke({role:'member'});assert.equal(res.statusCode,403);assert.equal(calls.length,2);});
+test('rejects creators',async()=>{const {res}=await invoke({role:'creator'});assert.equal(res.statusCode,403);});
+test('rejects arbitrary recipient payload',async()=>{const {res,calls}=await invoke({body:{buyerEmail:'attacker@example.test',items:[]}});assert.equal(res.statusCode,400);assert.equal(calls.length,2);});
+test('fails closed without email credentials',async()=>{const {res,calls}=await invoke({key:false});assert.equal(res.statusCode,503);assert.ok(!calls.some(c=>c.url.includes('resend.com')));});
+test('requires a paid order',async()=>{const {res,calls}=await invoke({paid:false});assert.equal(res.statusCode,409);assert.ok(!calls.some(c=>c.url.includes('resend.com')));});
+test('does not resend an already sent order',async()=>{const {res,calls}=await invoke({duplicate:true});assert.equal(res.data.alreadySent,true);assert.ok(!calls.some(c=>c.url.includes('resend.com')));});
+test('uses database recipient, expands fulfilled products, escapes HTML and marks success after Resend accepts',async()=>{
+ const {res,calls}=await invoke({body:{orderId:id,buyerEmail:'attacker@example.test'}});
+ assert.equal(res.statusCode,200);
+ const sendIndex=calls.findIndex(c=>c.url.includes('resend.com')); const mail=JSON.parse(calls[sendIndex].options.body);
+ assert.deepEqual(mail.to,['database-buyer@example.test']);assert.ok(!mail.html.includes('<script>'));assert.ok(mail.html.includes('&lt;script&gt;'));assert.ok(!mail.html.includes('<img'));
+ assert.equal(calls[sendIndex].options.headers['Idempotency-Key'],`ags-access-${id}`);
+ assert.ok(calls.findIndex(c=>c.options.method==='PATCH')>sendIndex);
+});
+test('does not mark failed sends as sent',async()=>{const {res,calls}=await invoke({sendOk:false});assert.equal(res.statusCode,502);assert.ok(!calls.some(c=>c.options.method==='PATCH'));});

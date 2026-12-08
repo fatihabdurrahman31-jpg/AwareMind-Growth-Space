@@ -1,5 +1,11 @@
 {
   "name": "awaremind-growth-space",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.2"
+  },
+  "scripts": {
+    "test": "node --test email-security.test.js database-security.test.js"
+  }
 }

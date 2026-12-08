@@ -172,7 +172,9 @@
           </div>
           <div class="sm:col-span-2 lg:col-span-3 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--border-hairline)]">
             <span class="text-[11px] text-[var(--ink-muted)]">Pastikan akses Google Docs/Sheets sudah diatur <em>Anyone with the link can view</em>.</span>
-            <button id="btn-save-product" type="submit" class="px-6 py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-xs sm:text-sm hover:bg-[var(--brand-royal-dark)] shadow-sm">Simpan &amp; Tayangkan ke Web</button>
+            <img id="cover-preview" alt="Preview cover produk" class="hidden w-full rounded-xl" style="aspect-ratio:4/1;object-fit:cover"><label class="text-xs font-bold flex items-center gap-2"><input type="checkbox" id="p-active"> Tayangkan produk (matikan untuk draft)</label>
+          <button type="button" onclick="previewProduct()" class="px-4 py-2 rounded-full border text-xs font-bold">Preview Cover</button>
+          <button id="btn-save-product" type="submit" class="px-6 py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-xs sm:text-sm hover:bg-[var(--brand-royal-dark)] shadow-sm">Simpan &amp; Tayangkan ke Web</button>
           </div>
         </form>
       </div>
@@ -277,6 +279,9 @@
     let demoOrders = [
       { id: "ORD-001", buyer_name: "Contoh Pembeli (Simulasi)", buyer_email: "pembeli@email.com", items: ["Paket Sukses Kuliah & Karier"], total_amount: 11400, referral_code: "AMA7DOP-01 (5%)", pay_method: "QRIS", status: "pending" }
     ];
+    let currentRole = null;
+    let currentUser = null;
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     let milestoneCount = 0;
     let toastTimer = null;
 
@@ -291,6 +296,7 @@
     }
 
     function showTab(name) {
+      if (name!=="products" && currentRole!=="admin") return;
       ["products", "orders", "settings"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
         const btn = document.getElementById("tabbtn-" + t);
@@ -314,7 +320,7 @@
         document.getElementById("admin-login-modal").classList.add("hidden");
         document.getElementById("btn-admin-auth").textContent = data.user.email.split("@")[0];
         await loadLiveAdminData();
-        showToast("Berhasil masuk sebagai Admin!");
+        showToast(["admin","creator"].includes(currentRole) ? "Berhasil masuk sebagai "+currentRole : "Akun ini belum memiliki akses pengelola.");
         return;
       }
       document.getElementById("admin-login-modal").classList.add("hidden");
@@ -337,12 +343,12 @@
         <div class="p-3.5 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0 space-y-0.5">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)]">${p.space}</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[var(--border-hairline)] text-[var(--ink-muted)]">${p.format_label}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)]">${escapeHtml(p.space)}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white border border-[var(--border-hairline)] text-[var(--ink-muted)]">${escapeHtml(p.format_label)}</span>
               <span class="text-[10px] font-extrabold ${p.access_url ? 'text-[var(--teal-ok)]' : 'text-[var(--amber-warn)]'}">${p.access_url ? 'Link Siap' : 'Link Belum Diisi'}</span>
             </div>
-            <div class="font-extrabold text-sm text-[var(--ink-navy)] truncate">${p.title} &middot; <span class="text-[var(--brand-royal)]">${formatRp(p.price)}</span></div>
-            <div class="text-[11px] text-[var(--ink-muted)] truncate">${p.description || p.desc || ""}</div>
+            <div class="font-extrabold text-sm text-[var(--ink-navy)] truncate">${escapeHtml(p.title)} &middot; <span class="text-[var(--brand-royal)]">${formatRp(p.price)}</span></div>
+            <div class="text-[11px] text-[var(--ink-muted)] truncate">${escapeHtml(p.description || p.desc || "")}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" onclick="editProduct('${p.id}')" class="px-3 py-1.5 rounded-full bg-white border border-[var(--border-hairline)] text-[var(--ink-navy)] text-xs font-bold hover:bg-[var(--sky-soft)]">Edit / Isi Link</button>
@@ -373,7 +379,7 @@
     function autoSuggestId() {
       if (isEditingMode) return;
       const space = document.getElementById("p-space").value;
-      document.getElementById("p-id").value = nextProductId(space);
+      document.getElementById("p-id").value = "ags-"+crypto.randomUUID();
     }
 
     function showProductStatus(msg, isError = false) {
@@ -389,7 +395,7 @@
       const p = demoProducts.find(x => x.id === id);
       if (!p) return;
       isEditingMode = true;
-      document.getElementById("form-heading").textContent = `Edit Produk: ${p.title}`;
+      document.getElementById("form-heading").textContent = `Edit Produk: ${escapeHtml(p.title)}`;
       document.getElementById("p-id").value = p.id;
       document.getElementById("p-id").readOnly = true;
       document.getElementById("p-space").value = p.space;
@@ -397,20 +403,22 @@
       document.getElementById("p-price").value = p.price;
       document.getElementById("p-fmt").value = p.format_label || "PDF Interaktif / Canva";
       document.getElementById("p-url").value = p.access_url || "";
+      document.getElementById("p-active").checked=!!p.is_active;
       document.getElementById("p-desc").value = p.description || p.desc || "";
       document.getElementById("p-file").value = "";
       document.getElementById("p-banner").value = "";
-      showProductStatus(`Sedang mengedit "${p.title}". Ubah link/isi lalu klik Simpan & Tayangkan ke Web.`);
+      showProductStatus(`Sedang mengedit "${escapeHtml(p.title)}". Ubah link/isi lalu klik Simpan & Tayangkan ke Web.`);
       window.scrollTo({ top: 0, behavior: "smooth" });
-      showToast(`Mengedit "${p.title}".`);
+      showToast(`Mengedit "${escapeHtml(p.title)}".`);
     }
 
     function startNewProduct() {
       isEditingMode = false;
       document.getElementById("form-heading").textContent = "Tambah Produk Baru";
-      document.getElementById("p-id").readOnly = false;
+      document.getElementById("p-id").readOnly = true;
+      document.getElementById("p-active").checked=false;
       const space = document.getElementById("p-space").value || "Self Space";
-      document.getElementById("p-id").value = nextProductId(space);
+      document.getElementById("p-id").value = "ags-"+crypto.randomUUID();
       ["p-title", "p-url", "p-desc", "p-file", "p-banner"].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = "";
@@ -427,38 +435,60 @@
 
     async function loadLiveAdminData() {
       if (!sb) return;
-      const { data: prods } = await sb.from("products").select("*").order("created_at", { ascending: false });
-      if (prods && prods.length) {
-        prods.forEach(dp => {
-          const idx = demoProducts.findIndex(x => x.id === dp.id);
-          if (idx >= 0) demoProducts[idx] = { ...demoProducts[idx], ...dp, desc: dp.description || demoProducts[idx].desc };
-          else demoProducts.unshift({ ...dp, desc: dp.description || "" });
-        });
+      const {data:{user}} = await sb.auth.getUser();
+      currentUser = user; currentRole = null;
+      if (user) {
+        const {data:profile,error} = await sb.from("profiles").select("role").eq("id",user.id).single();
+        if (!error) currentRole = profile?.role;
       }
-      const { data: ords } = await sb.from("orders").select("*").order("created_at", { ascending: false });
-      if (ords) demoOrders = ords.map(o => ({ ...o, items: (o.items || []).map(i => i.title || i) }));
-      const { data: mCount } = await sb.rpc("get_milestone_count");
-      if (typeof mCount === "number") milestoneCount = mCount;
-      const { data: sets } = await sb.from("app_settings").select("*");
-      if (sets) {
-        const wa = sets.find(x => x.key === "wa_group_url");
-        const dn = sets.find(x => x.key === "dana_number");
-        if (wa) document.getElementById("set-wa").value = wa.value;
-        if (dn) document.getElementById("set-dana").value = dn.value;
+      const canManage = ["admin","creator"].includes(currentRole);
+      for (const t of ["orders","settings"]) {
+        document.getElementById("tabbtn-"+t).classList.toggle("hidden",currentRole!=="admin");
+        document.getElementById("tab-"+t).classList.add("hidden");
       }
-      renderProducts(); renderOrders(); autoSuggestId();
-      if (!isEditingMode && !document.getElementById("p-id").value.trim()) {
-        autoSuggestId();
+      document.getElementById("tab-products").classList.toggle("hidden",!canManage);
+      document.getElementById("conn-badge").textContent = canManage ? currentRole.toUpperCase()+" · TERHUBUNG" : "LOGIN PENGELOLA DIPERLUKAN";
+      demoProducts=[]; demoOrders=[];
+      if (!canManage) { renderProducts(); renderOrders(); return; }
+      const {data:prods,error} = await sb.rpc("get_managed_products");
+      if (error) { showToast("Gagal memuat produk: "+error.message); return; }
+      demoProducts=(prods||[]).filter(p=>/^[a-zA-Z0-9_-]{1,80}$/.test(p.id));
+      if (currentRole==="admin") {
+        const {data:ords} = await sb.from("orders").select("*").order("created_at",{ascending:false});
+        demoOrders=(ords||[]).map(o=>({...o,items:(o.items||[]).map(i=>i.title||i)}));
+        for (const o of demoOrders) {
+          if (!o.proof_url) continue;
+          const path=o.proof_url.startsWith("storage:payment-proofs/") ? o.proof_url.slice("storage:payment-proofs/".length) : o.proof_url.split("/payment-proofs/")[1];
+          if (path) {
+            const {data}=await sb.storage.from("payment-proofs").createSignedUrl(path,300);
+            o.proof_url=data?.signedUrl||"";
+          } else o.proof_url="";
+        }
+        const {data:sets}=await sb.from("app_settings").select("key,value");
+        if (sets) for (const [key,id] of [["wa_group_url","set-wa"],["dana_number","set-dana"]]) {
+          const row=sets.find(s=>s.key===key); if (row) document.getElementById(id).value=row.value;
+        }
       }
+      const {data:mCount}=await sb.rpc("get_milestone_count");
+      milestoneCount=typeof mCount==="number"?mCount:0;
+      renderProducts();renderOrders();autoSuggestId();
     }
 
+    function previewProduct() {
+      const file=document.getElementById("p-banner").files[0];
+      if (!file) { showToast("Pilih cover untuk dipreview."); return; }
+      const preview=document.getElementById("cover-preview");
+      if (preview.dataset.objectUrl) URL.revokeObjectURL(preview.dataset.objectUrl);
+      preview.dataset.objectUrl=URL.createObjectURL(file); preview.src=preview.dataset.objectUrl; preview.classList.remove("hidden");
+    }
     async function saveProduct(e) {
       e.preventDefault();
+      if (!["admin","creator"].includes(currentRole)) { showToast("Login pengelola diperlukan."); return; }
       const saveBtn = document.getElementById("btn-save-product");
       const space = document.getElementById("p-space").value;
       const prodId = (document.getElementById("p-id").value || "").trim() || nextProductId(space);
       const rawUrl = (document.getElementById("p-url").value || "").trim();
-      const normalizedUrl = rawUrl && !/^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith("file://") ? "https://" + rawUrl : rawUrl;
+      const normalizedUrl = rawUrl && !/^https?:\/\//i.test(rawUrl) && !rawUrl.startsWith("storage:product-files/") && !rawUrl.startsWith("file://") ? "https://" + rawUrl : rawUrl;
       const item = {
         id: prodId,
         space,
@@ -468,6 +498,8 @@
         access_url: normalizedUrl || (document.getElementById("p-file").files[0] ? "file://" + document.getElementById("p-file").files[0].name : ""),
         desc: document.getElementById("p-desc").value.trim()
       };
+      if (!/^[a-zA-Z0-9_-]{1,80}$/.test(item.id)) { showProductStatus("Kode produk tidak valid.",true); return; }
+      if (normalizedUrl && !/^https:\/\//.test(normalizedUrl) && !normalizedUrl.startsWith("storage:product-files/")) { showProductStatus("Link akses harus HTTPS.",true); return; }
       if (!item.title) {
         showProductStatus("Judul produk wajib diisi.", true);
         return;
@@ -480,20 +512,27 @@
           const fPdf = document.getElementById("p-file").files[0];
           const fBan = document.getElementById("p-banner").files[0];
           if (fPdf) {
-            const p = `${Date.now()}_${fPdf.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+            if (fPdf.type!=="application/pdf" || fPdf.size>20*1024*1024) throw new Error("File harus PDF maksimal 20 MB.");
+            const p = `${currentUser.id}/${crypto.randomUUID()}_${fPdf.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
             const { error: e1 } = await sb.storage.from("product-files").upload(p, fPdf);
             if (e1) { showProductStatus("Gagal unggah file PDF: " + e1.message, true); return; }
-            accessUrl = sb.storage.from("product-files").getPublicUrl(p).data.publicUrl;
+            accessUrl = "storage:product-files/" + p;
           }
           if (fBan) {
-            const p = `${Date.now()}_${fBan.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+            if (!["image/png","image/jpeg","image/webp"].includes(fBan.type) || fBan.size>10*1024*1024) throw new Error("Cover harus PNG/JPG/WebP maksimal 10 MB.");
+            const image=await createImageBitmap(fBan);
+            const valid=image.width>=1200 && Math.abs(image.width/image.height-4)<0.02;
+            image.close();
+            if (!valid) throw new Error("Cover harus rasio 4:1, minimal 1200 × 300 px.");
+            const p = `${currentUser.id}/${crypto.randomUUID()}_${fBan.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
             const { error: e2 } = await sb.storage.from("product-banners").upload(p, fBan);
             if (e2) { showProductStatus("Gagal unggah banner: " + e2.message, true); return; }
             bannerUrl = sb.storage.from("product-banners").getPublicUrl(p).data.publicUrl;
           }
-          const payload = { id: item.id, space: item.space, title: item.title, price: item.price, format_label: item.format_label, description: item.desc, access_url: accessUrl, is_active: true };
+          const payload = { id: item.id, space: item.space, title: item.title, price: item.price, format_label: item.format_label, description: item.desc, access_url: accessUrl, is_active: document.getElementById("p-active").checked };
           if (bannerUrl) payload.banner_url = bannerUrl;
-          const { error } = await sb.from("products").upsert(payload);
+          if (!isEditingMode) payload.owner_id=currentUser.id;
+          const { error } = isEditingMode ? await sb.from("products").update(payload).eq("id",item.id) : await sb.from("products").insert(payload);
           if (error) {
             showProductStatus("Gagal simpan ke Supabase: " + error.message + " (Pastikan sudah Login Admin)", true);
             showToast("Gagal simpan: " + error.message);
@@ -511,12 +550,14 @@
         renderProducts();
         showProductStatus(`Produk "${item.title}" (${item.id}) berhasil disimpan!`);
         showToast(`Produk "${item.title}" berhasil disimpan & tayang!`);
+      } catch (err) { showProductStatus(err.message,true);
       } finally {
         if (saveBtn) { saveBtn.disabled = false; saveBtn.textContent = "Simpan & Tayangkan ke Web"; }
       }
     }
 
     async function deleteProduct(id) {
+      if (currentRole!=="admin") { showToast("Hanya admin yang dapat menghapus produk."); return; }
       if (sb) {
         const { error } = await sb.from("products").delete().eq("id", id);
         if (error) { showToast("Gagal hapus: " + error.message); return; }
@@ -532,15 +573,15 @@
         <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
-              <span class="font-extrabold text-sm text-[var(--ink-navy)]">${o.buyer_name}</span>
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${o.status === 'paid' ? 'bg-[var(--teal-soft)] text-[var(--teal-ok)]' : 'bg-[var(--amber-soft)] text-[var(--amber-warn)]'}">${o.status === 'paid' ? 'LUNAS & TERKIRIM' : 'MENUNGGU ACC'}</span>
+              <span class="font-extrabold text-sm text-[var(--ink-navy)]">${escapeHtml(o.buyer_name)}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${o.status === 'paid' ? 'bg-[var(--teal-soft)] text-[var(--teal-ok)]' : 'bg-[var(--amber-soft)] text-[var(--amber-warn)]'}">${o.status === 'paid' ? 'LUNAS' : 'MENUNGGU ACC'}</span>
             </div>
-            <div class="text-xs text-[var(--ink-muted)]">${o.buyer_email} &middot; ${o.items.join(", ")}</div>
-            <div class="text-xs font-bold text-[var(--brand-royal)]">${formatRp(o.total_amount)} (${o.pay_method}) &middot; Referral: ${o.referral_code || "-"} ${o.proof_url ? `&middot; <a href="${o.proof_url}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--sky-deep)]">Lihat Bukti Transfer ↗</a>` : ""}</div>
+            <div class="text-xs text-[var(--ink-muted)]">${escapeHtml(o.buyer_email)} &middot; ${escapeHtml(o.items.join(", "))}</div>
+            <div class="text-xs font-bold text-[var(--brand-royal)]">${formatRp(o.total_amount)} (${o.pay_method}) &middot; Referral: ${o.referral_code || "-"} ${o.proof_url ? `&middot; <a href="${escapeHtml(o.proof_url)}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--sky-deep)]">Lihat Bukti Transfer ↗</a>` : ""}</div>
           </div>
           ${o.status === 'pending'
             ? `<button type="button" onclick="approveOrder('${o.id}')" class="px-4 py-2.5 rounded-full bg-[var(--teal-ok)] text-white text-xs font-extrabold hover:opacity-95 whitespace-nowrap">ACC &amp; Kirim Email + Link WA</button>`
-            : `<span class="text-xs font-extrabold text-[var(--teal-ok)]">Email &amp; Library Aktif</span>`
+            : `<button type="button" onclick="approveOrder('${o.id}')" class="text-xs font-bold">${o.email_sent ? "Email diterima layanan pengiriman" : "Coba kirim email"}</button>`
           }
         </div>
       `).join("");
@@ -548,35 +589,16 @@
     }
 
     async function approveOrder(orderId) {
-      if (sb) {
-        const { data: order } = await sb.from("orders").select("*").eq("id", orderId).single();
-        if (!order) return;
-        await sb.from("orders").update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", orderId);
-        for (const it of (order.items || [])) {
-          if (it.kind === "premium" && order.user_id) {
-            await sb.from("profiles").update({ is_premium: true }).eq("id", order.user_id);
-          } else if (order.user_id) {
-            await sb.from("user_library").upsert({ user_id: order.user_id, product_id: it.id, product_title: it.title, product_meta: it.meta || "", access_url: it.access_url || "" });
-          }
-        }
-        const { data: waRow } = await sb.from("app_settings").select("value").eq("key", "wa_group_url").single();
-        const sess = (await sb.auth.getSession()).data.session;
-        await fetch("/api/send-access-email", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${sess?.access_token || ""}` },
-          body: JSON.stringify({ buyerEmail: order.buyer_email, buyerName: order.buyer_name, items: order.items || [], waGroupUrl: waRow?.value || "" })
-        });
-        await sb.from("orders").update({ email_sent: true }).eq("id", orderId);
+      if (currentRole!=="admin") { showToast("Akses admin diperlukan.");return; }
+      try {
+        const {error}=await sb.rpc("approve_ags_order",{order_id:orderId});
+        if (error) throw error;
+        const sess=(await sb.auth.getSession()).data.session;
+        const response=await fetch("/api/send-access-email",{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${sess?.access_token||""}`},body:JSON.stringify({orderId})});
+        const result=await response.json().catch(()=>({}));
+        showToast(response.ok ? "Pembayaran disetujui, Library aktif, email diterima layanan pengiriman." : "Library aktif. Email belum dikirim: "+(result.error||"layanan belum tersedia"));
         await loadLiveAdminData();
-        showToast("Order di-ACC! Library terbuka & email + Link Grup WA terkirim.");
-        return;
-      }
-      const o = demoOrders.find(x => x.id === orderId);
-      if (!o) return;
-      o.status = "paid";
-      milestoneCount = Math.min(100, milestoneCount + 1);
-      renderOrders();
-      showToast(`Order ${orderId} di-ACC! Library terbuka, Milestone naik jadi ${milestoneCount}/100, dan email + Link Grup WA terkirim.`);
+      } catch(err) { showToast("ACC gagal: "+err.message); }
     }
 
     async function saveSettings() {
@@ -596,6 +618,7 @@
         document.getElementById("conn-badge").textContent = "TERHUBUNG SUPABASE";
         document.getElementById("conn-badge").className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)]";
       }
+      if (sb) { demoProducts=[];demoOrders=[]; }
       renderProducts();
       renderOrders();
       loadLiveAdminData();
