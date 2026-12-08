@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test site-content.test.js"
+    "test": "node --test site-content.test.js commerce.test.js commerce-email.test.js"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.2"

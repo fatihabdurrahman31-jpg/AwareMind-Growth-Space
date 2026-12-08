@@ -1,0 +1,112 @@
+/* AGS bundle management and QRIS. Product records are never written here. */
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
+ const buttonClass='px-4 py-2 rounded-full bg-[var(--brand-royal)] text-white text-xs font-bold';
+ const inputClass='w-full border rounded-xl px-3 py-2 text-sm';
+ const money=n=>'Rp'+Number(n).toLocaleString('id-ID');
+ const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isAdminPage=!!$('admin-products-list');
+ let bundles=[],loaded=false,canManage=false,qrisUrl='',busy=false,quoteVersion=0,checkoutReady=false;
+ let requestId=null,proofUploaded=null;
+ const getClient=()=>typeof sb!=='undefined'?sb:null;
+ const rpc=async(name,args)=>{const c=getClient();if(!c)throw Error('Koneksi belum tersedia');const r=await c.rpc(name,args);if(r.error)throw Error(r.error.message);return r.data;};
+ function validImage(file){return file&&['image/png','image/jpeg','image/webp'].includes(file.type)&&file.size>0&&file.size<=5*1024*1024;}
+ function paymentImage(url){return typeof url==='string'&&url.startsWith('https://lioiufvcrjgkuqzqxhhb.supabase.co/storage/v1/object/public/payment-assets/qris/');}
+ async function readPayment(){
+  const {data,error}=await getClient().from('app_settings').select('key,value').in('key',['qris_image_url','dana_number']);
+  if(error)throw Error(error.message);
+  qrisUrl=data?.find(x=>x.key==='qris_image_url')?.value||'';
+  if(isAdminPage){const img=$('ags-qris-current');img.hidden=!paymentImage(qrisUrl);if(!img.hidden)img.src=qrisUrl;$('ags-qris-state').textContent=qrisUrl?'QRIS tersimpan. Periksa nama penerima pada gambar.':'QRIS belum dipasang.';}
+  else renderPayment();
+ }
+ function renderPayment(){
+  const box=$('ags-checkout-qris');if(!box)return;box.replaceChildren();
+  if(state.payMethod!=='QRIS'){box.hidden=true;return;}box.hidden=false;
+  if(paymentImage(qrisUrl)){const img=el('img');img.src=qrisUrl;img.alt='QRIS pembayaran AwareMind Growth Space';img.className='w-full max-w-xs mx-auto rounded-xl';box.append(img,el('p','Periksa nama penerima dan bayar sesuai Total Bayar yang sudah diverifikasi.','text-xs mt-2'));}
+  else box.append(el('p','QRIS belum dipasang admin. Pilih DANA atau hubungi admin sebelum membayar.','text-xs font-bold text-[var(--coral-alert)]'));
+ }
+ async function loadBundles(){bundles=await rpc('list_ags_bundles',{});loaded=true;if(isAdminPage)renderBundleList();else renderBuyerBundles();}
+ function renderBuyerBundles(){
+  const grid=$('bundling-grid');if(!grid)return;grid.replaceChildren();
+  const available=bundles.filter(b=>b.is_active&&b.ready);
+  const featured=available.find(b=>b.id==='bnd-2');const promo=$('featured-bundle');if(promo){promo.style.display=featured?'':'none';if(featured){$('featured-bundle-title').textContent=featured.title;$('featured-bundle-price').textContent=money(featured.price);$('featured-bundle-normal').textContent=featured.normal_price>featured.price?money(featured.normal_price):'';}}
+  if(!available.length){grid.append(el('p',loaded?'Paket bundling sedang disiapkan. Produk satuan tetap tersedia di katalog.':'Memuat paket bundling...','col-span-full surface-card rounded-2xl p-5 text-sm'));return;}
+  for(const b of available){
+   const card=el('article',undefined,'surface-card rounded-3xl overflow-hidden bg-white');
+   const old=BUNDLINGS.find(x=>x.id===b.id);if(old?.img){const img=el('img');img.src=old.img;img.alt=b.title;img.className='w-full';card.append(img);}
+   const body=el('div',undefined,'p-5 space-y-3');body.append(el('p','PAKET 3 PRODUK','text-xs font-bold text-[var(--teal-ok)]'),el('h3',b.title,'text-lg font-extrabold'));
+   if(b.description)body.append(el('p',b.description,'text-sm'));
+   const list=el('ul',undefined,'text-xs space-y-2');for(const p of b.products)list.append(el('li','• '+p.title));body.append(list);
+   if(b.normal_price>b.price)body.append(el('p',money(b.normal_price),'text-xs line-through'));
+   body.append(el('p',money(b.price),'text-xl font-extrabold text-[var(--brand-royal)]'));
+   const owned=b.products.every(p=>state.library.some(l=>l.id===p.id));
+   const buy=el('button',owned?'Semua produk sudah di Library':'Ambil Paket',buttonClass);buy.type='button';buy.disabled=owned;buy.onclick=()=>addBundlingToCart(b.id);body.append(buy);card.append(body);grid.append(card);
+  }
+ }
+ function showMessage(id,text,error=false){const box=$(id);if(box){box.textContent=text;box.className='text-sm font-semibold '+(error?'text-[var(--coral-alert)]':'text-[var(--teal-ok)]');}}
+ function setupAdmin(){
+  const nav=$('tabbtn-settings').parentElement;
+  const tab=el('button','5. Paket Bundling',buttonClass);tab.type='button';tab.id='tabbtn-bundles';tab.style.order='5';tab.disabled=true;tab.onclick=()=>showTab('bundles');nav.append(tab);
+  const panel=el('section',undefined,'hidden surface-card rounded-3xl p-5 space-y-5');panel.id='tab-bundles';
+  panel.innerHTML='<h2 class="font-extrabold text-lg">Kelola Paket Bundling</h2><p class="text-sm">Pilih tiga produk yang sudah diunggah, lalu tentukan harga paket. Isi produk aslinya tetap sama. Paket draft belum dijual.</p><p id="ags-bundle-status" role="status"></p><div id="ags-bundle-list" class="grid md:grid-cols-3 gap-3"></div><form id="ags-bundle-form" class="space-y-3"><label class="block">Judul paket<input id="ags-bundle-title" class="'+inputClass+'" required maxlength="160"></label><label class="block">Deskripsi paket<textarea id="ags-bundle-description" class="'+inputClass+'" maxlength="1500"></textarea></label><label class="block">Harga paket (Rp)<input id="ags-bundle-price" class="'+inputClass+'" type="number" min="1" max="10000000" required></label><fieldset><legend>Pilih tepat tiga produk berbeda</legend><div id="ags-bundle-products" class="grid sm:grid-cols-2 gap-2 mt-2"></div></fieldset><label class="block"><input id="ags-bundle-active" type="checkbox"> Tayangkan paket setelah disimpan</label><div class="flex flex-wrap gap-2"><button id="ags-bundle-save" class="'+buttonClass+'" type="submit" disabled>Simpan Paket</button><button id="ags-bundle-new" class="'+buttonClass+'" type="button" disabled>+ Paket Baru</button><button id="ags-bundle-reload" class="'+buttonClass+'" type="button">Muat Ulang</button></div><p id="ags-bundle-summary" class="text-sm"></p></form>';
+  document.querySelector('main').append(panel);
+  const section=el('div',undefined,'border rounded-2xl p-4 space-y-3');
+  section.innerHTML='<h3 class="font-extrabold">Upload QRIS Pembayaran AGS</h3><p class="text-xs">PNG, JPG, atau WebP maksimal 5 MB. Periksa nama penerima dan kode pada pratinjau sebelum memasang.</p><p id="ags-qris-state" role="status"></p><img id="ags-qris-current" alt="QRIS yang sedang digunakan" class="max-w-xs w-full" hidden><label class="block text-sm" for="ags-qris-file">Pilih gambar QRIS</label><input id="ags-qris-file" type="file" accept="image/png,image/jpeg,image/webp"><img id="ags-qris-preview" alt="Pratinjau QRIS baru" class="max-w-xs w-full" hidden><label class="block text-sm"><input id="ags-qris-confirm" type="checkbox"> Saya sudah memeriksa gambar dan nama penerima QRIS AGS ini.</label><button id="ags-qris-save" type="button" class="'+buttonClass+'" disabled>Upload & Pasang QRIS</button><p id="ags-qris-status" role="status"></p>';
+  $('tab-settings').append(section);
+  let edited=null,products=[];let objectUrl=null;
+  function summary(){const picked=[...document.querySelectorAll('.ags-bundle-product:checked')].map(x=>products.find(p=>p.id===x.value));$('ags-bundle-summary').textContent=`${picked.length}/3 produk dipilih · Harga satuan total ${money(picked.reduce((s,p)=>s+p.price,0))}`;}
+  async function refreshProducts(){const {data,error}=await getClient().from('products').select('id,title,price,is_active').order('title');if(error)throw Error(error.message);products=data||[];const list=$('ags-bundle-products');list.replaceChildren();for(const p of products){const label=el('label',undefined,'border rounded-xl p-2 text-xs');const input=el('input');input.type='checkbox';input.className='ags-bundle-product';input.value=p.id;input.onchange=summary;label.append(input,document.createTextNode(' '+p.title+' · '+money(p.price)+(p.is_active?'':' (nonaktif)')));list.append(label);}}
+  function edit(b){edited=b;$('ags-bundle-title').value=b?.title||'';$('ags-bundle-description').value=b?.description||'';$('ags-bundle-price').value=b?.price||10000;$('ags-bundle-active').checked=!!b?.is_active;for(const input of document.querySelectorAll('.ags-bundle-product'))input.checked=!!b?.products.some(p=>p.id===input.value);summary();}
+  window.agsEditBundle=id=>edit(bundles.find(b=>b.id===id));
+  $('ags-bundle-new').onclick=()=>edit(null);
+  $('ags-bundle-reload').onclick=()=>refreshAdmin().catch(e=>showMessage('ags-bundle-status',e.message,true));
+  $('ags-bundle-form').onsubmit=async e=>{e.preventDefault();if(!canManage||busy)return;busy=true;$('ags-bundle-save').disabled=true;try{const ids=[...document.querySelectorAll('.ags-bundle-product:checked')].map(x=>x.value);if(ids.length!==3)throw Error('Pilih tepat tiga produk berbeda.');const price=Number($('ags-bundle-price').value);await rpc('save_ags_bundle',{bundle_id:edited?.id||'bnd-'+crypto.randomUUID(),bundle_title:$('ags-bundle-title').value.trim(),bundle_description:$('ags-bundle-description').value.trim(),bundle_price:price,product_ids:ids,publish:$('ags-bundle-active').checked,expected_revision:edited?.revision||null});await loadBundles();edit(bundles.find(b=>b.id===edited?.id)||null);showMessage('ags-bundle-status','Paket berhasil disimpan. Produk aslinya tidak berubah.');}catch(e){showMessage('ags-bundle-status',e.message,true);}finally{busy=false;$('ags-bundle-save').disabled=!canManage;}};
+  const updateQrisButton=()=>{$('ags-qris-save').disabled=!canManage||!validImage($('ags-qris-file').files[0])||!$('ags-qris-confirm').checked||busy;};
+  $('ags-qris-file').onchange=async()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);$('ags-qris-confirm').checked=false;const f=$('ags-qris-file').files[0];const img=$('ags-qris-preview');img.hidden=!validImage(f);if(!img.hidden){try{const bitmap=await createImageBitmap(f);if(bitmap.width<100||bitmap.height<100)throw Error('too small');bitmap.close();}catch{img.hidden=true;$('ags-qris-file').value='';showMessage('ags-qris-status','Gambar tidak dapat dibaca atau terlalu kecil. Pilih gambar QRIS asli.',true);updateQrisButton();return;}objectUrl=URL.createObjectURL(f);img.src=objectUrl;showMessage('ags-qris-status','Periksa QRIS sebelum memasang.');}else showMessage('ags-qris-status','Pilih PNG/JPG/WebP maksimal 5 MB.',true);updateQrisButton();};
+  $('ags-qris-confirm').onchange=updateQrisButton;
+  $('ags-qris-save').onclick=async()=>{if(!canManage||busy||!$('ags-qris-confirm').checked)return;const f=$('ags-qris-file').files[0];if(!validImage(f))return;busy=true;updateQrisButton();try{const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[f.type];const path='qris/'+crypto.randomUUID()+'.'+ext;const {error}=await getClient().storage.from('payment-assets').upload(path,f,{contentType:f.type,upsert:false,cacheControl:'31536000'});if(error)throw Error(error.message);await rpc('save_ags_qris',{object_path:path,expected_url:qrisUrl});await readPayment();$('ags-qris-file').value='';$('ags-qris-preview').hidden=true;$('ags-qris-confirm').checked=false;showMessage('ags-qris-status','QRIS berhasil dipasang dan tersedia di checkout.');}catch(e){showMessage('ags-qris-status','Gagal memasang QRIS: '+e.message,true);}finally{busy=false;updateQrisButton();}};
+  async function refreshAdmin(){const c=getClient();const {data:{session}}=await c.auth.getSession();canManage=false;if(session){const {data}=await c.from('profiles').select('role').eq('id',session.user.id).single();canManage=data?.role==='admin';}tab.disabled=!canManage;$('ags-bundle-save').disabled=!canManage;$('ags-bundle-new').disabled=!canManage;$('ags-qris-file').disabled=!canManage;updateQrisButton();if(!canManage){showMessage('ags-bundle-status','Login dengan akun admin untuk mengatur paket.');return;}await Promise.all([refreshProducts(),loadBundles(),readPayment()]);edit(null);showMessage('ags-bundle-status','Siap. Pilih paket untuk mengatur tiga produk penyusunnya.');}
+  refreshAdmin().catch(e=>showMessage('ags-bundle-status',e.message,true));getClient()?.auth.onAuthStateChange(()=>setTimeout(()=>refreshAdmin().catch(e=>showMessage('ags-bundle-status',e.message,true)),0));
+ }
+ function renderBundleList(){const list=$('ags-bundle-list');if(!list)return;list.replaceChildren();for(const b of bundles){const button=el('button',b.title+' · '+money(b.price)+' · '+(b.is_active?(b.ready?'Tayang':'Akses belum lengkap'):'Draft'),'border rounded-2xl p-4 text-left text-sm');button.type='button';button.onclick=()=>window.agsEditBundle(b.id);list.append(button);}}
+ function setupBuyer(){
+  const box=el('div',undefined,'border rounded-xl p-3 mb-3');box.id='ags-checkout-qris';$('pay-info-box').after(box);
+  $('checkout-email').readOnly=true;
+  const originalSelect=selectPayMethod;selectPayMethod=function(method){originalSelect(method);renderPayment();};
+  renderBundlings=renderBuyerBundles;
+  addBundlingToCart=function(id){const b=bundles.find(b=>b.id===id&&b.is_active&&b.ready);if(!b){showToast('Paket ini belum siap dijual. Pilih paket yang sudah tayang.');return;}requireAuth(()=>{if(!state.cart.some(c=>c.id===id))state.cart.push({id:b.id,title:b.title,meta:'Paket 3 Produk',price:b.price,kind:'bundling'});updateBadges();openCartModal();},true);};
+  applyReferral=function(){state.referralApplied=false;const msg=$('referral-msg');msg.textContent='Kode referral belum diaktifkan. Kosongkan kode untuk checkout tanpa diskon.';msg.classList.remove('hidden');renderCartModal();};
+  const originalCart=renderCartModal;renderCartModal=function(){originalCart();refreshQuote();};
+  const originalRemove=removeFromCart;removeFromCart=function(index){requestId=null;proofUploaded=null;originalRemove(index);};
+  async function refreshQuote(){
+   const version=++quoteVersion;checkoutReady=false;const btn=$('btn-checkout-submit');btn.disabled=true;if(!state.cart.length)return;
+   try{const q=await rpc('quote_ags_checkout',{cart:state.cart.map(({id,kind})=>({id,kind})),referral:$('referral-input').value.trim()||null});if(version!==quoteVersion)return;state.cart=q.items;$('cart-subtotal').textContent=money(q.subtotal);$('cart-total').textContent=money(q.total_amount);$('cart-disc-row').classList.add('hidden');checkoutReady=true;btn.disabled=false;setCheckoutMsg('Harga sudah diperiksa server. Bayar sesuai Total Bayar, lalu unggah bukti.');}catch(e){if(version===quoteVersion)setCheckoutMsg(e.message,true);}
+  }
+  completeCheckout=function(){if(!state.cart.length||busy)return;requireAuth(async()=>{
+   const btn=$('btn-checkout-submit');busy=true;btn.disabled=true;
+   try{
+    if(!checkoutReady)throw Error('Harga belum terverifikasi. Buka ulang keranjang.');
+    const {data:{session}}=await getClient().auth.getSession();if(!session)throw Error('Silakan login ulang.');
+    const f=$('checkout-proof').files[0];if(!validImage(f))throw Error('Unggah bukti pembayaran PNG/JPG/WebP maksimal 5 MB.');
+    if(state.payMethod==='QRIS'&&!paymentImage(qrisUrl))throw Error('QRIS belum dipasang admin. Pilih DANA atau hubungi admin.');
+    const q=await rpc('quote_ags_checkout',{cart:state.cart.map(({id,kind})=>({id,kind})),referral:$('referral-input').value.trim()||null});
+    if(q.total_amount!==state.cart.reduce((n,c)=>n+c.price,0)||JSON.stringify(q.items)!==JSON.stringify(state.cart)){state.cart=q.items;originalCart();checkoutReady=false;throw Error('Harga atau isi paket berubah. Periksa ulang keranjang sebelum membayar.');}
+    const signature=JSON.stringify({items:q.items,method:state.payMethod,file:[f.name,f.size,f.lastModified]});
+    if(!requestId||requestId.signature!==signature){requestId={id:crypto.randomUUID(),signature};proofUploaded=null;}
+    btn.textContent='Menyimpan bukti dan pesanan...';
+    if(!proofUploaded){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[f.type];const path=session.user.id+'/'+requestId.id+'.'+ext;const {error}=await getClient().storage.from('payment-proofs').upload(path,f,{upsert:false,contentType:f.type});if(error&&String(error.statusCode)!=='409')throw Error('Bukti gagal diunggah: '+error.message);proofUploaded=getClient().storage.from('payment-proofs').getPublicUrl(path).data.publicUrl;}
+    const payload={user_id:session.user.id,buyer_email:session.user.email,items:q.items,subtotal:q.subtotal,discount_amount:0,total_amount:q.total_amount,pay_method:state.payMethod,proof_url:proofUploaded,status:'pending',checkout_request_id:requestId.id};
+    const {error}=await getClient().from('orders').insert(payload);
+    if(error){if(error.code!=='23505')throw Error(error.message);const {data:existing,error:lookup}=await getClient().from('orders').select('id').eq('user_id',session.user.id).eq('checkout_request_id',requestId.id).maybeSingle();if(lookup||!existing)throw Error('Pesanan belum dapat dikonfirmasi. Coba lagi.');}
+    state.cart=[];state.referralApplied=false;requestId=null;proofUploaded=null;updateBadges();originalCart();$('checkout-proof').value='';setCheckoutMsg('Pesanan diterima dan menunggu pemeriksaan pembayaran. Setelah ACC, seluruh produk paket masuk ke Library Saya.');showToast('Pesanan berhasil disimpan. Menunggu ACC admin.');
+   }catch(e){setCheckoutMsg(e.message,true);}finally{busy=false;btn.textContent='Kirim Bukti & Selesaikan Pesanan';btn.disabled=!state.cart.length||!checkoutReady;}
+  },true);};
+  $('referral-input').addEventListener('input',()=>{state.referralApplied=false;refreshQuote();});
+  renderBuyerBundles();Promise.all([loadBundles(),readPayment()]).catch(e=>setCheckoutMsg(e.message,true));
+  getClient()?.auth.onAuthStateChange(()=>setTimeout(()=>loadBundles().catch(()=>{}),0));
+ }
+ if(typeof module!=='undefined')module.exports={validImage,paymentImage,escape};
+ if(typeof document!=='undefined'){if(isAdminPage)setupAdmin();else setupBuyer();}
+})();

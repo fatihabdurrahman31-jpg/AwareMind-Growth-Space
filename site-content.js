@@ -76,7 +76,7 @@
     const anchor = document.getElementById('tabbtn-settings');
     if (!anchor) return;
     const tab = element('button', '4. Isi Website', anchor.className);
-    tab.type = 'button'; tab.id = 'tabbtn-site-copy'; tab.disabled = true;
+    tab.type = 'button'; tab.id = 'tabbtn-site-copy'; tab.style.order='4'; tab.disabled = true;
     anchor.parentElement.append(tab);
     const panel = element('section', null, 'hidden surface-card rounded-3xl p-5 sm:p-6 space-y-4');
     panel.id = 'tab-site-copy';
@@ -108,7 +108,7 @@
     panel.append(heading,intro,status,filters,actions,list,dialog);document.querySelector('main').append(panel);
     tab.onclick=()=>{
       if (!state.canSave) return;
-      for(const name of ['products','orders','settings']) document.getElementById('tab-'+name)?.classList.add('hidden');
+      for(const name of ['products','orders','settings','bundles']) document.getElementById('tab-'+name)?.classList.add('hidden');
       panel.classList.remove('hidden');
     };
     function values() {return Object.fromEntries([...state.inputs].map(([key,input])=>[key,input.value]));}
