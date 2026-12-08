@@ -1,0 +1,40 @@
+import test,{before,after} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import {PGlite} from '@electric-sql/pglite';
+let db;
+const ids={admin:'10000000-0000-4000-8000-000000000001',buyer:'20000000-0000-4000-8000-000000000002',ambassador:'30000000-0000-4000-8000-000000000003'};
+const q=(s,a=[])=>db.query(s,a);
+const claim=id=>q("select set_config('request.jwt.claim.sub',$1,true)",[id||'']);
+async function as(id,fn){await db.exec('begin;set local role authenticated');await claim(id);try{return await fn();}finally{await db.exec('rollback');}}
+before(async()=>{
+ db=new PGlite();await db.exec(`create role anon;create role authenticated;create schema auth;create schema storage;
+ create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz default now(),raw_user_meta_data jsonb default '{}');
+ create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+ create function auth.role() returns text language sql stable as $$select case when auth.uid() is null then 'anon' else 'authenticated' end$$;
+ create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+ create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);
+ create function storage.foldername(name text) returns text[] language sql immutable as $$select (string_to_array(name,'/'))[1:array_length(string_to_array(name,'/'),1)-1]$$;
+ alter table storage.objects enable row level security;grant usage on schema public,auth,storage to anon,authenticated;grant select,insert,update,delete on storage.objects to anon,authenticated;`);
+ await db.exec((await readFile(new URL('./supabase_schema.sql',import.meta.url),'utf8')).replace('create extension if not exists "pgcrypto";',''));
+ await db.exec('grant select,insert,update,delete on all tables in schema public to authenticated;grant select on products,app_settings to anon;');
+ await db.exec(await readFile(new URL('./commerce_schema.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('./referral_sessions_schema.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('./access_sync_schema.sql',import.meta.url),'utf8'));
+ for(const [name,id] of Object.entries(ids))await q('insert into auth.users(id,email) values($1,$2)',[id,`${name}@example.test`]);
+ await q("update profiles set role='admin' where id=$1",[ids.admin]);
+ for(let i=1;i<=3;i++)await q("insert into products(id,space,title,price,access_url) values($1,'Brain Boost',$1,10000,$2)",['p-'+i,'https://example.test/'+i]);
+ await q("insert into ags_commerce.ambassadors(referral_code,owner_email,display_name,team) values('AMA8DOP-TEST','ambassador@example.test','Test','DOPAMINE')");
+ await q("insert into storage.objects(bucket_id,name) values('payment-proofs',$1)",[ids.buyer+'/proof.png']);
+});
+after(async()=>db?.close());
+const snapshot=()=>q('select get_my_ags_access() doc').then(r=>r.rows[0].doc);
+test('customer snapshot gives no products without entitlements and no other accounts orders',()=>as(ids.buyer,async()=>{const d=await snapshot();assert.equal(d.user_id,ids.buyer);assert.deepEqual(d.library,[]);assert.deepEqual(d.orders,[]);assert.deepEqual(d.bookings,[]);}));
+test('anonymous cannot fetch customer snapshot',async()=>{await db.exec('begin;set local role anon');await claim(null);try{await assert.rejects(snapshot(),/permission/);}finally{await db.exec('rollback');}});
+test('owned product always uses current catalog link, even when old library snapshot is empty',async()=>{await db.exec('begin');try{await q("insert into user_library(user_id,product_id,product_title,access_url) values($1,'p-1','Old title','')",[ids.buyer]);await claim(ids.buyer);const d=await snapshot();assert.equal(d.library.length,1);assert.equal(d.library[0].access_url,'https://example.test/1');assert.equal(d.library[0].title,'p-1');await claim(ids.ambassador);assert.deepEqual((await snapshot()).library,[]);}finally{await db.exec('rollback');}});
+test('bundle ACC appears as three owned products and one purchase receipt, even if one was already owned',()=>as(ids.admin,async()=>{const rev=(await q("select revision from ags_bundles where id='bnd-2'")).rows[0].revision;await q("select save_ags_bundle('bnd-2','Bundle','',12000,array['p-1','p-2','p-3'],true,$1)",[rev]);await q("insert into user_library(user_id,product_id,product_title,access_url) values($1,'p-1','Owned earlier','')",[ids.buyer]);await claim(ids.buyer);const quote=(await q("select quote_ags_checkout('[{\"id\":\"bnd-2\",\"kind\":\"bundling\"}]') d")).rows[0].d;const order=(await q("insert into orders(user_id,buyer_email,items,subtotal,total_amount,proof_url,pay_method) values($1,'test@invalid',$2,12000,12000,$3,'DANA') returning id",[ids.buyer,JSON.stringify(quote.items),`https://lioiufvcrjgkuqzqxhhb.supabase.co/storage/v1/object/public/payment-proofs/${ids.buyer}/proof.png`])).rows[0];await claim(ids.admin);await q('select approve_ags_checkout($1)',[order.id]);await claim(ids.buyer);const d=await snapshot();assert.equal(d.library.length,3);assert.equal(d.orders.length,1);assert.deepEqual(d.orders[0].items[0].product_ids,['p-1','p-2','p-3']);assert.equal(d.orders[0].email_sent,false);assert.ok(!JSON.stringify(d.orders).includes('https://'));assert.equal(d.orders[0].status,'paid');}));
+async function factory(){const ctx={};vm.createContext(ctx);vm.runInContext(await readFile(new URL('./access-sync.js',import.meta.url),'utf8'),ctx);return ctx.AGSAccessSync.createAccessSync;}
+test('parallel refresh requests coalesce into one database read',async()=>{const make=await factory();let resolve,calls=0,applied=0;const sync=make({getUserId:()=>ids.buyer,load:()=>{calls++;return new Promise(r=>{resolve=r;});},apply:()=>applied++});const one=sync(),two=sync();assert.equal(calls,1);resolve({user_id:ids.buyer});await Promise.all([one,two]);assert.equal(applied,1);} );
+test('response from account A cannot repopulate library after signing out or switching accounts',async()=>{const make=await factory();let user=ids.buyer,resolve,applied=0;const sync=make({getUserId:()=>user,load:()=>new Promise(r=>{resolve=r;}),apply:()=>applied++});const task=sync();user=null;await sync();resolve({user_id:ids.buyer});assert.equal(await task,null);assert.equal(applied,0);} );
+test('snapshot with mismatching authenticated owner is rejected',async()=>{const make=await factory();const sync=make({getUserId:()=>ids.buyer,load:async()=>({user_id:ids.ambassador}),apply:()=>assert.fail('Must not apply')});await assert.rejects(sync(),/Akun berubah/);} );

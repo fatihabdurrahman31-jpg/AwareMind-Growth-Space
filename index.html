@@ -1376,13 +1376,11 @@
     function openLibraryAsset(idx) {
       const item = state.library[idx];
       if (!item) return;
-      if (item.access_url && item.access_url.startsWith("http")) {
+      if (item.access_url && /^https?:\/\//i.test(item.access_url)) {
         window.open(item.access_url, "_blank", "noopener,noreferrer");
         return;
       }
-      document.getElementById("lib-modal-title").textContent = item.title;
-      document.getElementById("lib-modal-meta").textContent = item.meta;
-      document.getElementById("library-modal").classList.remove("hidden");
+      showToast("Link produk ini belum tersedia. Hubungi admin untuk memperbarui aksesnya.");
     }
 
     function renderLibrary() {
@@ -1400,10 +1398,10 @@
         <div class="surface-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2">
             <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)]">Akses Lifetime</span>
-            <h3 class="font-extrabold text-base text-[var(--ink-navy)]">${item.title}</h3>
-            <p class="text-xs text-[var(--ink-muted)]">${item.meta}</p>
+            <h3 class="font-extrabold text-base text-[var(--ink-navy)]">${escapeProductText(item.title)}</h3>
+            <p class="text-xs text-[var(--ink-muted)]">${escapeProductText(item.meta)}</p>
           </div>
-          <button type="button" onclick="openLibraryAsset(${idx})" class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
+          <button type="button" onclick="openLibraryAsset(${idx})" ${/^https?:\/\//i.test(item.access_url||'') ? '' : 'disabled'} class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
             Akses Produk Kamu Di Sini
           </button>
         </div>
@@ -1727,6 +1725,8 @@
           if (session?.user) history.replaceState(null,'',location.pathname);
           addToCart(requestedProduct);
         }
+        if (location.hash === '#library') switchView('library');
+        if (location.hash === '#sessions') switchView('sessions');
         sb.auth.onAuthStateChange((_event, sess) => {
           setTimeout(() => {
             if (sess?.user) hydrateSupabaseUser(sess.user).catch(err => console.warn("Sinkronisasi akun belum selesai:", err));
@@ -1753,17 +1753,12 @@
           document.getElementById("nav-tier-badge").className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--teal-ok)] text-white";
         }
       }
-      const { data: libs } = await sb.from("user_library").select("*").eq("user_id", authUser.id);
-      if (libs) {
-        state.library = libs.map(l => ({ id: l.product_id, title: l.product_title, meta: l.product_meta, access_url: l.access_url }));
-      }
+      await refreshAgsAccess({quiet:true});
       const { data: jrn } = await sb.from("journals").select("*").eq("user_id", authUser.id).order("created_at", { ascending: false }).limit(20);
       if (jrn && jrn.length) {
         state.journals = jrn.map(j => ({ date: new Date(j.created_at).toLocaleDateString("id-ID"), space: j.space, mode: j.mode, mood: j.mood_label, text: j.content }));
       }
-      const { data: bookings } = await sb.from("bookings").select("session_title,slot_label,session_type,status").eq("user_id", authUser.id).order("created_at", {ascending:false});
-      if (bookings) state.bookings = bookings.map(b => ({title:b.session_title,slot:b.slot_label,type:b.session_type,status:b.status}));
-      updateBadges(); renderFeatured(); renderCatalog(); renderBundlings(); renderBookings();
+      updateBadges(); renderFeatured(); renderCatalog(); renderBundlings(); renderBookings(); renderLibrary();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -1779,6 +1774,7 @@
     });
   </script>
   <script src="commerce.js" defer></script>
+  <script src="access-sync.js" defer></script>
   <script src="services-referral.js" defer></script>
   <script src="site-content.js" defer></script>
 </body>

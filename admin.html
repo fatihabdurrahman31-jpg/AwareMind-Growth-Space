@@ -203,7 +203,8 @@
           <p class="text-xs text-[var(--ink-muted)] mt-0.5">Setelah cek mutasi masuk, klik <strong>ACC &amp; Kirim Email</strong> untuk otomatis membuka Library pembeli, menaikkan Milestone 0/100, dan mengirim Link Grup WA.</p>
         </div>
       </div>
-      <div id="admin-orders-list" class="space-y-3"></div>
+      <p id="ags-email-service-status" role="status" class="text-xs font-semibold"></p>
+        <div id="admin-orders-list" class="space-y-3"></div>
     </section>
 
     <!-- ==================== TAB 3: PENGATURAN GRUP WA & QRIS ==================== -->
@@ -429,7 +430,7 @@
       const { data: prods } = await sb.rpc("get_managed_products");
       if (prods) demoProducts = prods.map(dp=>({...dp,desc:dp.description||''}));
       const { data: ords } = await sb.from("orders").select("*").order("created_at", { ascending: false });
-      if (ords) demoOrders = ords.map(o => ({ ...o, items: (o.items || []).map(i => i.title || i) }));
+      if (ords) demoOrders = ords.map(o => ({ ...o, raw_items:o.items||[], items: (o.items || []).map(i => i.title || i) }));
       const { data: mCount } = await sb.rpc("get_milestone_count");
       if (typeof mCount === "number") milestoneCount = mCount;
       const { data: sets } = await sb.from("app_settings").select("*");
@@ -439,7 +440,7 @@
         if (wa) document.getElementById("set-wa").value = wa.value;
         if (dn) document.getElementById("set-dana").value = dn.value;
       }
-      renderProducts(); renderOrders(); autoSuggestId();
+      renderProducts(); renderOrders(); autoSuggestId(); refreshEmailServiceStatus();
       if (!isEditingMode && !document.getElementById("p-id").value.trim()) {
         autoSuggestId();
       }
@@ -535,13 +536,24 @@
           </div>
           ${o.status === 'pending'
             ? `<button type="button" onclick="approveOrder('${o.id}')" class="px-4 py-2.5 rounded-full bg-[var(--teal-ok)] text-white text-xs font-extrabold hover:opacity-95 whitespace-nowrap">ACC Pembayaran &amp; Buka Akses</button>`
-            : `${o.email_sent ? '<span class="text-xs font-extrabold text-[var(--teal-ok)]">Library aktif · Email terkirim</span>' : `<button type="button" onclick="retryAccessEmail('${o.id}')" class="px-4 py-2 rounded-full border text-xs font-bold">Kirim Ulang Email Akses</button>`}`
+            : `<div class="space-y-2">${o.fulfilled_product_ids?.length ? `<p class="text-xs font-bold text-[var(--teal-ok)]">${o.fulfilled_product_ids.length} produk diproses ke Library</p>` : ''}${o.email_sent ? '<span class="text-xs font-extrabold text-[var(--teal-ok)]">Library aktif · Email terkirim</span>' : `<button type="button" onclick="retryAccessEmail('${o.id}')" class="px-4 py-2 rounded-full border text-xs font-bold">Kirim Ulang Email Akses</button>`}</div>`
           }
         </div>
       `).join("");
       updateKPIs();
     }
 
+    async function refreshEmailServiceStatus() {
+      const box=document.getElementById('ags-email-service-status');
+      try {
+        const session=(await sb.auth.getSession()).data.session;
+        if(!session){box.textContent='Login admin untuk memeriksa layanan email.';return;}
+        const response=await fetch('/api/send-access-email',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({checkStatus:true})});
+        const result=await response.json();
+        if(!response.ok)throw Error(result.error||'Status email belum dapat diperiksa.');
+        box.textContent=result.configured?'Layanan email terkonfigurasi. Periksa hasil pengiriman pada masing-masing pesanan.':'Email otomatis belum aktif: RESEND_API_KEY belum dipasang di Vercel. Akses Library tetap aktif setelah ACC.';
+      } catch(error){box.textContent=error.message;}
+    }
     const approvalInFlight = new Set();
     async function sendOrderAccessEmail(orderId) {
       const sess = (await sb.auth.getSession()).data.session;
@@ -552,7 +564,7 @@
     }
     async function retryAccessEmail(orderId) {
       try { await sendOrderAccessEmail(orderId); await loadLiveAdminData(); showToast('Email akses diterima layanan pengiriman.'); }
-      catch(error) { showToast(error.message); }
+      catch(error) { document.getElementById('ags-email-service-status').textContent=error.message;showToast(error.message); }
     }
     async function approveOrder(orderId) {
       if (!sb || approvalInFlight.has(orderId)) return;
@@ -561,6 +573,7 @@
       try {
         const { data, error } = await sb.rpc('approve_ags_checkout', {order_id:orderId});
         if(error) throw error;
+        try { localStorage.setItem('ags-access-updated',String(Date.now())); } catch {}
         await loadLiveAdminData();
         try { await sendOrderAccessEmail(orderId); showToast('Pembayaran di-ACC. Semua akses aktif dan email diterima layanan pengiriman.'); }
         catch(emailError) { showToast('Akses Library sudah aktif. '+emailError.message); }

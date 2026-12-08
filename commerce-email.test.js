@@ -41,3 +41,6 @@ test('uses database recipient, expands fulfilled products, escapes HTML and mark
 test('does not mark failed sends as sent',async()=>{const {res,calls}=await invoke({sendOk:false});assert.equal(res.statusCode,502);assert.ok(!calls.some(c=>c.options.method==='PATCH'));});
 
 test('mixed orders include purchased mentoring in email and explain pending scheduling',async()=>{const {res,calls}=await invoke({items:[{title:'Money Wise Mentoring',kind:'mentoring'}]});assert.equal(res.statusCode,200);const mail=JSON.parse(calls.find(c=>c.url==='https://api.resend.com/emails').options.body);assert.ok(mail.html.includes('Money Wise Mentoring'));assert.ok(mail.html.includes('Jadwal Sesi Saya'));assert.ok(mail.html.includes('&lt;script&gt;'));});
+
+test('admin can inspect missing email configuration without sending any email',async()=>{const {res,calls}=await invoke({key:false,body:{checkStatus:true}});assert.equal(res.statusCode,200);assert.equal(res.data.configured,false);assert.deepEqual(res.data.missing,['RESEND_API_KEY']);assert.ok(!calls.some(c=>c.url.includes('resend.com')));});
+test('ordinary buyer cannot inspect email configuration',async()=>{const {res}=await invoke({role:'member',body:{checkStatus:true}});assert.equal(res.statusCode,403);});
