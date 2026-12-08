@@ -16,15 +16,15 @@ This branch preserves the static design and embedded assets while preparing acce
 
 ## Verification completed
 
-- `node --test email-security.test.js`: 10 passing mocked behavioral tests; no real email sent.
+- `npm test`: 10 mocked email security tests and 25 isolated PostgreSQL access-control/checkout tests pass; no real email or payment sent.
 - `node --check` for the inline scripts in both HTML files and email module.
 - `git diff --check`.
 - Existing embedded image bytes preserved.
 
 ## Not verified / not applied
 
-- The production migration was rejected by automatic approval review because it changes schema, roles, RLS, storage and purchase flow together. It has NOT been applied. Do not merge/deploy this branch until that blocker is resolved.
-- SQL syntax/behavior has not been run in a disposable database. This SQL is a one-time draft migration, not an idempotent schema reset.
+- Production application requires a coordinated release with the matching frontend. Fatih explicitly approved the draft PR, isolated testing and staged production remediation on 8 December 2026.
+- SQL has been run in isolated in-memory PostgreSQL (PGlite) using fictional users, tables for Auth/Storage integration, and 25 behavioral tests. This does not replace live Supabase Auth, Storage HTTP or concurrency smoke checks. The SQL is a one-time migration, not an idempotent reset.
 - Full anonymous/member/creator/admin E2E flows require a safe test database with fixture users and mock payment evidence. Do not test by approving real orders.
 - Private bucket visibility changes may affect cached public URLs; verify origin access and CDN behavior after rollout.
 - Real email delivery requires Resend credentials and an authorized sender. Provider acceptance is not inbox delivery.
