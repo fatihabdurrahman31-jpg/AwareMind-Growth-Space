@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import handler from './api/send-access-email.js';
 const id='11111111-1111-4111-8111-111111111111';
 const realFetch=globalThis.fetch;
-async function invoke({method='POST',token='jwt',body={orderId:id},role='admin',paid=true,key=true,duplicate=false,sendOk=true,items=[{title:'Premium'}]}={}) {
+async function invoke({method='POST',token='jwt',body={orderId:id},role='admin',paid=true,key=true,sender=true,duplicate=false,sendOk=true,items=[{title:'Premium'}]}={}) {
  process.env.NEXT_PUBLIC_SUPABASE_URL='https://lioiufvcrjgkuqzqxhhb.supabase.co';
  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='test-anon';
  if(key) process.env.RESEND_API_KEY='test-resend'; else delete process.env.RESEND_API_KEY;
+ if(sender) process.env.EMAIL_FROM='AwareMind Growth Space <access@example.test>'; else delete process.env.EMAIL_FROM;
  const calls=[];
  globalThis.fetch=async(url,options={})=>{
   calls.push({url,options});
@@ -42,5 +43,6 @@ test('does not mark failed sends as sent',async()=>{const {res,calls}=await invo
 
 test('mixed orders include purchased mentoring in email and explain pending scheduling',async()=>{const {res,calls}=await invoke({items:[{title:'Money Wise Mentoring',kind:'mentoring'}]});assert.equal(res.statusCode,200);const mail=JSON.parse(calls.find(c=>c.url==='https://api.resend.com/emails').options.body);assert.ok(mail.html.includes('Money Wise Mentoring'));assert.ok(mail.html.includes('Jadwal Sesi Saya'));assert.ok(mail.html.includes('&lt;script&gt;'));});
 
-test('admin can inspect missing email configuration without sending any email',async()=>{const {res,calls}=await invoke({key:false,body:{checkStatus:true}});assert.equal(res.statusCode,200);assert.equal(res.data.configured,false);assert.deepEqual(res.data.missing,['RESEND_API_KEY']);assert.ok(!calls.some(c=>c.url.includes('resend.com')));});
+test('admin can inspect missing email configuration without sending any email',async()=>{const {res,calls}=await invoke({key:false,sender:false,body:{checkStatus:true}});assert.equal(res.statusCode,200);assert.equal(res.data.configured,false);assert.deepEqual(res.data.missing,['RESEND_API_KEY','EMAIL_FROM']);assert.ok(!calls.some(c=>c.url.includes('resend.com')));});
+test('a key alone never enables customer email without a sender domain',async()=>{const {res,calls}=await invoke({sender:false});assert.equal(res.statusCode,503);assert.ok(!calls.some(c=>c.url.includes('resend.com')));assert.ok(!calls.some(c=>c.url.includes('/claim_ags_order_email')));});
 test('ordinary buyer cannot inspect email configuration',async()=>{const {res}=await invoke({role:'member',body:{checkStatus:true}});assert.equal(res.statusCode,403);});
