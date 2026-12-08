@@ -108,7 +108,7 @@
     panel.append(heading,intro,status,filters,actions,list,dialog);document.querySelector('main').append(panel);
     tab.onclick=()=>{
       if (!state.canSave) return;
-      for(const name of ['products','orders','settings','bundles']) document.getElementById('tab-'+name)?.classList.add('hidden');
+      for(const name of ['products','orders','settings','bundles','services','ambassadors']) document.getElementById('tab-'+name)?.classList.add('hidden');
       panel.classList.remove('hidden');
     };
     function values() {return Object.fromEntries([...state.inputs].map(([key,input])=>[key,input.value]));}
