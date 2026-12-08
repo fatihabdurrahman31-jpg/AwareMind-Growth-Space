@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import handler from './api/send-access-email.js';
 const id='11111111-1111-4111-8111-111111111111';
 const realFetch=globalThis.fetch;
-async function invoke({method='POST',token='jwt',body={orderId:id},role='admin',paid=true,key=true,duplicate=false,sendOk=true}={}) {
+async function invoke({method='POST',token='jwt',body={orderId:id},role='admin',paid=true,key=true,duplicate=false,sendOk=true,items=[{title:'Premium'}]}={}) {
  process.env.NEXT_PUBLIC_SUPABASE_URL='https://lioiufvcrjgkuqzqxhhb.supabase.co';
  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='test-anon';
  if(key) process.env.RESEND_API_KEY='test-resend'; else delete process.env.RESEND_API_KEY;
@@ -12,7 +12,7 @@ async function invoke({method='POST',token='jwt',body={orderId:id},role='admin',
   calls.push({url,options});
   if(url.endsWith('/auth/v1/user')) return Response.json({id:'admin-id'});
   if(url.includes('/profiles?')) return Response.json([{role}]);
-  if(url.includes('/orders?') && options.method!=='PATCH') return Response.json([{id,user_id:'buyer-id',status:paid?'paid':'pending',buyer_email:'database-buyer@example.test',buyer_name:'<img src=x onerror=alert(1)>',items:[{title:'Premium'}],fulfilled_product_ids:['safe-id'],fulfillment_version:1,email_sent:duplicate}]);
+  if(url.includes('/orders?') && options.method!=='PATCH') return Response.json([{id,user_id:'buyer-id',status:paid?'paid':'pending',buyer_email:'database-buyer@example.test',buyer_name:'<img src=x onerror=alert(1)>',items,fulfilled_product_ids:['safe-id'],fulfillment_version:1,email_sent:duplicate}]);
   if(url.includes('/claim_ags_order_email')) return Response.json(!duplicate);
   if(url.includes('/user_library?')) return Response.json([{product_title:'<script>evil()</script>'}]);
   if(url==='https://api.resend.com/emails') return Response.json(sendOk?{id:'email-id'}:{error:'upstream failure'},{status:sendOk?200:400});
@@ -39,3 +39,5 @@ test('uses database recipient, expands fulfilled products, escapes HTML and mark
  assert.ok(calls.findIndex(c=>c.options.method==='PATCH')>sendIndex);
 });
 test('does not mark failed sends as sent',async()=>{const {res,calls}=await invoke({sendOk:false});assert.equal(res.statusCode,502);assert.ok(!calls.some(c=>c.options.method==='PATCH'));});
+
+test('mixed orders include purchased mentoring in email and explain pending scheduling',async()=>{const {res,calls}=await invoke({items:[{title:'Money Wise Mentoring',kind:'mentoring'}]});assert.equal(res.statusCode,200);const mail=JSON.parse(calls.find(c=>c.url==='https://api.resend.com/emails').options.body);assert.ok(mail.html.includes('Money Wise Mentoring'));assert.ok(mail.html.includes('Jadwal Sesi Saya'));assert.ok(mail.html.includes('&lt;script&gt;'));});

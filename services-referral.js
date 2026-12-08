@@ -48,8 +48,8 @@
   const select=$('mentoring-option'),buy=$('ags-mentoring-buy');
   async function refreshServices(){
    if(!select||!buy)return;buy.disabled=true;
-   try{list=(await services()).filter(s=>s.is_active);const previous=select.value;select.replaceChildren();for(const s of list){const option=node('option',s.title+' ('+s.duration_minutes+' Menit) — '+money(s.price));option.value=s.id;select.append(option);}if(list.some(s=>s.id===previous))select.value=previous;if(!list.length)select.append(node('option','Sesi belum tersedia'));buy.disabled=!list.length;}
-   catch{select.replaceChildren(node('option','Harga belum dapat dimuat. Muat ulang halaman.'));}
+   try{list=(await services()).filter(s=>s.is_active);const previous=select.value;select.replaceChildren();for(const s of list){const option=node('option',s.title+' ('+s.duration_minutes+' Menit) — '+money(s.price));option.value=s.id;select.append(option);}if(list.some(s=>s.id===previous))select.value=previous;if(!list.length)select.append(node('option','Sesi belum tersedia'));buy.disabled=!list.length;const range=$('ags-mentoring-price-range');if(range){const prices=list.map(s=>s.price);const min=Math.min(...prices),max=Math.max(...prices);range.textContent=prices.length?(min===max?money(min):money(min)+' – '+money(max)):'Sesi belum tersedia';}}
+   catch{select.replaceChildren(node('option','Harga belum dapat dimuat. Muat ulang halaman.'));const range=$('ags-mentoring-price-range');if(range)range.textContent='Harga belum dapat dimuat';}
   }
   addMentoringToCart=function(){const s=list.find(s=>s.id===select.value);if(!s){showToast('Pilih sesi yang tersedia.');return;}requireAuth(()=>{if(!state.cart.some(i=>i.id===s.id))state.cart.push({id:s.id,title:s.title,price:s.price,kind:'mentoring',meta:'1-on-1 Mentoring · '+s.duration_minutes+' menit'});updateBadges();openCartModal();},true);};
   const box=node('section',null,'surface-card rounded-3xl p-5 space-y-3');box.hidden=true;box.id='ags-my-referral';$('view-library')?.append(box);
