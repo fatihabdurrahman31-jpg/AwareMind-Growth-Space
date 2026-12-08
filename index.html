@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AwareMind Growth Space — Your Daily Growth Space</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -246,19 +246,20 @@
       </div>
 
       <!-- SPESIAL UNTUK KAMU (Exact Mockup 1 Asymmetric Showcase — Mindy on Student Budget Tracker!) -->
-      <div class="grid lg:grid-cols-12 gap-6 items-center">
-        <div class="lg:col-span-3 space-y-3">
-          <h2 class="text-3xl font-extrabold text-[var(--ink-navy)] tracking-tight leading-tight"><span data-ags-copy="copy_7bad3b887d43458fb1c7">Spesial untuk Kamu</span></h2>
+      <section id="special-picks" class="space-y-5" aria-labelledby="special-picks-title">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"><div class="space-y-2 max-w-2xl">
+          <h2 id="special-picks-title" class="text-2xl sm:text-3xl font-extrabold text-[var(--ink-navy)] tracking-tight leading-tight"><span data-ags-copy="copy_7bad3b887d43458fb1c7">Spesial untuk Kamu</span></h2>
           <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
             <span data-ags-copy="copy_cd89c616e0da6e259f4b">Toolkit pilihan paling banyak dicari untuk bantu merapikan emosi, fokus belajar, dan anggaran harianmu.</span>
           </p>
-          <button type="button" onclick="scrollToCatalog()" class="inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--brand-royal)] hover:underline pt-1">
+          </div>
+          <button type="button" onclick="scrollToCatalog()" class="inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--brand-royal)] hover:underline shrink-0 pb-1">
             <span><span data-ags-copy="copy_1b7e2d55acbaf67b1b5f">Jelajahi semua 12 toolkit</span></span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </button>
         </div>
-        <div id="featured-grid" class="lg:col-span-9 min-w-0 w-full flex scroll-x-touch no-scrollbar snap-x snap-mandatory gap-3.5 pb-1 sm:grid sm:grid-cols-3 sm:gap-5 sm:overflow-visible"></div>
-      </div>
+        <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
 
       <!-- FULL 6-SPACE CATALOG -->
       <div id="catalog-section" class="space-y-5 pt-2">
@@ -467,14 +468,9 @@
           <div class="space-y-3 pt-1">
             <label class="block text-xs font-bold text-[var(--ink-navy)]"><span data-ags-copy="copy_f96e6df70dcd981308d0">Pilih Bidang &amp; Paket Sesi</span></label>
             <select id="mentoring-option" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-sm font-semibold">
-              <option value="Self Space Mentoring|25000">01. Self Space &amp; Regulasi Kebiasaan (45 Menit) — Rp25.000</option>
-              <option value="Interpersonal Mentoring|25000">02. Interpersonal &amp; Komunikasi (45 Menit) — Rp25.000</option>
-              <option value="Brain Boost Mentoring|30000">03. Brain Boost &amp; Strategi Belajar (45 Menit) — Rp30.000</option>
-              <option value="Money Wise Mentoring|35000">04. Money Wise &amp; Budget Mahasiswa (60 Menit) — Rp35.000</option>
-              <option value="Future Ready Mentoring|50000">05. Future Ready: Bedah CV &amp; Beasiswa (60 Menit) — Rp50.000</option>
-              <option value="Create Mentoring|40000">06. Create: Eksekusi Proyek &amp; Portofolio (60 Menit) — Rp40.000</option>
+              <option value="">Memuat harga sesi...</option>
             </select>
-            <button type="button" onclick="addMentoringToCart()" class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)]">
+            <button id="ags-mentoring-buy" disabled type="button" onclick="addMentoringToCart()" class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)]">
               <span data-ags-copy="copy_cfa3e1c30131a21f4577">Pesan Sesi 1-on-1 Mentoring</span>
             </button>
           </div>
@@ -952,7 +948,16 @@
     }
 
     function renderFeatured() {
-      document.getElementById("featured-grid").innerHTML = PRODUCTS.filter(p => p.featured).map(p => buildProductCard(p, true)).join("");
+      const preferred = ["ss-2", "bb-1", "mw-1"];
+      const marked = PRODUCTS.filter(p => p.featured);
+      const selected = marked.length ? marked.slice(0,3) : [...PRODUCTS].sort((a,b) => {
+        const rank = p => preferred.includes(p.id) ? preferred.indexOf(p.id) : 99;
+        return rank(a)-rank(b);
+      }).slice(0,3);
+      const grid = document.getElementById("featured-grid");
+      grid.innerHTML = selected.map(p => buildProductCard(p)).join("");
+      grid.style.gridTemplateColumns = selected.length < 3 ? `repeat(${Math.max(1,selected.length)}, minmax(0,1fr))` : "";
+      document.getElementById("special-picks").hidden = !selected.length;
     }
 
     function renderSpaceTabs() {
@@ -1651,13 +1656,14 @@
     }
 
     
+    const escapeProductText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     function renderBookings() {
       const el = document.getElementById("bookings-list");
       if (!state.bookings.length) { el.innerHTML = "Belum ada jadwal sesi yang dipesan."; return; }
       el.innerHTML = state.bookings.map(b => `
         <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex items-center justify-between mb-2">
-          <div><div class="font-bold text-[var(--ink-navy)]">${b.title}</div><div class="text-xs text-[var(--ink-muted)]">${b.slot}</div></div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)]">${b.type}</span>
+          <div><div class="font-bold text-[var(--ink-navy)]">${escapeProductText(b.title)}</div><div class="text-xs text-[var(--ink-muted)]">${escapeProductText(b.slot)}</div></div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)]">${escapeProductText(b.type)}</span>
         </div>
       `).join("");
     }
@@ -1721,8 +1727,10 @@
           if (session?.user) history.replaceState(null,'',location.pathname);
           addToCart(requestedProduct);
         }
-        sb.auth.onAuthStateChange(async (_event, sess) => {
-          if (sess && sess.user) await hydrateSupabaseUser(sess.user);
+        sb.auth.onAuthStateChange((_event, sess) => {
+          setTimeout(() => {
+            if (sess?.user) hydrateSupabaseUser(sess.user).catch(err => console.warn("Sinkronisasi akun belum selesai:", err));
+          }, 0);
         });
       } catch (err) {
         console.warn("Supabase sync warning:", err);
@@ -1753,7 +1761,9 @@
       if (jrn && jrn.length) {
         state.journals = jrn.map(j => ({ date: new Date(j.created_at).toLocaleDateString("id-ID"), space: j.space, mode: j.mode, mood: j.mood_label, text: j.content }));
       }
-      updateBadges(); renderFeatured(); renderCatalog(); renderBundlings();
+      const { data: bookings } = await sb.from("bookings").select("session_title,slot_label,session_type,status").eq("user_id", authUser.id).order("created_at", {ascending:false});
+      if (bookings) state.bookings = bookings.map(b => ({title:b.session_title,slot:b.slot_label,type:b.session_type,status:b.status}));
+      updateBadges(); renderFeatured(); renderCatalog(); renderBundlings(); renderBookings();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -1769,6 +1779,7 @@
     });
   </script>
   <script src="commerce.js" defer></script>
+  <script src="services-referral.js" defer></script>
   <script src="site-content.js" defer></script>
 </body>
 </html>

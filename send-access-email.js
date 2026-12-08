@@ -32,12 +32,13 @@ export default async function handler(req,res) {
     if(!claimed) return res.status(409).json({error:"Pengiriman sedang diproses. Periksa lagi setelah 60 detik."});
     const library="https://awaremind-growthspace.vercel.app/#library";
     const purchased=order.fulfilled_product_ids?.length ? await request(`/rest/v1/user_library?user_id=eq.${encodeURIComponent(order.user_id)}&product_id=in.(${order.fulfilled_product_ids.map(id=>encodeURIComponent(id)).join(",")})&select=product_title`) : [];
-    const titles=purchased.length ? purchased.map(p=>p.product_title) : (order.items||[]).map(p=>p.title);
+    const titles=purchased.length ? [...purchased.map(p=>p.product_title),...(order.items||[]).filter(p=>p.kind==='mentoring'||p.kind==='premium').map(p=>p.title)] : (order.items||[]).map(p=>p.title);
+    const hasMentoring=(order.items||[]).some(p=>p.kind==='mentoring');
     const items=titles.map(title=>`<li>${escapeHtml(title)}</li>`).join("");
     const response=await fetch("https://api.resend.com/emails",{
       method:"POST",signal:AbortSignal.timeout(15000),
       headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,"Content-Type":"application/json","Idempotency-Key":`ags-access-${orderId}`},
-      body:JSON.stringify({from:process.env.EMAIL_FROM||"AwareMind Growth Space <onboarding@resend.dev>",to:[order.buyer_email],subject:"Akses Produkmu Sudah Aktif — AwareMind Growth Space",html:`<div style="font-family:Arial,sans-serif;color:#121A4A;padding:24px"><h1>Akses Produkmu Sudah Aktif!</h1><p>Halo ${escapeHtml(order.buyer_name||"Mindbuddy")}, pembayaranmu sudah diverifikasi.</p><ul>${items}</ul><p>Produk penyusun paket tersedia di Library Saya. Buka dengan akun pembelianmu.</p><p><a href="${library}">Buka Library Saya</a></p><p>Tautan komunitas pembeli tersedia setelah kamu masuk ke akunmu.</p><p>AwareMind Growth Space · Platform edukasi non-klinis</p></div>`})
+      body:JSON.stringify({from:process.env.EMAIL_FROM||"AwareMind Growth Space <onboarding@resend.dev>",to:[order.buyer_email],subject:"Pembayaranmu Terverifikasi — AwareMind Growth Space",html:`<div style="font-family:Arial,sans-serif;color:#121A4A;padding:24px"><h1>Pembayaranmu Terverifikasi!</h1><p>Halo ${escapeHtml(order.buyer_name||"Mindbuddy")}, pembayaranmu sudah diverifikasi.</p><ul>${items}</ul><p>Produk digital dan seluruh isi bundling tersedia di Library Saya. Buka dengan akun pembelianmu.</p>${hasMentoring?'<p>Sesi mentoring tercatat di Jadwal Sesi Saya pada menu HealMind &amp; Mentoring. Jadwal waktunya akan ditentukan bersama admin.</p>':''}<p><a href="${library}">Buka Library Saya</a></p><p>Tautan komunitas pembeli tersedia setelah kamu masuk ke akunmu.</p><p>AwareMind Growth Space · Platform edukasi non-klinis</p></div>`})
     });
     const result=await response.json().catch(()=>({}));
     if(!response.ok || !result.id) return res.status(502).json({error:"Layanan email belum menerima pengiriman. Coba lagi setelah 60 detik."});
