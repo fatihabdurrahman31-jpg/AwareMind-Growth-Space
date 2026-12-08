@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "builds": [
+    {"src":"index.html","use":"@vercel/static"},
+    {"src":"admin.html","use":"@vercel/static"},
+    {"src":"send-access-email.js","use":"@vercel/node"}
+  ],
+  "routes": [
+    {"src":"/api/send-access-email","dest":"/send-access-email.js"},
+    {"src":"/api/(create-qris|midtrans-webhook)","status":503},
+    {"src":"/(.*)","headers":{"X-Content-Type-Options":"nosniff","Referrer-Policy":"strict-origin-when-cross-origin","X-Frame-Options":"DENY"},"continue":true},
+    {"src":"/","dest":"/index.html"},
+    {"handle":"filesystem"},
+    {"src":"/.*","status":404}
+  ]
+}

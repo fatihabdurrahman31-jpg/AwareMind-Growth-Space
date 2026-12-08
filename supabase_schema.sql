@@ -1,3 +1,4 @@
+-- Base schema only. Do not rerun on production: incremental AGS security migrations are authoritative.
 -- ============================================================================
 -- AWAREMIND GROWTH SPACE — SUPABASE PRODUCTION SCHEMA V2 (ANTI-ERROR & AMAN)
 -- Aman dijalankan ulang berkali-kali di Supabase Dashboard -> SQL Editor -> Run
@@ -136,7 +137,7 @@ create table if not exists public.bookings (
 -- ============================================================================
 grant usage on schema public to anon, authenticated;
 grant select on public.products, public.app_settings to anon, authenticated;
-grant all on public.profiles, public.products, public.orders, public.user_library, public.journals, public.bookings, public.app_settings to authenticated;
+grant select, insert, update, delete on public.profiles, public.products, public.orders, public.user_library, public.journals, public.bookings, public.app_settings to authenticated;
 
 -- ============================================================================
 -- ROW LEVEL SECURITY (RLS) — IDEMPOTENT (Drop & Create)

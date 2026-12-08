@@ -903,7 +903,7 @@
       if (p.img) {
         return `<div class="banner-frame w-full bg-white ${roundedAll ? 'p-1 rounded-2xl border border-[var(--border-hairline)]' : 'p-2.5 pb-0'}">
           <div class="overflow-hidden rounded-xl border border-[#EAF0FA]">
-            <img src="${p.img}" alt="${p.title}" class="w-full h-auto block" />
+            <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.title)}" class="w-full h-auto block" />
           </div>
         </div>`;
       }
@@ -918,6 +918,12 @@
       </div>`;
     }
 
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    async function quoteCart(referral = null) {
+      const { data, error } = await sb.rpc("quote_ags_order", { cart: state.cart.map(({id,kind}) => ({id,kind})), referral });
+      if (error) throw error;
+      return data;
+    }
     function buildProductCard(p, isCarousel = false) {
       const owned = state.library.some(i => i.id === p.id);
       return `
@@ -926,10 +932,10 @@
             ${buildProductVisual(p, false)}
             <div class="p-4 sm:p-5 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
-                <h3 class="font-extrabold text-[15px] text-[var(--ink-navy)] leading-snug">${p.title}</h3>
-                <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] border border-[var(--border-hairline)]">${p.tag}</span>
+                <h3 class="font-extrabold text-[15px] text-[var(--ink-navy)] leading-snug">${escapeHtml(p.title)}</h3>
+                <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] border border-[var(--border-hairline)]">${escapeHtml(p.tag)}</span>
               </div>
-              <p class="text-xs text-[var(--ink-muted)] leading-relaxed line-clamp-2">${p.desc}</p>
+              <p class="text-xs text-[var(--ink-muted)] leading-relaxed line-clamp-2">${escapeHtml(p.desc)}</p>
             </div>
           </div>
           <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 space-y-3">
@@ -1150,7 +1156,7 @@
       document.getElementById("prev-visual-box").innerHTML = buildProductVisual(p, true);
       document.getElementById("prev-desc").textContent = p.desc;
       document.getElementById("prev-price").textContent = formatRp(p.price);
-      document.getElementById("prev-contents").innerHTML = p.contents.map(c => `<li>${c}</li>`).join("");
+      document.getElementById("prev-contents").innerHTML = p.contents.map(c => `<li>${escapeHtml(c)}</li>`).join("");
       document.getElementById("prev-add-btn").onclick = () => { addToCart(p.id); closeModal("preview-modal"); };
       document.getElementById("preview-modal").classList.remove("hidden");
     }
@@ -1160,7 +1166,7 @@
       if (!p) return;
       requireAuth(() => {
         if (!state.cart.some(c => c.id === id)) {
-          state.cart.push({ id: p.id, title: p.title, meta: p.space + " · " + p.formatLabel, price: p.price, kind: "product", access_url: p.access_url || "" });
+          state.cart.push({ id: p.id, title: p.title, meta: p.space + " · " + p.formatLabel, price: p.price, kind: "product" });
           updateBadges();
         }
         openCartModal();
@@ -1170,6 +1176,8 @@
     function addBundlingToCart(id) {
       const b = BUNDLINGS.find(x => x.id === id);
       if (!b) return;
+      const ids = {"bnd-1":["ss-1","mw-1","mw-2"],"bnd-2":["bb-1","fr-2","fr-1"],"bnd-3":["bb-2","cr-1","cr-2"]}[id];
+      if (!ids || ids.some(pid => !PRODUCTS.some(p=>p.id===pid))) { showToast("Paket belum tersedia. Produk penyusun sedang dilengkapi."); return; }
       requireAuth(() => {
         if (!state.cart.some(c => c.id === id)) {
           state.cart.push({ id: b.id, title: b.title, meta: "Paket Bundling 3 Produk", price: b.price, kind: "bundling" });
@@ -1210,18 +1218,17 @@
       document.getElementById("pay-dana").className = m === "DANA" ? "py-2 rounded-xl border-2 border-[var(--brand-royal)] bg-[var(--brand-soft)] text-[var(--brand-royal)] text-xs font-extrabold" : "py-2 rounded-xl border border-[var(--border-hairline)] bg-white text-[var(--ink-muted)] text-xs font-bold";
     }
 
-    function applyReferral() {
+    async function applyReferral() {
+      state.referralApplied = false;
       const code = document.getElementById("referral-input").value.trim().toUpperCase();
       const msg = document.getElementById("referral-msg");
-      if (code.length >= 4) {
-        state.referralApplied = true;
-        msg.textContent = `Kode ${code} aktif. Diskon 5% diterapkan.`;
-        msg.classList.remove("hidden");
-      } else {
-        state.referralApplied = false;
-        msg.classList.add("hidden");
-        showToast("Masukkan kode referral Ambassador minimal 4 karakter.");
-      }
+      try {
+        if (!sb || !state.user) throw new Error("Masuk terlebih dahulu untuk memeriksa kode referral.");
+        const quote = await quoteCart(code || null);
+        state.referralApplied = quote.discount_amount > 0;
+        msg.textContent = state.referralApplied ? "Kode referral valid. Diskon 5% diterapkan." : "Tanpa kode referral.";
+      } catch (err) { msg.textContent = err.message; }
+      msg.classList.remove("hidden");
       renderCartModal();
     }
 
@@ -1234,7 +1241,7 @@
       } else {
         list.innerHTML = state.cart.map((c, idx) => `
           <div class="flex items-center justify-between p-3 rounded-xl border border-[var(--border-hairline)] bg-white">
-            <div><div class="text-sm font-bold text-[var(--ink-navy)]">${c.title}</div><div class="text-[11px] text-[var(--ink-muted)]">${c.meta}</div></div>
+            <div><div class="text-sm font-bold text-[var(--ink-navy)]">${escapeHtml(c.title)}</div><div class="text-[11px] text-[var(--ink-muted)]">${escapeHtml(c.meta)}</div></div>
             <div class="flex items-center gap-3"><span class="text-sm font-extrabold text-[var(--brand-royal)]">${formatRp(c.price)}</span><button type="button" onclick="removeFromCart(${idx})" class="text-xs text-[var(--coral-alert)] font-bold">Hapus</button></div>
           </div>
         `).join("");
@@ -1280,23 +1287,25 @@
             if (btn) { btn.disabled = true; btn.textContent = "Mengirim bukti pembayaran..."; }
             setCheckoutMsg("Sedang mengunggah bukti bayar & menyimpan pesanan...", false);
 
-            const sub = state.cart.reduce((s, c) => s + c.price, 0);
-            const disc = state.referralApplied ? Math.round(sub * 0.05) : 0;
             const refCode = document.getElementById("referral-input").value.trim().toUpperCase() || null;
+            const quote = await quoteCart(refCode);
+            const sub = quote.subtotal, disc = quote.discount_amount;
+            const displayedTotal = state.cart.reduce((sum, item) => sum + item.price, 0) - (state.referralApplied ? Math.round(state.cart.reduce((sum,item)=>sum+item.price,0)*.05) : 0);
+            if (displayedTotal !== quote.total_amount) throw new Error("Harga keranjang berubah. Muat ulang produk dan periksa jumlah pembayaran: " + formatRp(quote.total_amount));
+            if (proofFile.size > 10 * 1024 * 1024 || !["image/png","image/jpeg","image/webp"].includes(proofFile.type)) throw new Error("Bukti bayar harus PNG/JPG/WebP, maksimal 10 MB.");
 
             let proofUrl = null;
             const safeName = proofFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
             const pPath = `${activeUser.id}/${Date.now()}_${safeName}`;
-            const { error: upErr } = await sb.storage.from("payment-proofs").upload(pPath, proofFile, { upsert: true });
-            if (!upErr) {
-              proofUrl = sb.storage.from("payment-proofs").getPublicUrl(pPath).data.publicUrl;
-            }
+            const { error: upErr } = await sb.storage.from("payment-proofs").upload(pPath, proofFile, { upsert: false });
+            if (upErr) throw upErr;
+            proofUrl = "storage:payment-proofs/" + pPath;
 
             const { error: ordErr } = await sb.from("orders").insert({
               user_id: activeUser.id,
               buyer_email: email,
               buyer_name: state.user?.name || activeUser.email.split("@")[0],
-              items: state.cart,
+              items: quote.items,
               subtotal: sub,
               referral_code: refCode,
               discount_amount: disc,
@@ -1315,7 +1324,7 @@
             state.cart = [];
             updateBadges();
             renderCartModal();
-            setCheckoutMsg("Pesanan & bukti transfer BERHASIL diterima! Tim kami akan memverifikasi segera, lalu link produk + Grup WA otomatis masuk ke " + email + " dan menu Library Saya.", false);
+            setCheckoutMsg("Pesanan & bukti transfer BERHASIL diterima! Tim kami akan memverifikasi segera, lalu akses produk dibuka di Library Saya setelah verifikasi. Status email akan mengikuti hasil pengiriman ke email akunmu.", false);
             if (btn) { btn.disabled = false; btn.textContent = "Tutup"; btn.onclick = () => { closeModal("cart-modal"); btn.onclick = completeCheckout; btn.textContent = "Kirim Bukti & Selesaikan Pesanan"; document.getElementById("checkout-status-msg").classList.add("hidden"); }; }
             showToast("Pesanan berhasil dikirim! Menunggu verifikasi admin.");
           } catch (err) {
@@ -1362,10 +1371,16 @@
       document.getElementById("mob-lib-count").textContent = state.library.length;
     }
 
-    function openLibraryAsset(idx) {
+    async function openLibraryAsset(idx) {
       const item = state.library[idx];
       if (!item) return;
-      if (item.access_url && item.access_url.startsWith("http")) {
+      if (item.access_url && (item.access_url.startsWith("storage:product-files/") || item.access_url.includes("/storage/v1/object/public/product-files/"))) {
+        const path = item.access_url.startsWith("storage:") ? item.access_url.slice("storage:product-files/".length) : item.access_url.split("/product-files/")[1];
+        const {data,error} = await sb.storage.from("product-files").createSignedUrl(path, 120);
+        if (error) { showToast("Akses file gagal: " + error.message); return; }
+        window.open(data.signedUrl, "_blank", "noopener,noreferrer"); return;
+      }
+      if (item.access_url && /^https:\/\//.test(item.access_url)) {
         window.open(item.access_url, "_blank", "noopener,noreferrer");
         return;
       }
@@ -1389,8 +1404,8 @@
         <div class="surface-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
           <div class="space-y-2">
             <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)]">Akses Lifetime</span>
-            <h3 class="font-extrabold text-base text-[var(--ink-navy)]">${item.title}</h3>
-            <p class="text-xs text-[var(--ink-muted)]">${item.meta}</p>
+            <h3 class="font-extrabold text-base text-[var(--ink-navy)]">${escapeHtml(item.title)}</h3>
+            <p class="text-xs text-[var(--ink-muted)]">${escapeHtml(item.meta)}</p>
           </div>
           <button type="button" onclick="openLibraryAsset(${idx})" class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
             Akses Produk Kamu Di Sini
@@ -1680,22 +1695,27 @@
         }
 
         // 2. Sync Produk dari tabel products (termasuk produk baru yang diupload dari admin.html)
-        const { data: dbProds } = await sb.from("products").select("*").eq("is_active", true);
-        if (dbProds && dbProds.length) {
-          dbProds.forEach(dp => {
+        const { data: dbProds, error: catalogError } = await sb.from("products").select("id,space,tag,title,format,format_label,price,description,contents,banner_url,is_featured,is_active,created_at").eq("is_active", true);
+        if (catalogError) throw catalogError;
+        if (dbProds) {
+          const activeIds = new Set(dbProds.map(p => p.id));
+          for (let i = PRODUCTS.length - 1; i >= 0; i--) if (!activeIds.has(PRODUCTS[i].id)) PRODUCTS.splice(i, 1);
+          dbProds.filter(dp => /^[a-zA-Z0-9_-]{1,80}$/.test(dp.id)).forEach(dp => {
             const existing = PRODUCTS.find(p => p.id === dp.id);
             if (existing) {
               existing.title = dp.title || existing.title;
               existing.price = dp.price ?? existing.price;
               existing.desc = dp.description || existing.desc;
-              existing.access_url = dp.access_url || "";
-              if (dp.banner_url) existing.img = dp.banner_url;
+              existing.space = dp.space;
+              existing.formatLabel = dp.format_label || existing.formatLabel;
+              existing.access_url = "";
+              if (dp.banner_url && /^https:\/\//.test(dp.banner_url)) existing.img = dp.banner_url;
             } else {
               PRODUCTS.push({
                 id: dp.id, featured: !!dp.is_featured, space: dp.space, tag: dp.tag || "Toolkit",
-                img: dp.banner_url || "", title: dp.title, format: dp.format || "PDF",
+                img: /^https:\/\//.test(dp.banner_url || "") ? dp.banner_url : "", title: dp.title, format: dp.format || "PDF",
                 formatLabel: dp.format_label || "PDF Interaktif", price: dp.price || 8000,
-                desc: dp.description || "", access_url: dp.access_url || "",
+                desc: dp.description || "", access_url: "",
                 contents: Array.isArray(dp.contents) && dp.contents.length ? dp.contents : ["Akses Lifetime di Library Saya"]
               });
             }
