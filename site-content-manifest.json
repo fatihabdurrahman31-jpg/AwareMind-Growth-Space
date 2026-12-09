@@ -158,15 +158,15 @@
     {
       "key": "copy_c3263ce2939b66f92bf0",
       "area": "Beranda & marketplace",
-      "label": "Hemat Lintas Ruang",
-      "default": "Hemat Lintas Ruang",
+      "label": "More Tools, More Growth, More Savings!",
+      "default": "More Tools, More Growth, More Savings!",
       "kind": "text"
     },
     {
       "key": "copy_f94e7a9a272c9aa299d0",
       "area": "Beranda & marketplace",
-      "label": "Paket Bundling Tematik",
-      "default": "Paket Bundling Tematik",
+      "label": "Special Growth Bundles",
+      "default": "Special Growth Bundles",
       "kind": "text"
     },
     {
