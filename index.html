@@ -254,7 +254,7 @@
           </p>
           </div>
           <button type="button" onclick="scrollToCatalog()" class="inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--brand-royal)] hover:underline shrink-0 pb-1">
-            <span><span data-ags-copy="copy_1b7e2d55acbaf67b1b5f">Jelajahi semua 12 toolkit</span></span>
+            <span><span data-ags-copy="copy_1b7e2d55acbaf67b1b5f">Jelajahi semua toolkit</span></span>
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </button>
         </div>
@@ -948,7 +948,9 @@
       `;
     }
 
+    let catalogLoaded = false;
     function renderFeatured() {
+      if (typeof catalogLoaded !== "undefined" && !catalogLoaded) { document.getElementById("special-picks").hidden = true; return; }
       const preferred = ["ss-2", "bb-1", "mw-1"];
       const marked = PRODUCTS.filter(p => p.featured && !p.comingSoon);
       const selected = marked.length ? marked.slice(0,3) : PRODUCTS.filter(p=>!p.comingSoon).sort((a,b) => {
@@ -971,6 +973,10 @@
     function selectSpace(id) { state.activeSpace = id; renderSpaceTabs(); renderCatalog(); }
 
     function renderCatalog() {
+      if (!catalogLoaded) {
+        document.getElementById("catalog-grid").innerHTML = `<div class="col-span-full surface-card rounded-3xl p-8 text-center text-sm text-[var(--ink-muted)]">Memuat katalog terbaru...</div>`;
+        return;
+      }
       const fmt = document.getElementById("filter-format").value;
       const q = document.getElementById("search-input").value.trim().toLowerCase();
       const filtered = PRODUCTS.filter(p => {
@@ -1174,46 +1180,39 @@
       const p = PRODUCTS.find(x => x.id === id);
       if (!p) return;
       if(p.comingSoon) { showToast("Produk ini masih Coming Soon dan belum bisa dibeli."); return; }
-      requireAuth(() => {
-        if (!state.cart.some(c => c.id === id)) {
-          state.cart.push({ id: p.id, title: p.title, meta: p.space + " · " + p.formatLabel, price: p.price, kind: "product" });
-          updateBadges();
-        }
-        openCartModal();
-      }, true);
+      if (!catalogLoaded) return;
+      if (!state.cart.some(c => c.id === id)) {
+        state.cart.push({ id: p.id, title: p.title, meta: p.space + " · " + p.formatLabel, price: p.price, kind: "product" });
+        updateBadges();
+      }
+      openCartModal();
     }
 
     function addBundlingToCart(id) {
       const b = BUNDLINGS.find(x => x.id === id);
       if (!b) return;
-      requireAuth(() => {
-        if (!state.cart.some(c => c.id === id)) {
-          state.cart.push({ id: b.id, title: b.title, meta: "Paket Bundling 3 Produk", price: b.price, kind: "bundling" });
-          updateBadges();
-        }
-        openCartModal();
-      }, true);
+      if (!state.cart.some(c => c.id === id)) {
+        state.cart.push({ id: b.id, title: b.title, meta: "Paket Bundling 3 Produk", price: b.price, kind: "bundling" });
+        updateBadges();
+      }
+      openCartModal();
     }
 
     function addPremiumToCart() {
       if (state.isPremium) { showToast("Akunmu sudah berstatus Premium Lifetime."); closeModal("premium-modal"); return; }
       closeModal("premium-modal");
-      requireAuth(() => {
-        if (!state.cart.some(c => c.id === "premium-tier")) {
-          state.cart.push({ id: "premium-tier", title: "Akun Premium AwareMind (Lifetime)", meta: "4 Mode Jurnal, Mood Pixels & Weekly Wrapped", price: 15000, kind: "premium" });
-          updateBadges();
-        }
-        openCartModal();
-      }, true);
+      if (!state.cart.some(c => c.id === "premium-tier")) {
+        state.cart.push({ id: "premium-tier", title: "Akun Premium AwareMind (Lifetime)", meta: "4 Mode Jurnal, Mood Pixels & Weekly Wrapped", price: 15000, kind: "premium" });
+        updateBadges();
+      }
+      openCartModal();
     }
 
     function addMentoringToCart() {
       const [title, priceStr] = document.getElementById("mentoring-option").value.split("|");
-      requireAuth(() => {
-        state.cart.push({ id: "mentor-" + Date.now(), title, meta: "1-on-1 Mentoring (By Appointment)", price: parseInt(priceStr, 10), kind: "mentoring" });
-        updateBadges();
-        openCartModal();
-      }, true);
+      state.cart.push({ id: "mentor-" + Date.now(), title, meta: "1-on-1 Mentoring (By Appointment)", price: parseInt(priceStr, 10), kind: "mentoring" });
+      updateBadges();
+      openCartModal();
     }
 
     function openCartModal() { const m = document.getElementById("checkout-status-msg"); if (m) m.classList.add("hidden"); const b = document.getElementById("btn-checkout-submit"); if (b) { b.disabled = false; b.textContent = "Kirim Bukti & Selesaikan Pesanan"; b.onclick = completeCheckout; } renderCartModal(); document.getElementById("cart-modal").classList.remove("hidden"); }
@@ -1681,9 +1680,26 @@
       : null;
 
     async function initSupabaseLive() {
-      if (!sb) return;
+      if (!sb) {
+        document.getElementById("catalog-grid").textContent = "Katalog belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.";
+        return;
+      }
       try {
-        // 1. Live Milestone Count
+        // The public catalog must not wait for unrelated counters or a login session.
+        const { data: dbProds, error: catalogError } = await sb.from("products").select("id,space,tag,title,format,format_label,price,description,contents,banner_url,is_featured,is_active,coming_soon").or("is_active.eq.true,coming_soon.eq.true");
+        if (catalogError || !dbProds) throw catalogError || new Error("Katalog tidak tersedia");
+        const originals = new Map(PRODUCTS.map(p=>[p.id,p]));
+        PRODUCTS.splice(0,PRODUCTS.length,...dbProds.map(dp=>({
+          id:dp.id,featured:!!dp.is_featured && !!dp.is_active,comingSoon:!!dp.coming_soon&&!dp.is_active,space:dp.space,tag:dp.tag||'Toolkit',
+          img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,
+          format:dp.format,formatLabel:dp.format_label,price:dp.price,
+          desc:dp.description||'',contents:Array.isArray(dp.contents)?dp.contents:[]
+        })));
+        catalogLoaded = true;
+        renderFeatured(); renderCatalog();
+
+        // A counter failure cannot hide the catalog.
+        try {
         const { data: mCount } = await sb.rpc("get_milestone_count");
         if (typeof mCount === "number") {
           state.milestoneBuyers = mCount;
@@ -1694,18 +1710,7 @@
           document.getElementById("milestone-pct").textContent = `${mCount}%`;
         }
 
-        // 2. Sync Produk dari tabel products (termasuk produk baru yang diupload dari admin.html)
-        const { data: dbProds } = await sb.from("products").select("id,space,tag,title,format,format_label,price,description,contents,banner_url,is_featured,is_active,coming_soon").or("is_active.eq.true,coming_soon.eq.true");
-        if (dbProds) {
-          const originals = new Map(PRODUCTS.map(p=>[p.id,p]));
-          PRODUCTS.splice(0,PRODUCTS.length,...dbProds.map(dp=>({
-            id:dp.id,featured:!!dp.is_featured && !!dp.is_active,comingSoon:!!dp.coming_soon&&!dp.is_active,space:dp.space,tag:dp.tag||'Toolkit',
-            img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,
-            format:dp.format,formatLabel:dp.format_label,price:dp.price,
-            desc:dp.description||'',contents:Array.isArray(dp.contents)?dp.contents:[]
-          })));
-          renderFeatured(); renderCatalog();
-        }
+        } catch (counterError) { console.warn("Milestone belum tersedia:", counterError); }
 
         // 3. Public Payment Info (DANA / QRIS)
         const { data: pubSet } = await sb.from("app_settings").select("key,value");
@@ -1739,6 +1744,7 @@
         });
       } catch (err) {
         console.warn("Supabase sync warning:", err);
+        if (!catalogLoaded) document.getElementById("catalog-grid").innerHTML = `<div class="col-span-full surface-card rounded-3xl p-8 text-center text-sm text-[var(--ink-muted)]">Katalog belum berhasil dimuat. <button type="button" onclick="location.reload()" class="font-bold text-[var(--brand-royal)] underline">Coba lagi</button>.</div>`;
       }
     }
 
@@ -1768,14 +1774,14 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try { const g = JSON.parse(localStorage.getItem("ags_guest_journals") || "null"); if (Array.isArray(g) && g.length) state.journals = g; } catch(e) {}
-      initSupabaseLive();
       switchView("explore");
       renderFeatured();
-      renderBundlings();
+      // commerce.js loads bundles from the database, including for visitors.
       renderSpaceTabs();
       renderCatalog();
       updateBadges();
       updateWordCount();
+      initSupabaseLive();
     });
   </script>
   <script src="commerce.js" defer></script>
