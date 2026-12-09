@@ -91,6 +91,7 @@
   async function refreshQuote(){
    const version=++quoteVersion;checkoutReady=false;lastQuote=null;state.referralApplied=false;
    const btn=$('btn-checkout-submit');btn.disabled=true;
+   $('checkout-fields').hidden=!state.user;
    const referral=$('referral-input').value.trim();const msg=$('referral-msg');msg.classList.add('hidden');
    if(!state.cart.length){$('cart-total').textContent=money(0);return;}
    if(!state.user){$('cart-total').textContent='Dihitung setelah masuk';btn.textContent='Masuk untuk Checkout';btn.disabled=false;setCheckoutMsg('Keranjang tersimpan selama halaman terbuka. Masuk atau daftar saat siap checkout; total dan diskon akan diperiksa server sebelum membayar.');return;}
