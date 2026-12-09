@@ -579,7 +579,7 @@
         const response=await fetch('/api/send-access-email',{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${session.access_token}`},body:JSON.stringify({checkStatus:true})});
         const result=await response.json();
         if(!response.ok)throw Error(result.error||'Status email belum dapat diperiksa.');
-        box.textContent=result.configured?'Konfigurasi email tersedia. Pastikan domain pengirim sudah terverifikasi di Resend; periksa status tiap pesanan.':`Email otomatis belum aktif: ${(result.missing||[]).join(' dan ')||'konfigurasi pengirim belum lengkap'} belum dipasang di Vercel. Akses Library tetap aktif setelah ACC.`;
+        box.textContent=result.configured?(result.provider==='apps_script'?'Google Apps Script terkonfigurasi. Periksa status setiap pesanan setelah pengiriman.':'Resend terkonfigurasi. Pastikan domain pengirim terverifikasi; periksa status tiap pesanan.'):`Email otomatis belum aktif: ${(result.missing||[]).join(' dan ')||'konfigurasi pengirim belum lengkap'} belum dipasang di Vercel. Akses Library tetap aktif setelah ACC.`;
       } catch(error){box.textContent=error.message;}
     }
     const approvalInFlight = new Set();
