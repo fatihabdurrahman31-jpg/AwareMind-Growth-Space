@@ -37,14 +37,14 @@
   if(!available.length){grid.append(el('p',loaded?'Paket bundling sedang disiapkan. Produk satuan tetap tersedia di katalog.':'Memuat paket bundling...','col-span-full surface-card rounded-2xl p-5 text-sm'));return;}
   for(const b of available){
    const card=el('article',undefined,'surface-card rounded-3xl overflow-hidden bg-white');
-   const old=BUNDLINGS.find(x=>x.id===b.id);if(old?.img){const img=el('img');img.src=old.img;img.alt=b.title;img.className='w-full';card.append(img);}
+   const old=BUNDLINGS.find(x=>x.id===b.id);if(old?.img){const img=el('img');img.src=old.img;img.alt=b.title;img.loading='lazy';img.decoding='async';img.className='w-full';card.append(img);}
    const body=el('div',undefined,'p-5 space-y-3');body.append(el('p','PAKET 3 PRODUK','text-xs font-bold text-[var(--teal-ok)]'),el('h3',b.title,'text-lg font-extrabold'));
    if(b.description)body.append(el('p',b.description,'text-sm'));
    const list=el('ul',undefined,'text-xs space-y-2');for(const p of b.products)list.append(el('li','• '+p.title));body.append(list);
    if(b.normal_price>b.price)body.append(el('p',money(b.normal_price),'text-xs line-through'));
    body.append(el('p',money(b.price),'text-xl font-extrabold text-[var(--brand-royal)]'));
    const owned=b.products.every(p=>state.library.some(l=>l.id===p.id));
-   const buy=el('button',owned?'Semua produk sudah di Library':'Ambil Paket',buttonClass);buy.type='button';buy.disabled=owned;buy.onclick=()=>addBundlingToCart(b.id);body.append(buy);card.append(body);grid.append(card);
+   const buy=el('button',owned?'Buka Paket di Library':'Ambil Paket',buttonClass);buy.type='button';buy.onclick=()=>owned?switchView('library'):addBundlingToCart(b.id);body.append(buy);card.append(body);grid.append(card);
   }
  }
  function showMessage(id,text,error=false){const box=$(id);if(box){box.textContent=text;box.className='text-sm font-semibold '+(error?'text-[var(--coral-alert)]':'text-[var(--teal-ok)]');}}
@@ -78,7 +78,7 @@
   $('checkout-email').readOnly=true;
   const originalSelect=selectPayMethod;selectPayMethod=function(method){originalSelect(method);renderPayment();};
   renderBundlings=renderBuyerBundles;
-  addBundlingToCart=function(id){const b=bundles.find(b=>b.id===id&&b.is_active&&b.ready);if(!b){showToast('Paket ini belum siap dijual. Pilih paket yang sudah tayang.');return;}if(!state.cart.some(c=>c.id===id))state.cart.push({id:b.id,title:b.title,meta:'Paket 3 Produk',price:b.price,kind:'bundling'});updateBadges();openCartModal();};
+  addBundlingToCart=function(id){const b=bundles.find(b=>b.id===id&&b.is_active&&b.ready);if(!b){showToast('Paket ini belum siap dijual. Pilih paket yang sudah tayang.');return;}if(b.products.every(p=>state.library.some(l=>l.id===p.id))){switchView('library');return;}if(!state.cart.some(c=>c.id===id))state.cart.push({id:b.id,title:b.title,meta:'Paket 3 Produk',price:b.price,kind:'bundling'});updateBadges();openCartModal();};
   applyReferral=function(){refreshQuote();};
   function originalCart(){
    const list=$('cart-items-list');list.replaceChildren();
@@ -93,11 +93,11 @@
    const btn=$('btn-checkout-submit');btn.disabled=true;
    const referral=$('referral-input').value.trim();const msg=$('referral-msg');msg.classList.add('hidden');
    if(!state.cart.length){$('cart-total').textContent=money(0);return;}
-   if(!state.user){$('cart-total').textContent='Dihitung setelah masuk';btn.textContent='Masuk untuk Checkout';btn.disabled=false;setCheckoutMsg('Keranjang tersimpan selama halaman terbuka. Masuk atau daftar saat siap checkout; total dan diskon akan diperiksa server sebelum membayar.');return;}
+   if(!state.user){$('cart-total').textContent='Dihitung setelah masuk';btn.textContent='Masuk untuk Checkout';btn.disabled=false;setCheckoutMsg('Keranjang tersimpan di browser ini, termasuk setelah muat ulang. Masuk atau daftar saat siap checkout; total dan diskon akan diperiksa server sebelum membayar.');return;}
    btn.textContent='Kirim Bukti & Selesaikan Pesanan';
    try{
     const q=await rpc('quote_ags_checkout',{cart:state.cart.map(({id,kind})=>({id,kind})),referral:referral||null});if(version!==quoteVersion)return;
-    state.cart=q.items;originalCart();lastQuote=q;
+    state.cart=q.items;updateBadges();originalCart();lastQuote=q;
     $('cart-subtotal').textContent=money(q.subtotal);$('cart-total').textContent=money(q.total_amount);
     $('cart-discount').textContent='-'+money(q.discount_amount);$('cart-disc-row').classList.toggle('hidden',!q.discount_amount);
     state.referralApplied=!!q.referral_code;
@@ -105,7 +105,7 @@
     checkoutReady=true;btn.disabled=false;setCheckoutMsg('Harga sudah diperiksa server. Bayar sesuai Total Bayar, lalu unggah bukti.');
    }catch(e){if(version===quoteVersion){$('cart-total').textContent='Belum terverifikasi';setCheckoutMsg(e.message,true);}}
   }
-  completeCheckout=function(){if(!state.cart.length||busy)return;if(!state.user){requireAuth(()=>openCartModal());return;}requireAuth(async()=>{
+  completeCheckout=function(){if(!state.cart.length||busy)return;if(!state.user){AGSCartStore.markResume();requireAuth(()=>{AGSCartStore.consumeResume();openCartModal();});return;}requireAuth(async()=>{
    const btn=$('btn-checkout-submit');busy=true;btn.disabled=true;$('referral-input').disabled=true;
    try{
     if(!checkoutReady)throw Error('Harga belum terverifikasi. Buka ulang keranjang.');

@@ -32,7 +32,7 @@
    for(const item of order.items){
     if(item.kind==='bundling'){
      const list=node('ul',null,'text-xs space-y-1');
-     for(const id of item.product_ids){const product=state.library.find(p=>p.id===id);const label=product?.title||PRODUCTS.find(p=>p.id===id)?.title||id;list.append(node('li',label+' · '+(product?'Tersedia di Library':order.status==='paid'?'Akses perlu diperiksa admin':'Aktif setelah ACC')));}
+     for(const id of item.product_ids){const product=state.library.find(p=>p.id===id);const label=product?.title||PRODUCTS.find(p=>p.id===id)?.title||id;const li=node('li',null,'flex flex-wrap items-center justify-between gap-2 border rounded-xl p-2');li.append(node('span',label+' · '+(product?'Tersedia di Library':order.status==='paid'?'Akses perlu diperiksa admin':'Aktif setelah ACC')));const url=product&&AGSCartStore.productAccess(product);if(order.status==='paid'&&url){const a=node('a','Buka produk','px-3 py-2 rounded-full bg-[var(--brand-royal)] text-white font-bold');a.href=url;if(!['mw-1','mw-2'].includes(id)){a.target='_blank';a.rel='noopener noreferrer';}li.append(a);}else if(order.status==='paid'){li.append(node('span','Hubungi admin jika akses belum tersedia.','text-[var(--coral-alert)]'));}list.append(li);}
      row.append(list);
     }else if(item.kind==='mentoring'&&order.status==='paid')row.append(node('p','Sesi tersedia di Jadwal Sesi Saya. Waktu sesi ditentukan bersama admin.','text-xs'));
     else if(item.kind==='premium'&&order.status==='paid')row.append(node('p','Premium Lifetime aktif di akun pembelian.','text-xs'));
@@ -59,6 +59,6 @@
  const whenVisible=()=>{if(!document.hidden&&state.user&&visible())root.refreshAgsAccess({quiet:true});};
  window.addEventListener('focus',whenVisible);document.addEventListener('visibilitychange',whenVisible);
  window.addEventListener('storage',event=>{if(event.key==='ags-access-updated'&&state.user)root.refreshAgsAccess({quiet:true});});
- client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')setTimeout(()=>{state.user=null;state.library=[];state.bookings=[];state.isPremium=false;sync();updateBadges();renderLibrary();renderBookings();purchases.replaceChildren();status.textContent='Masuk untuk memuat koleksi akunmu.';},0);});
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')setTimeout(()=>{state.user=null;state.cart=[];AGSCartStore.clear();state.library=[];state.bookings=[];state.isPremium=false;sync();updateBadges();renderLibrary();renderBookings();purchases.replaceChildren();status.textContent='Masuk untuk memuat koleksi akunmu.';},0);});
  setInterval(whenVisible,30000);
 })(typeof globalThis==='undefined'?window:globalThis);
