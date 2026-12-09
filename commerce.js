@@ -78,7 +78,7 @@
   $('checkout-email').readOnly=true;
   const originalSelect=selectPayMethod;selectPayMethod=function(method){originalSelect(method);renderPayment();};
   renderBundlings=renderBuyerBundles;
-  addBundlingToCart=function(id){const b=bundles.find(b=>b.id===id&&b.is_active&&b.ready);if(!b){showToast('Paket ini belum siap dijual. Pilih paket yang sudah tayang.');return;}requireAuth(()=>{if(!state.cart.some(c=>c.id===id))state.cart.push({id:b.id,title:b.title,meta:'Paket 3 Produk',price:b.price,kind:'bundling'});updateBadges();openCartModal();},true);};
+  addBundlingToCart=function(id){const b=bundles.find(b=>b.id===id&&b.is_active&&b.ready);if(!b){showToast('Paket ini belum siap dijual. Pilih paket yang sudah tayang.');return;}if(!state.cart.some(c=>c.id===id))state.cart.push({id:b.id,title:b.title,meta:'Paket 3 Produk',price:b.price,kind:'bundling'});updateBadges();openCartModal();};
   applyReferral=function(){refreshQuote();};
   function originalCart(){
    const list=$('cart-items-list');list.replaceChildren();
@@ -93,6 +93,8 @@
    const btn=$('btn-checkout-submit');btn.disabled=true;
    const referral=$('referral-input').value.trim();const msg=$('referral-msg');msg.classList.add('hidden');
    if(!state.cart.length){$('cart-total').textContent=money(0);return;}
+   if(!state.user){$('cart-total').textContent='Dihitung setelah masuk';btn.textContent='Masuk untuk Checkout';btn.disabled=false;setCheckoutMsg('Keranjang tersimpan selama halaman terbuka. Masuk atau daftar saat siap checkout; total dan diskon akan diperiksa server sebelum membayar.');return;}
+   btn.textContent='Kirim Bukti & Selesaikan Pesanan';
    try{
     const q=await rpc('quote_ags_checkout',{cart:state.cart.map(({id,kind})=>({id,kind})),referral:referral||null});if(version!==quoteVersion)return;
     state.cart=q.items;originalCart();lastQuote=q;
@@ -103,7 +105,7 @@
     checkoutReady=true;btn.disabled=false;setCheckoutMsg('Harga sudah diperiksa server. Bayar sesuai Total Bayar, lalu unggah bukti.');
    }catch(e){if(version===quoteVersion){$('cart-total').textContent='Belum terverifikasi';setCheckoutMsg(e.message,true);}}
   }
-  completeCheckout=function(){if(!state.cart.length||busy)return;requireAuth(async()=>{
+  completeCheckout=function(){if(!state.cart.length||busy)return;if(!state.user){requireAuth(()=>openCartModal());return;}requireAuth(async()=>{
    const btn=$('btn-checkout-submit');busy=true;btn.disabled=true;$('referral-input').disabled=true;
    try{
     if(!checkoutReady)throw Error('Harga belum terverifikasi. Buka ulang keranjang.');
@@ -121,7 +123,7 @@
     if(error){if(error.code!=='23505')throw Error(error.message);const {data:existing,error:lookup}=await getClient().from('orders').select('id').eq('user_id',session.user.id).eq('checkout_request_id',requestId.id).maybeSingle();if(lookup||!existing)throw Error('Pesanan belum dapat dikonfirmasi. Coba lagi.');}
     state.cart=[];state.referralApplied=false;lastQuote=null;checkoutReady=false;requestId=null;proofUploaded=null;$('referral-input').value='';$('referral-msg').classList.add('hidden');updateBadges();originalCart();$('checkout-proof').value='';$('cart-total').textContent=money(0);setCheckoutMsg('Pesanan diterima dan menunggu pemeriksaan pembayaran. Setelah ACC, produk masuk Library Saya dan sesi mentoring tercatat di Jadwal Sesi Saya.');showToast('Pesanan berhasil disimpan. Menunggu ACC admin.');
    }catch(e){setCheckoutMsg(e.message,true);}finally{busy=false;$('referral-input').disabled=false;btn.textContent='Kirim Bukti & Selesaikan Pesanan';btn.disabled=!state.cart.length||!checkoutReady;}
-  },true);};
+  });};
   $('referral-input').addEventListener('input',()=>{state.referralApplied=false;refreshQuote();});
   renderBuyerBundles();Promise.all([loadBundles(),readPayment()]).catch(e=>setCheckoutMsg(e.message,true));
   getClient()?.auth.onAuthStateChange(()=>setTimeout(()=>{loadBundles().catch(()=>{});if(state.cart.length)refreshQuote();},0));
