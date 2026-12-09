@@ -102,8 +102,8 @@
     {
       "key": "copy_9761c1713f88985d6f40",
       "area": "Beranda & marketplace",
-      "label": "Bundling 3 Produk",
-      "default": "Bundling 3 Produk",
+      "label": "Bundling",
+      "default": "Bundling",
       "kind": "text"
     },
     {
@@ -165,8 +165,8 @@
     {
       "key": "copy_f94e7a9a272c9aa299d0",
       "area": "Beranda & marketplace",
-      "label": "Paket Bundling Tematik (3 Produk)",
-      "default": "Paket Bundling Tematik (3 Produk)",
+      "label": "Paket Bundling Tematik",
+      "default": "Paket Bundling Tematik",
       "kind": "text"
     },
     {
