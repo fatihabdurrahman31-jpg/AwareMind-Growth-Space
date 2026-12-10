@@ -1723,8 +1723,7 @@
         const originals = new Map(PRODUCTS.map(p=>[p.id,p]));
         PRODUCTS.splice(0,PRODUCTS.length,...dbProds.map(dp=>({
           id:dp.id,featured:!!dp.is_featured && !!dp.is_active,comingSoon:!!dp.coming_soon&&!dp.is_active,space:dp.space,tag:dp.tag||'Toolkit',
-          img:dp.banner_url||'',title:dp.title,
-          format:dp.format,formatLabel:dp.format_label,price:dp.price,
+img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,          format:dp.format,formatLabel:dp.format_label,price:dp.price,
           desc:dp.description||'',contents:Array.isArray(dp.contents)?dp.contents:[]
         })));
         catalogLoaded = true;
