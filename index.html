@@ -306,7 +306,7 @@
       <div class="surface-card rounded-[24px] p-4 sm:p-7 space-y-4 sm:space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_4ca98989b9c4f5946725">Level Progression</span></h2>
-          <div class="flex flex-wrap items-center gap-1.5">
+          <div class="hidden" aria-hidden="true">
             <span class="text-xs font-semibold text-[var(--ink-muted)] mr-1"><span data-ags-copy="copy_b8768c7b92f6f2f5ed90">Pratinjau tahap:</span></span>
             <button type="button" onclick="simulateLevel(1)" id="sim-btn-1" class="px-3 py-1 rounded-full text-xs font-bold border border-[var(--border-hairline)] bg-white text-[var(--ink-muted)] hover:border-[var(--brand-royal)]"><span data-ags-copy="copy_77b63fd436731d0a4f98">Level 1</span></button>
             <button type="button" onclick="simulateLevel(3)" id="sim-btn-3" class="px-3 py-1 rounded-full text-xs font-bold border border-[var(--brand-royal)] bg-[var(--brand-soft)] text-[var(--brand-royal)]"><span data-ags-copy="copy_6b936bb70a3c5eb4eda1">Level 2</span></button>
@@ -324,7 +324,7 @@
           <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
         <h3 class="text-xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_a523b59a1c15af7bbd01">Jurnal Terkunci (PIN Privasi)</span></h3>
-        <p class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_7f005c99dc78df13989b">Masukkan 4 digit PIN pribadimu (default: 1234) untuk membuka catatan jurnal.</span></p>
+        <p class="text-xs text-[var(--ink-muted)]"><span data-ags-journal-copy="pin-info">Masukkan PIN sesi yang kamu buat untuk membuka layar jurnal. PIN ini bukan enkripsi.</span></p>
         <input id="pin-unlock-input" type="password" maxlength="4" placeholder="••••" class="w-40 text-center tracking-[0.5em] text-xl font-bold px-4 py-2 rounded-xl border border-[var(--border-hairline)] mx-auto block"  data-ags-placeholder="placeholder_89408d540b342b112efd"/>
         <button type="button" onclick="unlockJournalPin()" class="px-6 py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-sm font-bold"><span data-ags-copy="copy_163d010a413152e985a4">Buka Jurnal</span></button>
       </div>
@@ -336,7 +336,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_d509e3b4b5b4a93fada6">Daily Mood &amp; Jurnal Terpandu</span></h2>
             <div class="flex items-center gap-2">
-              <span id="streak-counter" class="px-3 py-1 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)] font-extrabold text-xs">Streak: 3 Hari</span>
+              <span id="streak-counter" class="px-3 py-1 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)] font-extrabold text-xs">Streak: 0 Hari</span>
               <button type="button" onclick="togglePinSetup()" class="px-3 py-1 rounded-full bg-[var(--bg-subtle)] text-[var(--brand-royal)] text-xs font-bold inline-flex items-center gap-1 hover:bg-[var(--brand-soft)]">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 <span><span data-ags-copy="copy_77bec87419d22222006e">PIN</span></span>
@@ -369,11 +369,12 @@
               <option value="Future Ready">05. Future Ready (Karier, CV &amp; Beasiswa)</option>
               <option value="Create">06. Create (Karya &amp; Portofolio)</option>
             </select>
-            <button type="button" onclick="submitJournal()" class="px-6 py-2.5 rounded-xl bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)] whitespace-nowrap shadow-sm">
+            <button type="button" id="journal-save-btn" onclick="submitJournal()" class="px-6 py-2.5 rounded-xl bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)] whitespace-nowrap shadow-sm">
               <span data-ags-copy="copy_040ea5a8b218e21a00a4">Simpan Refleksi</span>
             </button>
           </div>
 
+          <p id="journal-save-status" role="status" aria-live="polite" class="text-xs font-bold text-[var(--ink-muted)]"></p>
           <!-- Premium Reflection Summary -->
           <div id="reflection-insight-box" class="hidden p-4 rounded-2xl bg-[var(--sky-soft)] border border-[#C6E2FF] space-y-1.5">
             <div class="flex items-center justify-between">
@@ -397,6 +398,7 @@
           <!-- Grafik Perkembangan 6 Ruang (Exact Mockup 2: 2 cols x 3 rows) -->
           <div class="surface-card rounded-[24px] p-6 space-y-4">
             <h3 class="font-extrabold text-lg text-[var(--ink-navy)]"><span data-ags-copy="copy_417bbb9831c6c0debfc3">Grafik Perkembangan 6 Ruang</span></h3>
+            <p id="journal-progress-note" class="text-xs text-[var(--ink-muted)]">Aktivitas refleksi: target 20 hari berbeda per ruang (5% per hari). Bukan skor kesehatan mental.</p>
             <div id="dimension-bars" class="grid grid-cols-2 gap-x-5 gap-y-4"></div>
           </div>
 
@@ -429,6 +431,7 @@
       <!-- Riwayat Jurnal -->
       <div class="surface-card rounded-[24px] p-6 space-y-3">
         <h3 class="font-extrabold text-base text-[var(--ink-navy)]"><span data-ags-copy="copy_97d903818acd5814e20e">Riwayat Refleksi Terakhir</span></h3>
+        <p id="journal-history-status" role="status" class="text-xs text-[var(--ink-muted)]"></p>
         <div id="journal-history" class="grid md:grid-cols-2 gap-3"></div>
       </div>
     </section>
@@ -862,7 +865,7 @@
       cart: AGSCartStore.load(),
       library: [],
       isPremium: false,
-      streak: 3,
+      streak: 0,
       selectedMood: 4,
       journalMode: "free",
       pinCode: null,
@@ -872,14 +875,12 @@
       milestoneBuyers: 0,
       healMindSeatsLeft: null,
       bookings: [],
-      levelDay: 3,
+      levelDay: 1,
       crisisActive: false,
       lastStuckSpace: "Brain Boost",
-      dimScores: { "Self Space": 80, "Money Wise": 30, "Interpersonal": 45, "Future Ready": 70, "Brain Boost": 65, "Create": 50 },
-      moodPixels: [5, 3, 5, 3, 4, 2, 1, 5, 5, 4, 2, 2, 5, 1],
-      journals: [
-        { date: "Kemarin", space: "Brain Boost", mode: "Tulis Bebas", mood: "Cukup", text: "Susah mulai mengerjakan tugas karena terdistraksi media sosial hampir dua jam." }
-      ]
+      dimScores: { "Self Space": 0, "Money Wise": 0, "Interpersonal": 0, "Future Ready": 0, "Brain Boost": 0, "Create": 0 },
+      moodPixels: Array(14).fill(null),
+      journals: []
     };
 
     const formatRp = (n) => "Rp" + Number(n).toLocaleString("id-ID");
@@ -1213,7 +1214,7 @@
       state.cart = [];
       AGSCartStore.clear();
       state.library = [];
-      state.bookings = []; state.journals = [];
+      state.bookings = []; resetJournalState();
       state.isPremium = false;
       const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
       renderLibrary(); renderBookings();
@@ -1530,8 +1531,11 @@
     function togglePinSetup() {
       if (!state.isPremium) { openPremiumModal(); return; }
       if (!state.pinCode) {
-        state.pinCode = "1234";
-        showToast("Kunci PIN Privasi aktif (PIN: 1234). Klik lagi untuk mengunci layar.");
+        const pin = prompt("Buat PIN layar jurnal (4 digit, hanya untuk sesi ini).");
+        if (!/^\d{4}$/.test(pin || "")) { showToast("PIN harus 4 digit."); return; }
+        state.pinCode = pin;
+        state.isPinLocked = true;
+        renderCheckinView();
       } else {
         state.isPinLocked = true;
         renderCheckinView();
@@ -1545,7 +1549,7 @@
         renderCheckinView();
         showToast("Jurnal terbuka.");
       } else {
-        showToast("PIN tidak cocok. Masukkan 1234.");
+        showToast("PIN tidak cocok.");
       }
     }
 
@@ -1559,6 +1563,7 @@
     }
 
     function exportJournalText() {
+      if (!state.user || state.isPinLocked || journalSyncStatus !== "ready") { showToast("Buka jurnal dan tunggu sinkronisasi terlebih dahulu."); return; }
       if (!state.isPremium) { openPremiumModal(); return; }
       const lines = state.journals.map(j => `[${j.date}] ${j.space} (${j.mode}) — Mood: ${j.mood}\n${j.text}\n`).join("\n---\n\n");
       const blob = new Blob([`AwareMind Growth Space — Catatan Jurnal\n\n${lines}`], { type: "text/plain;charset=utf-8" });
@@ -1573,6 +1578,7 @@
     function renderCheckinView() {
       document.getElementById("pin-lock-screen").classList.toggle("hidden", !state.isPinLocked);
       document.getElementById("journal-workspace").classList.toggle("hidden", state.isPinLocked);
+      document.getElementById("journal-history").parentElement.classList.toggle("hidden", state.isPinLocked);
       updateLevelUI();
 
       // 5 Mood Pills (Exact Mockup 2)
@@ -1593,22 +1599,23 @@
         </button>`;
       }).join("");
 
-      document.getElementById("streak-counter").textContent = `Streak: ${state.streak} Hari`;
+      document.getElementById("streak-counter").textContent = journalSyncStatus === "ready" ? `Streak: ${state.streak} Hari` : "Streak: —";
       document.getElementById("premium-lock-overlay").classList.toggle("hidden", state.isPremium);
 
       // 6-Space Bars (Exact Mockup 2: 2 cols x 3 rows)
       const order = ["Self Space", "Money Wise", "Interpersonal", "Future Ready", "Brain Boost", "Create"];
       document.getElementById("dimension-bars").innerHTML = order.map((sp, idx) => {
-        const val = state.dimScores[sp] || 50;
+        const val = state.dimScores[sp] ?? 0;
         const barColor = idx % 2 === 0 ? "var(--brand-royal)" : "var(--sky-primary)";
         return `<div class="space-y-1.5">
-          <div class="flex justify-between text-xs font-bold"><span class="text-[var(--ink-navy)]">${sp}</span><span class="text-[var(--ink-navy)]">${val}%</span></div>
-          <div class="w-full h-2.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${val}%;background:${barColor};"></div></div>
+          <div class="flex justify-between text-xs font-bold"><span class="text-[var(--ink-navy)]">${sp}</span><span class="text-[var(--ink-navy)]">${journalSyncStatus === "ready" ? val + "%" : "—"}</span></div>
+          <div class="w-full h-2.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${journalSyncStatus === "ready" ? val : 0}%;background:${barColor};"></div></div>
         </div>`;
       }).join("");
 
       // 14-Day Mood Pixels (Exact Mockup 2: 7x2 pastel squares with clean SVG faces)
       document.getElementById("mood-pixels-grid").innerHTML = state.moodPixels.map((mv, idx) => {
+        if (mv == null) return `<div class="py-1.5 px-1 rounded-xl text-center bg-[var(--bg-subtle)] text-[10px]">—<br>${idx + 1}</div>`;
         const mo = MOODS.find(x => x.val === mv) || MOODS[2];
         return `<div class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5" style="background:${mo.pixelBg};">
           ${moodFaceSvg(mv, 15)}
@@ -1616,62 +1623,82 @@
         </div>`;
       }).join("");
 
-      document.getElementById("journal-history").innerHTML = state.journals.map(j => `
+      const history = document.getElementById("journal-history");
+      history.innerHTML = state.isPinLocked ? "" : state.journals.map(j => `
         <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-1">
-          <div class="flex justify-between text-xs font-bold text-[var(--brand-royal)]"><span>${j.space} &middot; ${j.mode}</span><span>${j.date} &middot; ${j.mood}</span></div>
-          <p class="text-xs text-[var(--ink-navy)] leading-relaxed">${j.text}</p>
+          <div class="flex justify-between text-xs font-bold text-[var(--brand-royal)]"><span>${escapeProductText(j.space)} &middot; ${escapeProductText(j.mode)}</span><span>${escapeProductText(j.date)} &middot; ${escapeProductText(j.mood)}</span></div>
+          <p class="text-xs text-[var(--ink-navy)] leading-relaxed whitespace-pre-wrap break-words">${escapeProductText(j.text)}</p>
         </div>
       `).join("");
+      document.getElementById("journal-history-status").textContent = !state.user ? "Masuk untuk melihat catatan pribadi." : journalSyncStatus === "ready" ? (state.journals.length ? "20 refleksi terakhir (maksimal)." : "Belum ada jurnal tersimpan.") : journalSyncStatus === "error" ? "Riwayat belum berhasil dimuat. Buka ulang halaman untuk mencoba lagi." : "Memuat jurnal akun…";
     }
 
-    function submitJournal() {
-      const txt = document.getElementById("journal-text").value.trim();
-      if (!txt) { showToast("Tuliskan refleksi singkatmu terlebih dahulu."); return; }
-      (() => {
-        const space = document.getElementById("journal-space").value;
-        const riskWords = ["bunuh diri", "menyakiti diri", "ingin mati", "akhiri hidup"];
-        const isRisk = riskWords.some(w => txt.toLowerCase().includes(w));
-        state.crisisActive = isRisk;
-        document.getElementById("crisis-guardrail").classList.toggle("hidden", !isRisk);
-
-        const mObj = MOODS.find(m => m.val === state.selectedMood) || MOODS[1];
-        const modeObj = JOURNAL_MODES.find(x => x.id === state.journalMode);
-        state.journals.unshift({ date: "Hari Ini", space, mode: modeObj.label, mood: mObj.label, text: txt });
-        if (sb && state.user?.id) {
-          sb.from("journals").insert({ user_id: state.user.id, space, mode: modeObj.label, mood_val: state.selectedMood, mood_label: mObj.label, content: txt, is_crisis_flagged: isRisk });
-          sb.from("profiles").update({ streak: state.streak + 1, level_day: state.levelDay }).eq("id", state.user.id);
+    let journalSyncStatus = "idle", journalLoadVersion = 0, journalSaving = false, journalDraft = null;
+    const journalSpaces = ["Self Space","Money Wise","Interpersonal","Future Ready","Brain Boost","Create"];
+    function journalDay(value) {
+      const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(value));
+      const get = k=>parts.find(p=>p.type===k).value;
+      return `${get("year")}-${get("month")}-${get("day")}`;
+    }
+    function shiftJournalDay(day,n) { const d=new Date(day+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+    function resetJournalState() {
+      journalLoadVersion++; journalSyncStatus="idle"; journalDraft=null;
+      state.journals=[]; state.dimScores=Object.fromEntries(journalSpaces.map(k=>[k,0])); state.moodPixels=Array(14).fill(null);
+      state.streak=0; state.levelDay=1; state.pinCode=null; state.isPinLocked=false; state.journalMode="free"; state.selectedMood=4; state.crisisActive=false; state.lastStuckSpace="Brain Boost";
+      document.getElementById("journal-text").value=""; document.getElementById("journal-history").replaceChildren();
+      document.getElementById("journal-save-status").textContent="";
+      document.getElementById("reflection-insight-box").classList.add("hidden"); document.getElementById("crisis-guardrail").classList.add("hidden"); updateWordCount();
+    }
+    async function loadAccountJournals(uid) {
+      const version=++journalLoadVersion; const current=()=>version===journalLoadVersion&&state.user?.id===uid;
+      journalSyncStatus="loading"; renderCheckinView();
+      try {
+        const rows=[]; const pageSize=500;
+        for(let start=0;;start+=pageSize){
+          const {data,error}=await sb.from("journals").select("id,space,mood_val,created_at").eq("user_id",uid).order("created_at",{ascending:false}).order("id",{ascending:false}).range(start,start+pageSize-1);
+          if(!current())return false; if(error)throw error; rows.push(...(data||[])); if(!data||data.length<pageSize)break;
         }
-        state.moodPixels.shift();
-        state.moodPixels.push(state.selectedMood);
-        state.streak += 1;
-        state.lastStuckSpace = space;
-        // Dynamically update 6-Space progress bar!
-        state.dimScores[space] = Math.min(100, (state.dimScores[space] || 50) + 5);
-
-        if (!isRisk && state.selectedMood <= 2) {
-          state.levelDay = state.levelDay >= 3 ? 7 : 3;
-        }
-
-        const insightBox = document.getElementById("reflection-insight-box");
-        if (state.isPremium && !isRisk) {
-          insightBox.classList.remove("hidden");
-          document.getElementById("reflection-insight-content").innerHTML = `
-            <p><strong>Validasi:</strong> Wajar merasa ${mObj.label.toLowerCase()} saat menghadapi dinamika di area <strong>${space}</strong>.</p>
-            <p><strong>Micro-Action 5 Menit:</strong> Pilih 1 langkah paling ringan di area ${space} dan kerjakan selama 5 menit tanpa gangguan notifikasi.</p>
-          `;
-        } else {
-          insightBox.classList.add("hidden");
-        }
-
-        document.getElementById("journal-text").value = "";
-        updateWordCount();
-        renderCheckinView();
-        try { localStorage.setItem("ags_guest_journals", JSON.stringify(state.journals.slice(0, 20))); } catch(e) {}
-        showToast(isRisk ? "Keselamatanmu adalah prioritas utama." : (state.user ? "Refleksi hari ini tersimpan ke akunmu." : "Refleksi tersimpan di perangkat ini (daftar akun untuk sinkron antar perangkat)."));
-      })();
+        const {data:history,error}=await sb.from("journals").select("id,space,mode,mood_label,content,created_at").eq("user_id",uid).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(20);
+        if(!current())return false; if(error)throw error;
+        const days=new Set(), bySpace=Object.fromEntries(journalSpaces.map(k=>[k,new Set()])), moodByDay=new Map();
+        for(const r of rows){const day=journalDay(r.created_at); days.add(day); if(bySpace[r.space])bySpace[r.space].add(day); if(!moodByDay.has(day)&&r.mood_val>=1&&r.mood_val<=5)moodByDay.set(day,r.mood_val);}
+        const today=journalDay(Date.now()); let streak=0; let cursor=days.has(today)?today:shiftJournalDay(today,-1);
+        while(days.has(cursor)){streak++;cursor=shiftJournalDay(cursor,-1);}
+        state.streak=streak;state.levelDay=Math.max(1,days.size);state.dimScores=Object.fromEntries(journalSpaces.map(k=>[k,Math.min(100,bySpace[k].size*5)]));
+        state.moodPixels=Array.from({length:14},(_,i)=>moodByDay.get(shiftJournalDay(today,i-13))??null);
+        if(rows[0]&&journalSpaces.includes(rows[0].space))state.lastStuckSpace=rows[0].space;
+        state.journals=(history||[]).map(j=>({id:j.id,date:new Date(j.created_at).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta"}),space:j.space,mode:j.mode,mood:j.mood_label,text:j.content}));
+        journalSyncStatus="ready";renderCheckinView();return true;
+      }catch(e){if(current()){journalSyncStatus="error";renderCheckinView();}return false;}
+    }
+    async function submitJournal() {
+      if(journalSaving)return;
+      if(!state.user||!sb){showToast("Masuk terlebih dahulu untuk menyimpan jurnal secara pribadi.");requireAuth(()=>switchView("checkin"));return;}
+      if(state.isPinLocked)return;
+      const field=document.getElementById("journal-text"),txt=field.value.trim(),status=document.getElementById("journal-save-status"),btn=document.getElementById("journal-save-btn");
+      if(!txt){showToast("Tuliskan refleksi singkatmu terlebih dahulu.");return;}
+      const uid=state.user.id,space=document.getElementById("journal-space").value,mObj=MOODS.find(m=>m.val===state.selectedMood)||MOODS[1],modeObj=JOURNAL_MODES.find(x=>x.id===state.journalMode);
+      if(!journalSpaces.includes(space)||!modeObj||(modeObj.premium&&!state.isPremium))return;
+      const isRisk=["bunuh diri","menyakiti diri","ingin mati","akhiri hidup"].some(w=>txt.toLowerCase().includes(w));
+      state.crisisActive=isRisk;document.getElementById("crisis-guardrail").classList.toggle("hidden",!isRisk);updateLevelUI();
+      const signature=JSON.stringify([uid,space,modeObj.label,mObj.val,txt]);
+      if(journalDraft?.signature!==signature)journalDraft={signature,id:crypto.randomUUID()};
+      const draft=journalDraft; journalSaving=true;btn.disabled=true;status.textContent="Menyimpan ke akun…";
+      try{
+        const {data:{user},error:authError}=await sb.auth.getUser();if(authError||user?.id!==uid||state.user?.id!==uid)throw Error("Sesi akun berubah");
+        const payload={id:draft.id,user_id:uid,space,mode:modeObj.label,mood_val:mObj.val,mood_label:mObj.label,content:txt,is_crisis_flagged:isRisk};
+        const {error}=await sb.from("journals").insert(payload);
+        if(error){if(error.code!=="23505")throw error;const {data:existing,error:lookupError}=await sb.from("journals").select("id").eq("id",draft.id).eq("user_id",uid).maybeSingle();if(lookupError||!existing)throw error;}
+        if(state.user?.id!==uid)return;
+        journalDraft=null;if(field.value.trim()===txt)field.value="";updateWordCount();
+        const insight=document.getElementById("reflection-insight-box");insight.classList.toggle("hidden",!state.isPremium||isRisk);
+        if(state.isPremium&&!isRisk)document.getElementById("reflection-insight-content").textContent=`Pertimbangkan satu langkah kecil selama lima menit di area ${space}.`;
+        status.textContent="Refleksi tersimpan ke akunmu.";showToast(isRisk?"Keselamatanmu adalah prioritas utama.":"Refleksi tersimpan ke akunmu.");
+        const synced=await loadAccountJournals(uid);if(!synced&&state.user?.id===uid)status.textContent="Jurnal sudah tersimpan. Riwayat belum berhasil dimuat ulang.";
+      }catch(e){if(state.user?.id===uid){status.textContent="Belum dapat memastikan penyimpanan. Tulisan dipertahankan; coba Simpan lagi.";showToast("Penyimpanan belum terkonfirmasi.");}}
+      finally{journalSaving=false;btn.disabled=false;}
     }
 
-    
     const escapeProductText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     function renderBookings() {
       const el = document.getElementById("bookings-list");
@@ -1694,7 +1721,7 @@
       : null;
 
     if (sb) sb.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") { recoveryUserId = null; authHydrateGeneration++; }
+      if (event === "SIGNED_OUT") { recoveryUserId = null; authHydrateGeneration++; state.user=null; resetJournalState(); renderCheckinView(); }
       if (event === "PASSWORD_RECOVERY" && session?.user && !authCallbackError) {
         // The actual Supabase recovery event, not an arbitrary URL query, authorizes this screen.
         openPasswordRecovery(session);
@@ -1767,7 +1794,7 @@ img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,          format
       const generation = ++authHydrateGeneration;
       if (state.user?.id !== authUser.id) {
         if (state.user?.id) { state.cart = []; state.pendingAction = null; AGSCartStore.clear(); }
-        state.library = []; state.bookings = []; state.journals = []; state.isPremium = false; state.streak = 1; state.levelDay = 1;
+        state.library = []; state.bookings = []; resetJournalState(); state.isPremium = false;
         const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
         const badge = document.getElementById("nav-tier-badge"); badge.textContent = "FREE"; badge.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]";
       }
@@ -1782,8 +1809,7 @@ img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,          format
       if (!stillCurrent()) return;
       if (prof) {
         state.isPremium = !!prof.is_premium;
-        state.streak = prof.streak || 1;
-        state.levelDay = prof.level_day || 1;
+        // Journal activity is computed from persisted journal dates, not demo profile counters.
         if (state.isPremium) {
           document.getElementById("nav-tier-badge").textContent = "PREMIUM";
           document.getElementById("nav-tier-badge").className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--teal-ok)] text-white";
@@ -1798,17 +1824,13 @@ img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,          format
       if (!stillCurrent()) return;
       const waLink = document.getElementById("wa-group-link");
       if (waLink) { const url = wa?.value || ""; waLink.classList.toggle("hidden", !/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/.test(url)); if (!waLink.classList.contains("hidden")) waLink.href = url; else waLink.removeAttribute("href"); }
-      const { data: jrn } = await sb.from("journals").select("*").eq("user_id", authUser.id).order("created_at", { ascending: false }).limit(20);
+      await loadAccountJournals(authUser.id);
       if (!stillCurrent()) return;
-      state.journals = [];
-      if (jrn && jrn.length) {
-        state.journals = jrn.map(j => ({ date: new Date(j.created_at).toLocaleDateString("id-ID"), space: j.space, mode: j.mode, mood: j.mood_label, text: j.content }));
-      }
       updateBadges(); renderFeatured(); renderCatalog(); renderBundlings(); renderBookings(); renderLibrary();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      try { const g = JSON.parse(localStorage.getItem("ags_guest_journals") || "null"); if (Array.isArray(g) && g.length) state.journals = g; } catch(e) {}
+      // Legacy unscoped local journal cache is left untouched for manual recovery; never display or merge it into an account.
       switchView("explore");
       renderFeatured();
       // commerce.js loads bundles from the database, including for visitors.
