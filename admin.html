@@ -555,9 +555,16 @@
     }
 
     function escapeOrderText(value) { return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-    function safeProofUrl(value) { try { const url=new URL(value); return url.protocol==='https:' && url.hostname==='lioiufvcrjgkuqzqxhhb.supabase.co' ? escapeOrderText(url.href) : ''; } catch { return ''; } }
+    async function downloadOrderProof(index, button) {
+      const path = AGSPrivateStorage.objectPath(demoOrders[index]?.proof_url, "payment-proofs");
+      if (!sb || !path) return;
+      button.disabled = true;
+      try { await AGSPrivateStorage.download(sb, "payment-proofs", path); }
+      catch (error) { showToast(error.message); }
+      finally { button.disabled = false; }
+    }
     function renderOrders() {
-      document.getElementById("admin-orders-list").innerHTML = demoOrders.map(o => `
+      document.getElementById("admin-orders-list").innerHTML = demoOrders.map((o, index) => `
         <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -565,7 +572,7 @@
               <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full ${o.status === 'paid' ? 'bg-[var(--teal-soft)] text-[var(--teal-ok)]' : 'bg-[var(--amber-soft)] text-[var(--amber-warn)]'}">${o.status === 'paid' ? (o.email_sent ? 'LUNAS · EMAIL TERKIRIM' : 'LUNAS · EMAIL BELUM TERKIRIM') : 'MENUNGGU ACC'}</span>
             </div>
             <div class="text-xs text-[var(--ink-muted)]">${escapeOrderText(o.buyer_email)} &middot; ${escapeOrderText(o.items.join(", "))}</div>
-            <div class="text-xs font-bold text-[var(--brand-royal)]">${formatRp(o.total_amount)} (${escapeOrderText(o.pay_method)}) &middot; Referral: ${escapeOrderText(o.referral_code || "-")} ${safeProofUrl(o.proof_url) ? `&middot; <a href="${safeProofUrl(o.proof_url)}" target="_blank" rel="noopener noreferrer" class="underline text-[var(--sky-deep)]">Lihat Bukti Transfer ↗</a>` : ""}</div>
+            <div class="text-xs font-bold text-[var(--brand-royal)]">${formatRp(o.total_amount)} (${escapeOrderText(o.pay_method)}) &middot; Referral: ${escapeOrderText(o.referral_code || "-")} ${AGSPrivateStorage.objectPath(o.proof_url, "payment-proofs") ? `&middot; <button type="button" onclick="downloadOrderProof(${index}, this)" class="underline text-[var(--sky-deep)]">Unduh Bukti Transfer</button>` : ""}</div>
           </div>
           ${o.status === 'pending'
             ? `<button type="button" onclick="approveOrder('${o.id}')" class="px-4 py-2.5 rounded-full bg-[var(--teal-ok)] text-white text-xs font-extrabold hover:opacity-95 whitespace-nowrap">ACC Pembayaran &amp; Buka Akses</button>`
@@ -636,6 +643,7 @@
       loadLiveAdminData();
     });
   </script>
+  <script src="private-storage.js" defer></script>
   <script src="commerce.js" defer></script>
   <script src="services-referral.js" defer></script>
   <script src="site-content.js" defer data-admin-editor></script>
