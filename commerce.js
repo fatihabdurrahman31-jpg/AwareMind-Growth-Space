@@ -8,8 +8,20 @@
  const money=n=>'Rp'+Number(n).toLocaleString('id-ID');
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const isAdminPage=typeof document!=='undefined'&&!!$('admin-products-list');
- let bundles=[],loaded=false,canManage=false,qrisUrl='',busy=false,quoteVersion=0,checkoutReady=false;
- let requestId=null,proofUploaded=null,lastQuote=null;
+ let bundles=[],loaded=false,canManage=false,qrisUrl='',danaNumber='',paymentStatus='loading',paymentImageReady=false,paymentReadVersion=0,busy=false,quoteVersion=0,checkoutReady=false;
+ let lastQuote=null;
+ // The same buyer and receipt yield the same request ID across reloads and tabs.
+ async function checkoutRequestId(userId,file){
+  const receipt=new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer()));
+  const scope=new TextEncoder().encode('ags-checkout-v1:'+userId+':');
+  const input=new Uint8Array(scope.length+receipt.length);
+  input.set(scope);input.set(receipt,scope.length);
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',input)).slice(0,16);
+  digest[6]=(digest[6]&15)|128;
+  digest[8]=(digest[8]&63)|128;
+  const hex=Array.from(digest,byte=>byte.toString(16).padStart(2,'0')).join('');
+  return [hex.slice(0,8),hex.slice(8,12),hex.slice(12,16),hex.slice(16,20),hex.slice(20)].join('-');
+ }
  // Compare purchase terms, independent of JSON object key order.
  function quoteSignature(q){return JSON.stringify({items:q.items.map(i=>({id:i.id,kind:i.kind,price:i.price,product_ids:i.product_ids||[],bundle_revision:i.bundle_revision||null,service_revision:i.service_revision||null,duration_minutes:i.duration_minutes||null})),subtotal:q.subtotal,discount:q.discount_amount,total:q.total_amount,referral:q.referral_code||null});}
  const getClient=()=>typeof sb!=='undefined'?sb:null;
@@ -23,20 +35,57 @@
  function bannerPreview(input,preview,status){let url=null,version=0;const clear=(current='')=>{version++;if(url)URL.revokeObjectURL(url);url=null;input.value='';preview.hidden=!current;preview.removeAttribute('src');if(current)preview.src=current;status.textContent=current?'Banner tersimpan. Pilih gambar baru untuk mengganti.':'Belum ada banner custom.';};input.addEventListener('change',async()=>{const v=++version;if(url)URL.revokeObjectURL(url);url=null;preview.hidden=true;preview.removeAttribute('src');const f=input.files[0];if(!f){status.textContent='Tidak ada file baru.';return;}status.textContent='Memeriksa gambar…';try{await inspectBanner(f);if(v!==version)return;url=URL.createObjectURL(f);preview.src=url;preview.hidden=false;status.textContent='1200 × 300 px · siap diunggah saat menyimpan.';}catch(e){if(v!==version)return;status.textContent=e.message;input.value='';}});return clear;}
  async function uploadBanner(client,file,folder){await inspectBanner(file);const path=folder+'/'+crypto.randomUUID()+'.'+bannerTypes[file.type];const {error}=await client.storage.from('product-banners').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'31536000'});if(error)throw Error('Upload banner gagal: '+error.message);const publicUrl=client.storage.from('product-banners').getPublicUrl(path).data.publicUrl;return {path,publicUrl};}
  const savings=(normal,price)=>{normal=Number(normal)||0;price=Number(price)||0;const amount=Math.max(0,normal-price);return {amount,percent:normal>0?Math.round(amount/normal*1000)/10:0};};
- window.AGSBanner={inspect:inspectBanner,preview:bannerPreview,upload:uploadBanner};
- function paymentImage(url){return typeof url==='string'&&url.startsWith('https://lioiufvcrjgkuqzqxhhb.supabase.co/storage/v1/object/public/payment-assets/qris/');}
+ if(typeof window!=='undefined')window.AGSBanner={inspect:inspectBanner,preview:bannerPreview,upload:uploadBanner};
+ function paymentImage(value){
+  try{const url=new URL(value);return url.protocol==='https:'&&!url.username&&!url.password?url.href:'';}catch{return '';}
+ }
  async function readPayment(){
-  const {data,error}=await getClient().from('app_settings').select('key,value').in('key',['qris_image_url','dana_number']);
-  if(error)throw Error(error.message);
-  qrisUrl=data?.find(x=>x.key==='qris_image_url')?.value||'';
-  if(isAdminPage){const img=$('ags-qris-current');img.hidden=!paymentImage(qrisUrl);if(!img.hidden)img.src=qrisUrl;$('ags-qris-state').textContent=qrisUrl?'QRIS tersimpan. Periksa nama penerima pada gambar.':'QRIS belum dipasang.';}
-  else renderPayment();
+  const version=++paymentReadVersion;
+  try{
+   const settings=await rpc('get_ags_payment_settings',{});
+   if(version!==paymentReadVersion)return;
+   qrisUrl=String(settings?.qris_image_url||'').trim();
+   danaNumber=String(settings?.dana_number||'').trim();
+   paymentStatus='ready';
+  }catch(error){
+   if(version!==paymentReadVersion)return;
+   paymentStatus='error';qrisUrl='';danaNumber='';
+   if(isAdminPage)throw error;
+  }
+  if(isAdminPage){
+   const img=$('ags-qris-current');img.hidden=!paymentImage(qrisUrl);
+   if(!img.hidden)img.src=paymentImage(qrisUrl);
+   $('ags-qris-state').textContent=img.hidden?'QRIS belum dipasang.':'QRIS tersimpan. Periksa nama penerima pada gambar.';
+  }else renderPayment();
+ }
+ function paymentAvailable(){
+  return paymentStatus==='ready'&&(state.payMethod==='QRIS'?paymentImageReady:!!danaNumber);
  }
  function renderPayment(){
-  const box=$('ags-checkout-qris');if(!box)return;box.replaceChildren();
-  if(state.payMethod!=='QRIS'){box.hidden=true;return;}box.hidden=false;
-  if(paymentImage(qrisUrl)){const img=el('img');img.src=qrisUrl;img.alt='QRIS pembayaran AwareMind Growth Space';img.className='w-full max-w-xs mx-auto rounded-xl';box.append(img,el('p','Periksa nama penerima dan bayar sesuai Total Bayar yang sudah diverifikasi.','text-xs mt-2'));}
-  else box.append(el('p','QRIS belum dipasang admin. Pilih DANA atau hubungi admin sebelum membayar.','text-xs font-bold text-[var(--coral-alert)]'));
+  const box=$('ags-checkout-qris');
+  if(!box)return;
+  box.replaceChildren();paymentImageReady=false;
+  const info=$('pay-info-text');
+  const button=$('btn-checkout-submit');
+  const updateButton=()=>{if(state.user)button.disabled=busy||!checkoutReady||!paymentAvailable();};
+  updateButton();
+  if(paymentStatus==='loading'){info.textContent='Memuat tujuan pembayaran…';return;}
+  if(paymentStatus==='error'){
+   info.textContent='Tujuan pembayaran gagal dimuat. Jangan transfer.';
+   const retry=el('button','Muat ulang tujuan pembayaran',buttonClass);retry.type='button';retry.onclick=readPayment;box.append(retry);return;
+  }
+  if(state.payMethod==='DANA'){
+   info.textContent=danaNumber?'DANA Bisnis: '+danaNumber:'Nomor DANA belum tersedia. Jangan transfer.';
+   return;
+  }
+  const url=paymentImage(qrisUrl);
+  info.textContent=url?'Memuat gambar QRIS…':'QRIS belum tersedia. Pilih DANA atau hubungi admin.';
+  if(!url)return;
+  const img=el('img',undefined,'w-full max-w-xs mx-auto rounded-xl');
+  img.alt='QRIS pembayaran AwareMind Growth Space';img.referrerPolicy='no-referrer';
+  img.onload=()=>{if(img.parentNode!==box)return;paymentImageReady=true;info.textContent='Periksa nama penerima sebelum membayar.';updateButton();};
+  img.onerror=()=>{if(img.parentNode!==box)return;img.remove();info.textContent='Gambar QRIS gagal dimuat. Jangan transfer melalui QRIS ini.';updateButton();};
+  box.append(img);img.src=url;
  }
  async function loadBundles(){bundles=await rpc('list_ags_bundles',{});loaded=true;if(isAdminPage)renderBundleList();else renderBuyerBundles();}
  function renderBuyerBundles(){
@@ -87,7 +136,7 @@
  function setupBuyer(){
   const box=el('div',undefined,'border rounded-xl p-3 mb-3');box.id='ags-checkout-qris';$('pay-info-box').after(box);
   $('checkout-email').readOnly=true;
-  const originalSelect=selectPayMethod;selectPayMethod=function(method){originalSelect(method);renderPayment();};
+  const originalSelect=selectPayMethod;selectPayMethod=function(method){if(busy)return;originalSelect(method);renderPayment();};
   renderBundlings=renderBuyerBundles;
   addBundlingToCart=function(id){const b=bundles.find(b=>b.id===id&&b.is_active&&b.ready);if(!b){showToast('Paket ini belum siap dijual. Pilih paket yang sudah tayang.');return;}if(b.products.every(p=>state.library.some(l=>l.id===p.id))){switchView('library');return;}if(!state.cart.some(c=>c.id===id))state.cart.push({id:b.id,title:b.title,meta:'Paket '+b.products.length+' Produk',price:b.price,kind:'bundling'});updateBadges();openCartModal();};
   applyReferral=function(){refreshQuote();};
@@ -98,7 +147,7 @@
    $('cart-subtotal').textContent=money(state.cart.reduce((sum,item)=>sum+item.price,0));$('cart-total').textContent='Memeriksa...';$('cart-disc-row').classList.add('hidden');
   }
   renderCartModal=function(){originalCart();refreshQuote();};
-  const originalRemove=removeFromCart;removeFromCart=function(index){if(busy)return;requestId=null;proofUploaded=null;originalRemove(index);};
+  const originalRemove=removeFromCart;removeFromCart=function(index){if(!busy)originalRemove(index);};
   async function refreshQuote(){
    const version=++quoteVersion;checkoutReady=false;lastQuote=null;state.referralApplied=false;
    const btn=$('btn-checkout-submit');btn.disabled=true;
@@ -113,7 +162,7 @@
     $('cart-discount').textContent='-'+money(q.discount_amount);$('cart-disc-row').classList.toggle('hidden',!q.discount_amount);
     state.referralApplied=!!q.referral_code;
     if(q.referral_code){msg.textContent='Kode '+q.referral_code+' berlaku. Diskon 5% sudah dihitung server.';msg.classList.remove('hidden');}
-    checkoutReady=true;btn.disabled=false;setCheckoutMsg('Harga sudah diperiksa server. Bayar sesuai Total Bayar, lalu unggah bukti.');
+    checkoutReady=true;btn.disabled=!paymentAvailable();setCheckoutMsg('Bayar sesuai Total Bayar hanya jika tujuan pembayaran tersedia. Jika sudah transfer, unggah bukti tanpa membayar ulang.');
    }catch(e){if(version===quoteVersion){$('cart-total').textContent='Belum terverifikasi';setCheckoutMsg(e.message,true);}}
   }
   completeCheckout=function(){if(!state.cart.length||busy)return;if(!state.user){AGSCartStore.markResume();requireAuth(()=>{AGSCartStore.consumeResume();openCartModal();});return;}requireAuth(async()=>{
@@ -122,23 +171,48 @@
     if(!checkoutReady)throw Error('Harga belum terverifikasi. Buka ulang keranjang.');
     const {data:{session}}=await getClient().auth.getSession();if(!session)throw Error('Silakan login ulang.');
     const f=$('checkout-proof').files[0];if(!validImage(f))throw Error('Unggah bukti pembayaran PNG/JPG/WebP maksimal 5 MB.');
-    if(state.payMethod==='QRIS'&&!paymentImage(qrisUrl))throw Error('QRIS belum dipasang admin. Pilih DANA atau hubungi admin.');
+    if(!paymentAvailable())throw Error('Tujuan pembayaran belum tersedia. Jika sudah transfer, simpan bukti dan hubungi admin.');
+    const client=getClient();
+    const requestId=await checkoutRequestId(session.user.id,f);
+    const findExisting=async()=>{
+     const {data,error}=await client.from('orders').select('id').eq('user_id',session.user.id).eq('checkout_request_id',requestId).maybeSingle();
+     if(error)throw Error('Status pesanan belum dapat diperiksa.');
+     return data;
+    };
+    const existing=await findExisting();
+    if(existing){
+     setCheckoutMsg('Bukti ini sudah tercatat pada pesanan '+existing.id+'. Cek Riwayat Pembelian. Jangan membayar ulang.');
+     return;
+    }
     const q=await rpc('quote_ags_checkout',{cart:state.cart.map(({id,kind})=>({id,kind})),referral:$('referral-input').value.trim()||null});
-    if(!lastQuote||quoteSignature(q)!==quoteSignature(lastQuote)){await refreshQuote();throw Error('Harga atau isi keranjang berubah. Periksa Total Bayar terbaru sebelum mengirim bukti.');}
-    const signature=JSON.stringify({quote:quoteSignature(q),user:session.user.id,method:state.payMethod,file:[f.name,f.size,f.lastModified]});
-    if(!requestId||requestId.signature!==signature){requestId={id:crypto.randomUUID(),signature};proofUploaded=null;}
+    if(!lastQuote||quoteSignature(q)!==quoteSignature(lastQuote)){await refreshQuote();throw Error('Harga atau isi keranjang berubah. Jika sudah transfer, hubungi admin untuk mencocokkan pembayaran.');}
     btn.textContent='Menyimpan bukti dan pesanan...';
-    if(!proofUploaded){const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[f.type];const path=session.user.id+'/'+requestId.id+'.'+ext;const {error}=await getClient().storage.from('payment-proofs').upload(path,f,{upsert:false,contentType:f.type});if(error&&String(error.statusCode)!=='409')throw Error('Bukti gagal diunggah: '+error.message);proofUploaded=getClient().storage.from('payment-proofs').getPublicUrl(path).data.publicUrl;}
-    const payload={user_id:session.user.id,buyer_email:session.user.email,items:q.items,subtotal:q.subtotal,discount_amount:q.discount_amount,referral_code:q.referral_code||null,total_amount:q.total_amount,pay_method:state.payMethod,proof_url:proofUploaded,status:'pending',checkout_request_id:requestId.id};
-    const {error}=await getClient().from('orders').insert(payload);
-    if(error){if(error.code!=='23505')throw Error(error.message);const {data:existing,error:lookup}=await getClient().from('orders').select('id').eq('user_id',session.user.id).eq('checkout_request_id',requestId.id).maybeSingle();if(lookup||!existing)throw Error('Pesanan belum dapat dikonfirmasi. Coba lagi.');}
-    state.cart=[];state.referralApplied=false;lastQuote=null;checkoutReady=false;requestId=null;proofUploaded=null;$('referral-input').value='';$('referral-msg').classList.add('hidden');updateBadges();originalCart();$('checkout-proof').value='';$('cart-total').textContent=money(0);setCheckoutMsg('Pesanan diterima dan menunggu pemeriksaan pembayaran. Setelah ACC, produk masuk Library Saya dan sesi mentoring tercatat di Jadwal Sesi Saya.');showToast('Pesanan berhasil disimpan. Menunggu ACC admin.');
-   }catch(e){setCheckoutMsg(e.message,true);}finally{busy=false;$('referral-input').disabled=false;btn.textContent='Kirim Bukti & Selesaikan Pesanan';btn.disabled=!state.cart.length||!checkoutReady;}
+    const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[f.type];
+    const path=session.user.id+'/'+requestId+'.'+ext;
+    const proofs=client.storage.from('payment-proofs');
+    const {error:uploadError}=await proofs.upload(path,f,{upsert:false,contentType:f.type,cacheControl:'0'});
+    if(uploadError&&String(uploadError.statusCode)!=='409'&&uploadError.error!=='Duplicate')throw Error('Bukti belum dapat diunggah.');
+    // Keep the URL-shaped identifier expected by the existing order trigger.
+    const proofReference=proofs.getPublicUrl(path).data.publicUrl;
+    const payload={user_id:session.user.id,buyer_email:session.user.email,items:q.items,subtotal:q.subtotal,discount_amount:q.discount_amount,referral_code:q.referral_code||null,total_amount:q.total_amount,pay_method:state.payMethod,proof_url:proofReference,status:'pending',checkout_request_id:requestId};
+    const {error}=await client.from('orders').insert(payload);
+    if(error&&!(await findExisting()))throw Error('Pesanan belum dapat dikonfirmasi.');
+    state.cart=[];state.referralApplied=false;lastQuote=null;checkoutReady=false;
+    $('referral-input').value='';$('referral-msg').classList.add('hidden');updateBadges();originalCart();
+    $('checkout-proof').value='';$('cart-total').textContent=money(0);
+    setCheckoutMsg('Pesanan diterima dan menunggu pemeriksaan pembayaran. Cek status di Riwayat Pembelian.');
+    showToast('Pesanan berhasil disimpan. Menunggu ACC admin.');
+   }catch(e){
+    setCheckoutMsg(e.message+' Jangan membayar ulang. Simpan bukti asli, coba kirim file yang sama atau hubungi admin.',true);
+   }finally{
+    busy=false;$('referral-input').disabled=false;
+    btn.textContent='Kirim Bukti & Selesaikan Pesanan';btn.disabled=!state.cart.length||!checkoutReady||!paymentAvailable();
+   }
   });};
   $('referral-input').addEventListener('input',()=>{state.referralApplied=false;refreshQuote();});
   renderBuyerBundles();Promise.all([loadBundles(),readPayment()]).catch(e=>setCheckoutMsg(e.message,true));
   getClient()?.auth.onAuthStateChange(()=>setTimeout(()=>{loadBundles().catch(()=>{});if(state.cart.length)refreshQuote();},0));
  }
- if(typeof module!=='undefined')module.exports={validImage,paymentImage,escape,quoteSignature};
+ if(typeof module!=='undefined')module.exports={validImage,paymentImage,escape,quoteSignature,checkoutRequestId};
  if(typeof document!=='undefined'){if(isAdminPage)setupAdmin();else setupBuyer();}
 })();
