@@ -519,7 +519,7 @@
         <p class="leading-relaxed"><span data-ags-copy="copy_c520ea3a51cc7652f562">Platform edukasi digital dan pengembangan diri non-klinis. Seluruh fitur jurnal, pelacak suasana hati, Growth Toolkit, dan pendampingan sebaya tidak menggantikan diagnosis, konsultasi, atau terapi profesional psikolog/psikiater.</span></p>
       </div>
       <div class="flex items-center gap-3 font-bold shrink-0">
-        <span><span data-ags-copy="copy_7408d1e5c10a6d306b8d">@awaremind.id</span></span>
+        <a href="https://www.instagram.com/awaremind.id/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--brand-royal)]" aria-label="Instagram AwareMind"><span data-ags-copy="copy_7408d1e5c10a6d306b8d">@awaremind.id</span></a>
         <span>&middot;</span>
         <span><span data-ags-copy="copy_a28c7b1c28d385bf1740">QRIS &amp; DANA</span></span>
       </div>
@@ -641,7 +641,7 @@
         <div>
           <div id="pay-info-box" class="p-3 rounded-xl bg-white border border-[var(--border-hairline)] text-[11px] text-[var(--ink-navy)] mb-2">
             <div class="font-extrabold text-[var(--brand-royal)]"><span data-ags-copy="copy_2896a3cf6b70e095b97c">Info Tujuan Pembayaran:</span></div>
-            <div id="pay-info-text" class="mt-0.5 text-[var(--ink-muted)]">QRIS / DANA Bisnis AwareMind Growth Space (isi nomor di Panel Admin).</div>
+            <div id="pay-info-text" class="mt-0.5 text-[var(--ink-muted)]">Memuat tujuan pembayaran…</div>
           </div>
           <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1"><span data-ags-copy="copy_20d486490c2f8d54260f">Unggah Bukti Transfer (QRIS / DANA)</span></label>
           <input id="checkout-proof" type="file" accept="image/*" class="w-full text-xs text-[var(--ink-muted)] file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[var(--sky-soft)] file:text-[var(--sky-deep)]" />
@@ -702,6 +702,7 @@
       <!-- Logged-in Account View -->
       <div id="auth-loggedin-view" class="hidden space-y-4">
         <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-1">
+          <div id="ags-profile-photo" class="w-14 h-14 rounded-full overflow-hidden bg-[var(--sky-soft)] flex items-center justify-center font-extrabold text-[var(--brand-royal)]" aria-label="Foto profil"></div>
           <div id="auth-user-name" class="font-extrabold text-base text-[var(--ink-navy)]"></div>
           <div id="auth-user-email" class="text-xs text-[var(--ink-muted)]"></div>
           <div id="auth-user-tier" class="inline-block mt-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]">AKUN FREE</div>
@@ -710,11 +711,13 @@
           <button type="button" onclick="closeModal('auth-modal');switchView('library');" class="py-2.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)] font-extrabold text-xs"><span data-ags-copy="copy_8849bc3fba58fd460b15">Buka Library Saya</span></button>
           <button type="button" onclick="logoutUser()" class="py-2.5 rounded-full bg-[var(--coral-soft)] text-[var(--coral-alert)] font-extrabold text-xs"><span data-ags-copy="copy_bc1a2fa9a772029ac9f8">Keluar Akun</span></button>
         </div>
+        <div id="ags-profile-editor" class="space-y-2 border rounded-2xl p-3"><label for="ags-display-name" class="block text-xs font-bold">Nama panggilan</label><input id="ags-display-name" maxlength="60" class="w-full border rounded-xl px-3 py-2 text-sm"><label for="ags-avatar-file" class="block text-xs font-bold">Foto profil (PNG, JPG, WebP)</label><input id="ags-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs"><div class="flex gap-2"><button type="button" id="ags-profile-save" class="flex-1 rounded-full py-2 bg-[var(--brand-royal)] text-white font-bold text-xs">Simpan Profil</button><button type="button" id="ags-profile-remove" class="rounded-full border px-3 text-xs">Hapus Foto</button></div><p id="ags-profile-status" class="text-xs" role="status"></p></div>
+        <button type="button" id="auth-account-reset" onclick="sendAccountPasswordReset()" class="w-full py-2 text-xs font-bold underline">Buat / Ubah Password melalui Email</button>
       </div>
 
       <!-- Guest Form View (2 Clear Tabs: Masuk vs Daftar Baru) -->
       <div id="auth-guest-view" class="space-y-4">
-        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
+        <div id="auth-tabs" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
           <button type="button" id="auth-tab-login" onclick="setAuthTab('login')" class="py-2 rounded-xl text-xs font-extrabold bg-white text-[var(--brand-royal)] shadow-sm">Masuk</button>
           <button type="button" id="auth-tab-register" onclick="setAuthTab('register')" class="py-2 rounded-xl text-xs font-bold text-[var(--ink-muted)]">Daftar Akun Baru</button>
         </div>
@@ -737,11 +740,14 @@
             <input id="auth-password" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-sm"  data-ags-placeholder="placeholder_e7adc3cad46257a27033"/>
           </div>
 
+          <div id="auth-confirm-wrap" class="hidden"><label for="auth-confirm-password" class="block text-xs font-bold mb-1">Ulangi password</label><input id="auth-confirm-password" type="password" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-sm"></div>
           <button type="button" id="auth-submit-btn" onclick="submitAuthForm()" class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)] shadow-sm">
             Masuk Sekarang
           </button>
 
-          <button type="button" onclick="sendMagicLinkBackup()" class="w-full py-2 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--brand-royal)] font-bold text-xs">
+          <button type="button" id="auth-reset-btn" onclick="sendAuthLink('reset')" class="w-full py-2 text-xs font-bold underline">Lupa Password?</button>
+          <button type="button" id="auth-resend-btn" onclick="sendAuthLink('resend')" class="w-full py-2 text-xs font-bold underline">Kirim ulang email verifikasi</button>
+          <button type="button" id="auth-magic-btn" onclick="sendAuthLink('magic')" class="w-full py-2 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--brand-royal)] font-bold text-xs">
             <span data-ags-copy="copy_3bbc54d7d4a9c5f40789">Atau kirim link login otomatis ke email</span>
           </button>
         </div>
@@ -1033,13 +1039,46 @@
       openAuthModal();
     }
     let authTabMode = "login";
+    let recoveryUserId = null;
+    let authHydrateGeneration = 0;
+    // Use this deployment's origin so that recovery can be tested on its own preview.
+    // Only the exact approved preview origin should be added in Supabase Redirect URLs.
+    const authRedirect = location.origin + "/";
+    const recoveryRedirect = authRedirect + "?auth=recovery";
+    const recoveringFromLink = new URLSearchParams(location.search).get("auth") === "recovery";
+    const authCallbackError = new URLSearchParams(location.hash.slice(1)).get("error_code")
+      || new URLSearchParams(location.search).get("error_code");
+
+    function openPasswordRecovery(session) {
+      if (!session?.user || authCallbackError) return;
+      recoveryUserId = session.user.id;
+      document.getElementById("auth-loggedin-view").classList.add("hidden");
+      document.getElementById("auth-guest-view").classList.remove("hidden");
+      document.getElementById("auth-email").value = session.user.email || "";
+      setAuthTab("recovery");
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
 
     function setAuthTab(mode) {
+      if (recoveryUserId && mode !== "recovery") return;
+      if (authTabMode !== mode) {
+        document.getElementById("auth-password").value = "";
+        document.getElementById("auth-confirm-password").value = "";
+      }
       authTabMode = mode;
       const isReg = mode === "register";
-      document.getElementById("auth-modal-title").textContent = isReg ? "Daftar Akun Baru" : "Masuk ke Akunmu";
+      const isRecovery = mode === "recovery";
+      document.getElementById("auth-modal-title").textContent = isRecovery ? "Buat Password Baru" : isReg ? "Daftar Akun Baru" : "Masuk ke Akunmu";
       document.getElementById("auth-name-wrap").classList.toggle("hidden", !isReg);
-      document.getElementById("auth-submit-btn").textContent = isReg ? "Buat Akun & Masuk" : "Masuk Sekarang";
+      document.getElementById("auth-email").readOnly = isRecovery;
+      document.getElementById("auth-tabs").classList.toggle("hidden", isRecovery);
+      document.getElementById("auth-confirm-wrap").classList.toggle("hidden", !(isReg || isRecovery));
+      document.getElementById("auth-helper-text").textContent = isRecovery ? "Buat password baru untuk email yang ditampilkan. Setelah disimpan, kamu dapat masuk menggunakan email dan password ini." : isReg ? "Gunakan email aktif. Verifikasi email sebelum masuk. Jika sudah punya akun, gunakan Lupa Password." : "Masuk dengan email dan password akunmu. Jika belum punya password, gunakan Lupa Password.";
+      document.getElementById("auth-submit-btn").textContent = isRecovery ? "Simpan Password Baru" : isReg ? "Daftar & Verifikasi Email" : "Masuk Sekarang";
+      document.getElementById("auth-password").autocomplete = isReg || isRecovery ? "new-password" : "current-password";
+      document.getElementById("auth-reset-btn").classList.toggle("hidden", mode !== "login");
+      document.getElementById("auth-magic-btn").classList.toggle("hidden", mode !== "login");
+      document.getElementById("auth-resend-btn").classList.toggle("hidden", isRecovery);
       document.getElementById("auth-tab-login").className = !isReg
         ? "py-2 rounded-xl text-xs font-extrabold bg-white text-[var(--brand-royal)] shadow-sm"
         : "py-2 rounded-xl text-xs font-bold text-[var(--ink-muted)]";
@@ -1049,90 +1088,140 @@
     }
 
     function openAuthModal() {
+      if (recoveryUserId) { setAuthTab("recovery"); document.getElementById("auth-modal").classList.remove("hidden"); return; }
       const loggedIn = !!state.user;
       document.getElementById("auth-loggedin-view").classList.toggle("hidden", !loggedIn);
       document.getElementById("auth-guest-view").classList.toggle("hidden", loggedIn);
       if (loggedIn) {
         document.getElementById("auth-modal-title").textContent = "Profil Akunmu";
-        document.getElementById("auth-user-name").textContent = state.user.name;
+        document.getElementById("auth-user-name").textContent = "Hai, " + state.user.name;
+        if (window.AGSProfile) window.AGSProfile.load().catch(() => {});
         document.getElementById("auth-user-email").textContent = state.user.email;
         document.getElementById("auth-user-tier").textContent = state.isPremium ? "AKUN PREMIUM LIFETIME" : "AKUN FREE";
       } else {
-        setAuthTab(authTabMode);
+        setAuthTab(authTabMode === "recovery" ? "login" : authTabMode);
       }
       document.getElementById("auth-modal").classList.remove("hidden");
     }
 
-    async function submitAuthForm() {
-      const name = document.getElementById("auth-name").value.trim();
-      const email = document.getElementById("auth-email").value.trim();
-      const password = document.getElementById("auth-password").value;
-
-      if (!email) { showToast("Masukkan email aktifmu terlebih dahulu."); return; }
-      if (!password || password.length < 6) { showToast("Password minimal 6 karakter."); return; }
-
-      if (sb) {
-        if (authTabMode === "register") {
-          const fullName = name || email.split("@")[0];
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: fullName }, emailRedirectTo: "https://awaremind-growthspace.vercel.app" }
-          });
-          if (error) { showToast("Gagal daftar: " + error.message); return; }
-          if (data.session && data.user) {
-            await hydrateSupabaseUser(data.user);
-            closeModal("auth-modal");
-            showToast("Akun berhasil dibuat! Selamat datang, " + fullName + ".");
-            if (state.pendingAction) { const fn = state.pendingAction; state.pendingAction = null; fn(); }
-          } else {
-            closeModal("auth-modal");
-            showToast("Akun dibuat! Cek emailmu untuk konfirmasi lalu klik Masuk.");
-          }
-          return;
-        } else {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) { showToast("Email atau password salah. Jika belum punya akun, klik Daftar Akun Baru."); return; }
-          if (data.user) {
-            await hydrateSupabaseUser(data.user);
-            closeModal("auth-modal");
-            showToast("Berhasil masuk! Selamat datang kembali.");
-            if (state.pendingAction) { const fn = state.pendingAction; state.pendingAction = null; fn(); }
-          }
-          return;
-        }
+    function authError(error, fallback) {
+      if (error?.status === 429 || ["over_email_send_rate_limit", "over_request_rate_limit"].includes(error?.code)) {
+        return "Terlalu banyak permintaan. Tunggu beberapa menit sebelum mencoba lagi.";
       }
-
-      // Preview fallback
-      const displayName = name || email.split("@")[0];
-      state.user = { name: displayName, email };
-      document.getElementById("checkout-email").value = email;
-      document.getElementById("btn-auth-nav").textContent = displayName.slice(0, 12);
-      closeModal("auth-modal");
-      showToast(`Selamat datang, ${displayName}. Akunmu kini aktif.`);
-      if (state.pendingAction) { const fn = state.pendingAction; state.pendingAction = null; fn(); }
+      if (error?.code === "email_not_confirmed") return "Email belum dikonfirmasi. Buka tautan verifikasi dari inbox atau folder spam.";
+      if (error?.code === "weak_password") return "Password belum memenuhi ketentuan keamanan. Gunakan password yang lebih panjang dan unik.";
+      if (error?.code === "user_already_exists" || error?.code === "email_exists") return "Jika akun sudah terdaftar, gunakan Lupa Password.";
+      if (error?.code === "same_password") return "Gunakan password yang berbeda dari password sebelumnya.";
+      if (error?.code === "invalid_credentials") return "Email atau password salah. Gunakan Lupa Password jika perlu.";
+      return fallback;
     }
 
-    async function sendMagicLinkBackup() {
-      const email = document.getElementById("auth-email").value.trim();
-      if (!email) { showToast("Isi kolom email aktif terlebih dahulu."); return; }
-      if (sb) {
-        const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: "https://awaremind-growthspace.vercel.app" } });
-        if (error) { showToast("Gagal kirim link email: " + error.message); return; }
-        closeModal("auth-modal");
-        showToast("Link login otomatis dikirim ke " + email + ". Cek inbox/spam!");
-        return;
+    async function submitAuthForm() {
+      const button = document.getElementById("auth-submit-btn");
+      if (!sb) { showToast("Layanan akun belum tersedia. Muat ulang dan coba lagi."); return; }
+      if (button.disabled) return;
+      const mode = authTabMode;
+      const emailInput = document.getElementById("auth-email");
+      const email = emailInput.value.trim().toLowerCase();
+      const passwordInput = document.getElementById("auth-password");
+      const password = passwordInput.value;
+      if (mode !== "recovery" && (!email || !emailInput.validity.valid)) { showToast("Masukkan alamat email aktif yang valid."); return; }
+      if (password.length < 6) { showToast("Password minimal 6 karakter."); return; }
+      if (mode !== "login" && password !== document.getElementById("auth-confirm-password").value) { showToast("Kedua password harus sama."); return; }
+      button.disabled = true;
+      try {
+        if (mode === "recovery") {
+          const {data:{session}} = await sb.auth.getSession();
+          if (!recoveryUserId || session?.user.id !== recoveryUserId || session.user.email?.toLowerCase() !== email) {
+            showToast("Sesi reset sudah berubah. Keluar dan buka tautan reset terbaru untuk akun yang benar."); return;
+          }
+          const {error} = await sb.auth.updateUser({password});
+          if (error) throw error;
+          recoveryUserId = null;
+          passwordInput.value = "";
+          document.getElementById("auth-confirm-password").value = "";
+          history.replaceState(null, "", location.pathname);
+          setAuthTab("login");
+          closeModal("auth-modal");
+          showToast("Password berhasil diperbarui.");
+          await hydrateSupabaseUser(session.user);
+          return;
+        }
+        if (mode === "register") {
+          const fullName = document.getElementById("auth-name").value.trim() || email.split("@")[0];
+          const {data,error} = await sb.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:authRedirect}});
+          if (error) throw error;
+          setAuthTab("login");
+          if (data?.session?.user) { await hydrateSupabaseUser(data.session.user); closeModal("auth-modal"); showToast("Akun berhasil masuk."); }
+          else showToast("Cek inbox atau spam. Jika email sudah terdaftar, gunakan Lupa Password; jangan daftar ulang.");
+        } else {
+          const {data,error} = await sb.auth.signInWithPassword({email,password});
+          if (error) throw error;
+          await hydrateSupabaseUser(data.user);
+          closeModal("auth-modal");
+          showToast("Berhasil masuk.");
+          if (state.pendingAction) { const fn = state.pendingAction; state.pendingAction = null; fn(); }
+        }
+        passwordInput.value = "";
+        document.getElementById("auth-confirm-password").value = "";
+      } catch (error) {
+        showToast(authError(error, mode === "recovery" ? "Password belum berubah. Coba lagi atau minta tautan reset baru." : "Autentikasi belum berhasil. Periksa koneksi dan coba lagi."));
+      } finally {
+        button.disabled = false;
       }
-      showToast("Link login otomatis siap dikirim saat terhubung ke Supabase.");
+    }
+
+    async function sendAuthLink(mode) {
+      const emailInput = document.getElementById("auth-email");
+      const email = emailInput.value.trim().toLowerCase();
+      if (!email || !emailInput.validity.valid) { showToast("Masukkan alamat email aktif yang valid."); return; }
+      if (!sb) { showToast("Layanan akun belum tersedia. Coba lagi nanti."); return; }
+      const reset = mode === "reset";
+      const button = document.getElementById(reset ? "auth-reset-btn" : mode === "resend" ? "auth-resend-btn" : "auth-magic-btn");
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const {error} = reset
+          ? await sb.auth.resetPasswordForEmail(email, {redirectTo:recoveryRedirect})
+          : mode === "resend" ? await sb.auth.resend({type:"signup",email,options:{emailRedirectTo:authRedirect}}) : await sb.auth.signInWithOtp({email,options:{emailRedirectTo:authRedirect,shouldCreateUser:false}});
+        if (error && !["otp_disabled", "user_not_found", "signup_disabled"].includes(error.code)) throw error;
+        showToast("Jika email terdaftar, tautan akan dikirim. Cek inbox dan folder spam.");
+      } catch (error) {
+        showToast(authError(error, "Tautan belum terkirim. Coba lagi nanti."));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function sendAccountPasswordReset() {
+      const button = document.getElementById("auth-account-reset");
+      if (button.disabled || !sb) return;
+      button.disabled = true;
+      try {
+        const {data:{user},error:identityError} = await sb.auth.getUser();
+        if (identityError || !user?.email || user.id !== state.user?.id) throw new Error("Sesi akun berubah");
+        const {error} = await sb.auth.resetPasswordForEmail(user.email,{redirectTo:recoveryRedirect});
+        if (error) throw error;
+        showToast("Tautan pembuatan password dikirim. Buka email akun yang tertera pada profil.");
+      } catch(error) { showToast(authError(error,"Tautan gagal dikirim. Masuk ulang dan coba lagi.")); }
+      finally { button.disabled = false; }
     }
 
     async function logoutUser() {
-      if (sb) await sb.auth.signOut();
+      if (sb) {
+        const {error} = await sb.auth.signOut({scope:"local"});
+        if (error) { showToast("Gagal keluar. Coba lagi."); return; }
+      }
+      recoveryUserId = null; authHydrateGeneration++;
+      setAuthTab("login");
       state.user = null;
       state.cart = [];
       AGSCartStore.clear();
       state.library = [];
+      state.bookings = []; state.journals = [];
       state.isPremium = false;
+      const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
+      renderLibrary(); renderBookings();
       document.getElementById("btn-auth-nav").textContent = "Masuk";
       document.getElementById("nav-tier-badge").textContent = "FREE";
       document.getElementById("nav-tier-badge").className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]";
@@ -1171,7 +1260,15 @@
       document.getElementById("prev-visual-box").innerHTML = buildProductVisual(p, true);
       document.getElementById("prev-desc").textContent = p.desc;
       document.getElementById("prev-price").textContent = formatRp(p.price);
-      document.getElementById("prev-contents").innerHTML = p.contents.map(c => `<li>${c}</li>`).join("");
+      const contentsList = document.getElementById("prev-contents");
+      contentsList.replaceChildren();
+      const owned = !!state.user && state.library.some(item => item.id === p.id);
+      if (owned) {
+        for (const content of p.contents) { const li = document.createElement("li"); li.textContent = String(content); contentsList.append(li); }
+      } else {
+        for (let i = 0; i < Math.min(3, p.contents.length || 3); i++) { const li = document.createElement("li"); li.className = "select-none blur-[3px]"; li.textContent = "Materi Growth Toolkit"; li.setAttribute("aria-hidden", "true"); contentsList.append(li); }
+        const notice = document.createElement("li"); notice.className = "list-none text-xs font-bold text-[var(--brand-royal)]"; notice.textContent = "Detail lengkap terbuka setelah pembelian terverifikasi."; contentsList.append(notice);
+      }
       const previewButton = document.getElementById("prev-add-btn");
       previewButton.disabled = !!p.comingSoon;
       previewButton.textContent = p.comingSoon ? "Coming Soon" : "Tambah ke Keranjang";
@@ -1276,102 +1373,7 @@
     }
 
     function completeCheckout() {
-      if (!state.cart.length) { setCheckoutMsg("Pilih minimal 1 produk terlebih dahulu.", true); return; }
-      requireAuth(async () => {
-        const btn = document.getElementById("btn-checkout-submit");
-        const email = document.getElementById("checkout-email").value.trim() || state.user?.email || "";
-        if (!email) { setCheckoutMsg("Masukkan email penerima link akses terlebih dahulu.", true); return; }
-
-        if (sb) {
-          try {
-            const { data: sessData } = await sb.auth.getSession();
-            const activeUser = sessData?.session?.user;
-            if (!activeUser) {
-              setCheckoutMsg("Sesi loginmu habis. Silakan klik Masuk ulang terlebih dahulu.", true);
-              return;
-            }
-            const proofFile = document.getElementById("checkout-proof")?.files?.[0];
-            if (!proofFile) {
-              setCheckoutMsg("Unggah dulu foto/screenshot bukti transfer QRIS atau DANA kamu di kolom Pilih File di atas ya.", true);
-              return;
-            }
-            if (btn) { btn.disabled = true; btn.textContent = "Mengirim bukti pembayaran..."; }
-            setCheckoutMsg("Sedang mengunggah bukti bayar & menyimpan pesanan...", false);
-
-            const sub = state.cart.reduce((s, c) => s + c.price, 0);
-            const disc = state.referralApplied ? Math.round(sub * 0.05) : 0;
-            const refCode = document.getElementById("referral-input").value.trim().toUpperCase() || null;
-
-            let proofUrl = null;
-            const safeName = proofFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-            const pPath = `${activeUser.id}/${Date.now()}_${safeName}`;
-            const { error: upErr } = await sb.storage.from("payment-proofs").upload(pPath, proofFile, { upsert: true });
-            if (!upErr) {
-              proofUrl = sb.storage.from("payment-proofs").getPublicUrl(pPath).data.publicUrl;
-            }
-
-            const { error: ordErr } = await sb.from("orders").insert({
-              user_id: activeUser.id,
-              buyer_email: email,
-              buyer_name: state.user?.name || activeUser.email.split("@")[0],
-              items: state.cart,
-              subtotal: sub,
-              referral_code: refCode,
-              discount_amount: disc,
-              total_amount: sub - disc,
-              pay_method: state.payMethod,
-              proof_url: proofUrl,
-              status: "pending"
-            });
-
-            if (ordErr) {
-              setCheckoutMsg("Gagal menyimpan pesanan: " + ordErr.message, true);
-              if (btn) { btn.disabled = false; btn.textContent = "Kirim Bukti & Selesaikan Pesanan"; }
-              return;
-            }
-
-            state.cart = [];
-            updateBadges();
-            renderCartModal();
-            setCheckoutMsg("Pesanan & bukti transfer BERHASIL diterima! Tim kami akan memverifikasi segera, lalu link produk + Grup WA otomatis masuk ke " + email + " dan menu Library Saya.", false);
-            if (btn) { btn.disabled = false; btn.textContent = "Tutup"; btn.onclick = () => { closeModal("cart-modal"); btn.onclick = completeCheckout; btn.textContent = "Kirim Bukti & Selesaikan Pesanan"; document.getElementById("checkout-status-msg").classList.add("hidden"); }; }
-            showToast("Pesanan berhasil dikirim! Menunggu verifikasi admin.");
-          } catch (err) {
-            setCheckoutMsg("Terjadi kendala jaringan: " + (err?.message || err), true);
-            if (btn) { btn.disabled = false; btn.textContent = "Kirim Bukti & Selesaikan Pesanan"; }
-          }
-          return;
-        }
-
-        // Local preview fallback (when no Supabase configured)
-        let boughtPremium = false;
-        state.cart.forEach(item => {
-          if (item.kind === "premium") {
-            state.isPremium = true;
-            boughtPremium = true;
-            document.getElementById("nav-tier-badge").textContent = "PREMIUM";
-            document.getElementById("nav-tier-badge").className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--teal-ok)] text-white";
-            document.getElementById("btn-upgrade-label").textContent = "Premium Aktif"; document.getElementById("btn-upgrade-label-mob").textContent = "Pro";
-          } else if (item.kind === "mentoring") {
-            state.bookings.unshift({ title: item.title, slot: "Menunggu konfirmasi jadwal via email/WA", type: "1-on-1 Mentoring" });
-          } else {
-            if (!state.library.some(l => l.id === item.id)) state.library.push(item);
-          }
-        });
-        state.milestoneBuyers = Math.min(100, state.milestoneBuyers + 1);
-        document.getElementById("milestone-badge").textContent = `${state.milestoneBuyers}/100 Pembeli`;
-        document.getElementById("milestone-sub").textContent = `${state.milestoneBuyers}/100 Pembeli`;
-        document.getElementById("milestone-bar").style.width = `${Math.max(3, state.milestoneBuyers)}%`;
-        document.getElementById("milestone-pct").textContent = `${state.milestoneBuyers}%`;
-        state.cart = [];
-        updateBadges();
-        closeModal("cart-modal");
-        renderFeatured();
-        renderBundlings();
-        renderCatalog();
-        showToast(`Pembayaran ${state.payMethod} berhasil. Link akses dikirim ke ${email}.`);
-        switchView(boughtPremium ? "checkin" : "library");
-      });
+      setCheckoutMsg("Checkout belum siap. Muat ulang halaman. Jika sudah transfer, simpan bukti dan jangan membayar ulang.", true);
     }
 
     function updateBadges() {
@@ -1381,12 +1383,21 @@
       document.getElementById("mob-lib-count").textContent = state.library.length;
     }
 
-    function openLibraryAsset(idx) {
+    async function openLibraryAsset(idx, button) {
       const item = state.library[idx];
       if (!item) return;
       const url = AGSCartStore.productAccess(item);
       if (url) {
         if (item.id === "mw-1" || item.id === "mw-2") { location.assign(url); return; }
+        const path = AGSPrivateStorage.objectPath(url, "product-files");
+        if (path) {
+          if (!sb || !state.user) { showToast("Masuk untuk mengunduh produk."); return; }
+          if (button) button.disabled = true;
+          try { await AGSPrivateStorage.download(sb, "product-files", path); }
+          catch (error) { showToast(error.message); }
+          finally { if (button) button.disabled = false; }
+          return;
+        }
         window.open(url, "_blank", "noopener,noreferrer");
         return;
       }
@@ -1411,7 +1422,7 @@
             <h3 class="font-extrabold text-base text-[var(--ink-navy)]">${escapeProductText(item.title)}</h3>
             <p class="text-xs text-[var(--ink-muted)]">${escapeProductText(item.meta)}</p>
           </div>
-          <button type="button" onclick="openLibraryAsset(${idx})" ${AGSCartStore.productAccess(item) ? '' : 'disabled'} class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
+          <button type="button" onclick="openLibraryAsset(${idx}, this)" ${AGSCartStore.productAccess(item) ? '' : 'disabled'} class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
             ${item.id === "mw-1" || item.id === "mw-2" ? "Buka Aplikasi Money Wise" : "Akses Produk Kamu Di Sini"}
           </button>
         </div>
@@ -1685,6 +1696,24 @@
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
+    if (sb) sb.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") { recoveryUserId = null; authHydrateGeneration++; }
+      if (event === "PASSWORD_RECOVERY" && session?.user && !authCallbackError) {
+        // The actual Supabase recovery event, not an arbitrary URL query, authorizes this screen.
+        openPasswordRecovery(session);
+      }
+      setTimeout(async () => {
+        if (!session?.user) return;
+        const {data:{session:current}} = await sb.auth.getSession();
+        if (current?.user.id !== session.user.id) return;
+        if (recoveryUserId && recoveryUserId !== current.user.id) {
+          recoveryUserId = null; setAuthTab("login"); closeModal("auth-modal");
+          showToast("Akun berubah. Minta tautan reset baru untuk akun yang benar.");
+        }
+        hydrateSupabaseUser(current.user).catch(err => console.warn("Sinkronisasi akun belum selesai:", err));
+      }, 0);
+    });
+
     async function initSupabaseLive() {
       if (!sb) {
         document.getElementById("catalog-grid").textContent = "Katalog belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.";
@@ -1718,19 +1747,6 @@
 
         } catch (counterError) { console.warn("Milestone belum tersedia:", counterError); }
 
-        // 3. Public Payment Info (DANA / QRIS)
-        const { data: pubSet } = await sb.from("app_settings").select("key,value");
-        if (pubSet) {
-          const dana = pubSet.find(s => s.key === "dana_number");
-          const wa = pubSet.find(s => s.key === "wa_group_url");
-          if (dana && document.getElementById("pay-info-text")) {
-            document.getElementById("pay-info-text").textContent = `QRIS / DANA: ${dana.value}`;
-          }
-          if (wa && document.getElementById("wa-group-link")) {
-            document.getElementById("wa-group-link").href = wa.value;
-          }
-        }
-
         // 4. Restore Authenticated User Session (Google / Magic Link Email)
         const { data: { session } } = await sb.auth.getSession();
         if (session && session.user) {
@@ -1741,14 +1757,9 @@
           if (session?.user) history.replaceState(null,'',location.pathname);
           addToCart(requestedProduct);
         }
-        if (session?.user && state.cart.length && AGSCartStore.consumeResume()) openCartModal();
+        if (!recoveringFromLink && !recoveryUserId && session?.user && state.cart.length && AGSCartStore.consumeResume()) openCartModal();
         if (location.hash === '#library') switchView('library');
         if (location.hash === '#sessions') switchView('sessions');
-        sb.auth.onAuthStateChange((_event, sess) => {
-          setTimeout(() => {
-            if (sess?.user) hydrateSupabaseUser(sess.user).catch(err => console.warn("Sinkronisasi akun belum selesai:", err));
-          }, 0);
-        });
       } catch (err) {
         console.warn("Supabase sync warning:", err);
         if (!catalogLoaded) document.getElementById("catalog-grid").innerHTML = `<div class="col-span-full surface-card rounded-3xl p-8 text-center text-sm text-[var(--ink-muted)]">Katalog belum berhasil dimuat. <button type="button" onclick="location.reload()" class="font-bold text-[var(--brand-royal)] underline">Coba lagi</button>.</div>`;
@@ -1756,12 +1767,23 @@
     }
 
     async function hydrateSupabaseUser(authUser) {
+      if (!authUser?.id || !authUser.email) return;
+      const generation = ++authHydrateGeneration;
+      if (state.user?.id !== authUser.id) {
+        if (state.user?.id) { state.cart = []; state.pendingAction = null; AGSCartStore.clear(); }
+        state.library = []; state.bookings = []; state.journals = []; state.isPremium = false; state.streak = 1; state.levelDay = 1;
+        const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
+        const badge = document.getElementById("nav-tier-badge"); badge.textContent = "FREE"; badge.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]";
+      }
       const name = authUser.user_metadata?.full_name || authUser.email.split("@")[0];
       state.user = { id: authUser.id, name, email: authUser.email };
+      updateBadges(); renderLibrary(); renderBookings();
+      const stillCurrent = () => generation === authHydrateGeneration && state.user?.id === authUser.id;
       document.getElementById("checkout-email").value = authUser.email;
       document.getElementById("btn-auth-nav").textContent = name.slice(0, 12);
 
       const { data: prof } = await sb.from("profiles").select("*").eq("id", authUser.id).single();
+      if (!stillCurrent()) return;
       if (prof) {
         state.isPremium = !!prof.is_premium;
         state.streak = prof.streak || 1;
@@ -1771,8 +1793,18 @@
           document.getElementById("nav-tier-badge").className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--teal-ok)] text-white";
         }
       }
+      if (!stillCurrent()) return;
+      if (window.AGSProfile) await window.AGSProfile.load({quiet:true}).catch(() => {});
+      if (!stillCurrent()) return;
       await refreshAgsAccess({quiet:true});
+      if (!stillCurrent()) return;
+      const { data: wa } = await sb.from("app_settings").select("value").eq("key","wa_group_url").maybeSingle();
+      if (!stillCurrent()) return;
+      const waLink = document.getElementById("wa-group-link");
+      if (waLink) { const url = wa?.value || ""; waLink.classList.toggle("hidden", !/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/.test(url)); if (!waLink.classList.contains("hidden")) waLink.href = url; else waLink.removeAttribute("href"); }
       const { data: jrn } = await sb.from("journals").select("*").eq("user_id", authUser.id).order("created_at", { ascending: false }).limit(20);
+      if (!stillCurrent()) return;
+      state.journals = [];
       if (jrn && jrn.length) {
         state.journals = jrn.map(j => ({ date: new Date(j.created_at).toLocaleDateString("id-ID"), space: j.space, mode: j.mode, mood: j.mood_label, text: j.content }));
       }
@@ -1788,12 +1820,18 @@
       renderCatalog();
       updateBadges();
       updateWordCount();
+      if (authCallbackError) {
+        showToast("Tautan akun sudah tidak berlaku atau gagal dibuka. Gunakan tautan email terbaru atau minta tautan baru.");
+        history.replaceState(null, "", location.pathname);
+      }
       initSupabaseLive();
     });
   </script>
+  <script src="private-storage.js" defer></script>
   <script src="commerce.js" defer></script>
   <script src="access-sync.js" defer></script>
   <script src="services-referral.js" defer></script>
   <script src="site-content.js" defer></script>
+  <script src="ags-profile.js" defer></script>
 </body>
 </html>
