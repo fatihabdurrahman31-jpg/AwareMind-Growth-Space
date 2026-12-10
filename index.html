@@ -110,6 +110,45 @@
     .product-tile:hover .banner-frame img {
       transform: scale(1.02);
     }
+    @media (max-width: 767px) {
+      #catalog-section > div:first-child > div:last-child {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: 100%;
+        gap: 10px;
+      }
+      #filter-format, #search-input {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+        font-size: 14px;
+      }
+      #space-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        overflow: visible;
+        padding-bottom: 0;
+      }
+      #space-tabs button {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        justify-content: center;
+        padding: 8px 6px;
+        white-space: normal;
+        text-align: center;
+        line-height: 1.25;
+      }
+      #space-tabs button svg { flex-shrink: 0; }
+      #catalog-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+      }
+      #catalog-grid .product-tile { width: 100%; }
+      #catalog-grid .product-tile > div:last-child { padding-top: 4px; }
+      #catalog-grid .product-tile button { min-height: 42px; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .banner-frame img, button:active { transition: none; transform: none; }
     }
