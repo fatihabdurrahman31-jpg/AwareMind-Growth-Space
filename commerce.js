@@ -28,12 +28,31 @@
  const rpc=async(name,args)=>{const c=getClient();if(!c)throw Error('Koneksi belum tersedia');const r=await c.rpc(name,args);if(r.error)throw Error(r.error.message);return r.data;};
  function validImage(file){return file&&['image/png','image/jpeg','image/webp'].includes(file.type)&&file.size>0&&file.size<=5*1024*1024;}
 
- // Catalog banners: exact 4:1 ratio, no overwrite of existing objects.
+ // Catalog banners: normalize near-4:1 artwork to 1200x300; never overwrite existing objects.
  const bannerTypes={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'};
- function bannerError(file){if(!file||!bannerTypes[file.type])return 'Pilih PNG, JPG atau WebP.';if(file.size<=0||file.size>5*1024*1024)return 'Ukuran file harus 1 byte sampai 5 MB.';return '';}
- async function inspectBanner(file){const err=bannerError(file);if(err)throw Error(err);const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();if(img.naturalWidth!==1200||img.naturalHeight!==300)throw Error('Ukuran gambar '+img.naturalWidth+' × '+img.naturalHeight+' px. Gunakan 1200 × 300 px (4:1).');}finally{URL.revokeObjectURL(url);}}
- function bannerPreview(input,preview,status){let url=null,version=0;const clear=(current='')=>{version++;if(url)URL.revokeObjectURL(url);url=null;input.value='';preview.hidden=!current;preview.removeAttribute('src');if(current)preview.src=current;status.textContent=current?'Banner tersimpan. Pilih gambar baru untuk mengganti.':'Belum ada banner custom.';};input.addEventListener('change',async()=>{const v=++version;if(url)URL.revokeObjectURL(url);url=null;preview.hidden=true;preview.removeAttribute('src');const f=input.files[0];if(!f){status.textContent='Tidak ada file baru.';return;}status.textContent='Memeriksa gambar…';try{await inspectBanner(f);if(v!==version)return;url=URL.createObjectURL(f);preview.src=url;preview.hidden=false;status.textContent='1200 × 300 px · siap diunggah saat menyimpan.';}catch(e){if(v!==version)return;status.textContent=e.message;input.value='';}});return clear;}
- async function uploadBanner(client,file,folder){await inspectBanner(file);const path=folder+'/'+crypto.randomUUID()+'.'+bannerTypes[file.type];const {error}=await client.storage.from('product-banners').upload(path,file,{contentType:file.type,upsert:false,cacheControl:'31536000'});if(error)throw Error('Upload banner gagal: '+error.message);const publicUrl=client.storage.from('product-banners').getPublicUrl(path).data.publicUrl;return {path,publicUrl};}
+ const bannerLimit=5*1024*1024;
+ function bannerError(file){if(!file||!bannerTypes[file.type])return 'Pilih PNG, JPG atau WebP.';if(file.size<=0||file.size>20*1024*1024)return 'Ukuran file asli maksimal 20 MB.';return '';}
+ async function inspectBanner(file){
+  const err=bannerError(file);if(err)throw Error(err);
+  const url=URL.createObjectURL(file);
+  try{
+   const img=new Image();img.src=url;await img.decode();
+   const w=img.naturalWidth,h=img.naturalHeight;
+   if(!w||!h||w*h>40000000)throw Error('Resolusi gambar terlalu besar atau tidak valid.');
+   if(Math.abs(w/h/4-1)>0.03)throw Error('Rasio gambar '+w+' × '+h+' px tidak mendekati 4:1. Gunakan banner horizontal 4:1.');
+   if(w===1200&&h===300&&file.size<=bannerLimit)return file;
+   const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=300;
+   const ctx=canvas.getContext('2d');if(!ctx)throw Error('Browser tidak mendukung penyesuaian gambar.');
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   const scale=Math.max(1200/w,300/h),dw=w*scale,dh=h*scale;
+   ctx.drawImage(img,(1200-dw)/2,(300-dh)/2,dw,dh);
+   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Gagal menyesuaikan gambar.')),file.type,0.92));
+   if(!bannerTypes[blob.type]||!blob.size||blob.size>bannerLimit)throw Error('Hasil banner tidak valid atau melebihi 5 MB.');
+   return blob;
+  }finally{URL.revokeObjectURL(url);}
+ }
+ function bannerPreview(input,preview,status){let url=null,version=0;const clear=(current='')=>{version++;if(url)URL.revokeObjectURL(url);url=null;input.value='';preview.hidden=!current;preview.removeAttribute('src');if(current)preview.src=current;status.textContent=current?'Banner tersimpan. Pilih gambar baru untuk mengganti.':'Belum ada banner custom.';};input.addEventListener('change',async()=>{const v=++version;if(url)URL.revokeObjectURL(url);url=null;preview.hidden=true;preview.removeAttribute('src');const f=input.files[0];if(!f){status.textContent='Tidak ada file baru.';return;}status.textContent='Memeriksa dan menyesuaikan gambar…';try{const normalized=await inspectBanner(f);if(v!==version)return;url=URL.createObjectURL(normalized);preview.src=url;preview.hidden=false;status.textContent='1200 × 300 px · siap diunggah saat menyimpan.';}catch(e){if(v!==version)return;status.textContent=e.message;input.value='';}});return clear;}
+ async function uploadBanner(client,file,folder){const normalized=await inspectBanner(file);const path=folder+'/'+crypto.randomUUID()+'.'+bannerTypes[normalized.type];const {error}=await client.storage.from('product-banners').upload(path,normalized,{contentType:normalized.type,upsert:false,cacheControl:'31536000'});if(error)throw Error('Upload banner gagal: '+error.message);const publicUrl=client.storage.from('product-banners').getPublicUrl(path).data.publicUrl;return {path,publicUrl};}
  const savings=(normal,price)=>{normal=Number(normal)||0;price=Number(price)||0;const amount=Math.max(0,normal-price);return {amount,percent:normal>0?Math.round(amount/normal*1000)/10:0};};
  if(typeof window!=='undefined')window.AGSBanner={inspect:inspectBanner,preview:bannerPreview,upload:uploadBanner};
  function paymentImage(value){
