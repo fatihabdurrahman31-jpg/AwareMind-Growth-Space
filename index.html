@@ -623,7 +623,7 @@
           <input id="checkout-email" type="email" placeholder="nama@email.com" class="w-full px-3.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-white text-sm"  data-ags-placeholder="placeholder_b849d39d2d06ce9f8310"/>
         </div>
         <div>
-          <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1">Kode Referral AwareMind Ambassador (Diskon 5%)</label>
+          <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1">Kode Referral AwareMind Ambassador (Diskon 10%)</label>
           <div class="flex gap-2">
             <input id="referral-input" type="text" placeholder="Contoh: AMA7DOP-01" class="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-white text-sm uppercase"  data-ags-placeholder="placeholder_d2032f89d6af3f624fe1"/>
             <button type="button" onclick="applyReferral()" class="px-4 py-2 rounded-xl bg-[var(--brand-royal)] text-white text-xs font-bold"><span data-ags-copy="copy_7fb2a6de479efea3abc0">Terapkan</span></button>
@@ -648,7 +648,7 @@
       </div>
       <div class="space-y-1.5 text-sm pt-1">
         <div class="flex justify-between text-[var(--ink-muted)]"><span><span data-ags-copy="copy_6f83fa75e780dc802514">Subtotal</span></span><span id="cart-subtotal">Rp0</span></div>
-        <div id="cart-disc-row" class="hidden flex justify-between text-[var(--teal-ok)] font-bold"><span>Diskon Referral (5%)</span><span id="cart-discount">-Rp0</span></div>
+        <div id="cart-disc-row" class="hidden flex justify-between text-[var(--teal-ok)] font-bold"><span>Diskon Referral (10%)</span><span id="cart-discount">-Rp0</span></div>
         <div class="flex justify-between font-extrabold text-lg text-[var(--ink-navy)] pt-2 border-t border-[var(--border-hairline)]">
           <span><span data-ags-copy="copy_ba56701581d0f8f704db">Total Bayar</span></span><span id="cart-total">Rp0</span>
         </div>
@@ -1327,7 +1327,7 @@
       const msg = document.getElementById("referral-msg");
       if (code.length >= 4) {
         state.referralApplied = true;
-        msg.textContent = `Kode ${code} aktif. Diskon 5% diterapkan.`;
+        msg.textContent = `Kode ${code} aktif. Diskon 10% diterapkan.`;
         msg.classList.remove("hidden");
       } else {
         state.referralApplied = false;
@@ -1352,7 +1352,7 @@
         `).join("");
       }
       const sub = state.cart.reduce((s, c) => s + c.price, 0);
-      const disc = state.referralApplied ? Math.round(sub * 0.05) : 0;
+      const disc = state.referralApplied ? Math.round(sub * 0.10) : 0;
       document.getElementById("cart-subtotal").textContent = formatRp(sub);
       document.getElementById("cart-disc-row").classList.toggle("hidden", !state.referralApplied || sub === 0);
       document.getElementById("cart-discount").textContent = "-" + formatRp(disc);

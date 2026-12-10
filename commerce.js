@@ -181,7 +181,7 @@
     $('cart-subtotal').textContent=money(q.subtotal);$('cart-total').textContent=money(q.total_amount);
     $('cart-discount').textContent='-'+money(q.discount_amount);$('cart-disc-row').classList.toggle('hidden',!q.discount_amount);
     state.referralApplied=!!q.referral_code;
-    if(q.referral_code){msg.textContent='Kode '+q.referral_code+' berlaku. Diskon 5% sudah dihitung server.';msg.classList.remove('hidden');}
+    if(q.referral_code){msg.textContent='Kode '+q.referral_code+' berlaku. Diskon 10% sudah dihitung server.';msg.classList.remove('hidden');}
     checkoutReady=true;btn.disabled=!paymentAvailable();setCheckoutMsg('Bayar sesuai Total Bayar hanya jika tujuan pembayaran tersedia. Jika sudah transfer, unggah bukti tanpa membayar ulang.');
    }catch(e){if(version===quoteVersion){$('cart-total').textContent='Belum terverifikasi';setCheckoutMsg(e.message,true);}}
   }
