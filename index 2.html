@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AwareMind Growth Space — Your Daily Growth Space</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="cart-store.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F4F7FF;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EDF2FF;
+      --border-hairline: #E2E8F8;
+      --brand-royal: #43329A;
+      --brand-royal-dark: #352682;
+      --brand-soft: #EFEBFD;
+      --sky-primary: #1A9BFF;
+      --sky-deep: #0E7BE0;
+      --sky-soft: #E8F4FF;
+      --teal-ok: #14967F;
+      --teal-soft: #E6F7F4;
+      --coral-alert: #D64550;
+      --coral-soft: #FDEEEF;
+      --ink-navy: #121A4A;
+      --ink-muted: #5A6484;
+      --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html, body {
+      overflow-x: clip;
+      background-color: var(--bg-canvas);
+      color: var(--ink-navy);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 12px 32px -14px rgba(18, 26, 74, 0.09);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .grid > * {
+      min-width: 0;
+    }
+    .scroll-x-touch {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+      max-width: 100%;
+    }
+    .hero-card {
+      background: linear-gradient(120deg, #37288E 0%, #43329A 55%, #4A39AA 100%);
+      box-shadow: 0 18px 40px -16px rgba(55, 40, 142, 0.45);
+    }
+    .level-active-card {
+      background: linear-gradient(105deg, #FFF7DF 0%, #F1F7FF 52%, #D8EEFF 100%);
+      border: 1.5px solid #B7D5F8;
+      box-shadow: 0 10px 26px -12px rgba(26, 155, 255, 0.28);
+    }
+    .nav-floating {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 8px 24px -12px rgba(18, 26, 74, 0.1);
+    }
+    .tab-underline-active {
+      color: var(--brand-royal);
+      font-weight: 800;
+      border-bottom: 2.5px solid var(--brand-royal);
+    }
+    .tab-underline-idle {
+      color: var(--ink-muted);
+      font-weight: 600;
+      border-bottom: 2.5px solid transparent;
+    }
+    .tab-underline-idle:hover {
+      color: var(--ink-navy);
+    }
+    .pill-filter-active {
+      background-color: var(--brand-royal);
+      color: #FFFFFF;
+      border: 1px solid var(--brand-royal);
+    }
+    .pill-filter-idle {
+      background-color: #FFFFFF;
+      color: var(--ink-muted);
+      border: 1px solid var(--border-hairline);
+    }
+    .pill-filter-idle:hover {
+      background-color: var(--sky-soft);
+      color: var(--brand-royal);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--sky-primary);
+      outline-offset: 2px;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .banner-frame img {
+      transition: transform 0.25s ease;
+    }
+    .product-tile:hover .banner-frame img {
+      transform: scale(1.02);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .banner-frame img, button:active { transition: none; transform: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Floating White Pill Header (100% aligned to Mockup 1 & 2) -->
+  <div class="sticky top-0 z-40 w-full max-w-full px-2 sm:px-6 pt-2.5 sm:pt-3 pb-2 bg-[var(--bg-canvas)]/90 backdrop-blur-md box-border">
+    <header class="w-full max-w-7xl mx-auto nav-floating rounded-2xl px-2.5 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 overflow-hidden">
+      <!-- Brand -->
+      <button type="button" onclick="switchView('explore')" class="flex items-center gap-1.5 sm:gap-2 text-left min-w-0 shrink">
+        <img decoding="async" src="assets/optimized/d0477c46e834a2b3231d.webp" alt="Logo AwareMind" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl object-contain shrink-0" />
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="leading-tight min-w-0">
+            <div class="font-extrabold text-[13px] sm:text-sm tracking-tight text-[var(--brand-royal)] truncate"><span data-ags-copy="copy_609ea902a27823ec2d58">awaremind</span></div>
+            <div class="text-[7px] sm:text-[8px] font-bold tracking-[0.14em] text-[var(--sky-deep)] uppercase truncate"><span data-ags-copy="copy_70b095d37ddb510300ff">INDONESIA</span></div>
+          </div>
+          <span class="hidden sm:block h-5 w-px bg-[var(--border-hairline)]"></span>
+          <div class="hidden sm:flex items-center gap-1.5">
+            <span class="font-extrabold text-sm text-[var(--ink-navy)]"><span data-ags-copy="copy_bac50f905c9fe66d7310">Growth Space</span></span>
+            <span id="nav-tier-badge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]">FREE</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Center Nav Links -->
+      <nav class="hidden lg:flex items-center gap-0.5">
+        <button type="button" data-nav="explore" onclick="switchView('explore')" class="nav-btn px-3 py-1.5 rounded-xl text-[13px] font-bold whitespace-nowrap transition"><span data-ags-copy="copy_209a076ca8d85fcd4d7e">Marketplace</span></button>
+        <button type="button" data-nav="checkin" onclick="switchView('checkin')" class="nav-btn px-3 py-1.5 rounded-xl text-[13px] font-bold whitespace-nowrap transition"><span data-ags-copy="copy_5c00cce18cee7cd975e5">Jurnal &amp; Level</span></button>
+        <button type="button" data-nav="sessions" onclick="switchView('sessions')" class="nav-btn px-3 py-1.5 rounded-xl text-[13px] font-bold whitespace-nowrap transition"><span data-ags-copy="copy_89735adc045f7f32948b">HealMind &amp; Mentoring</span></button>
+        <button type="button" data-nav="library" onclick="switchView('library')" class="nav-btn px-3 py-1.5 rounded-xl text-[13px] font-bold whitespace-nowrap transition flex items-center gap-1">
+          <span><span data-ags-copy="copy_8c069aa4f9968cc13be3">Library Saya</span></span>
+          <span id="nav-lib-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-[var(--brand-royal)] text-white font-bold">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button type="button" onclick="openCartModal()" class="px-2 sm:px-2.5 py-1.5 rounded-xl border border-[var(--border-hairline)] bg-white text-[var(--ink-navy)] text-[11px] sm:text-xs font-bold hover:bg-[var(--bg-subtle)] flex items-center gap-1 sm:gap-1.5 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 text-[var(--ink-navy)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span class="hidden sm:inline"><span data-ags-copy="copy_6af6a8c070e3ff66755c">Keranjang</span></span>
+          <span id="nav-cart-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-[var(--sky-soft)] text-[var(--brand-royal)] font-extrabold">0</span>
+        </button>
+        <button type="button" id="btn-auth-nav" onclick="openAuthModal()" class="px-2.5 sm:px-3 py-1.5 rounded-xl border border-[var(--border-hairline)] bg-white text-[var(--ink-navy)] text-[11px] sm:text-xs font-bold hover:bg-[var(--bg-subtle)] whitespace-nowrap">
+          Masuk
+        </button>
+        <button type="button" id="btn-upgrade-nav" onclick="openPremiumModal()" class="inline-flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-xl bg-[var(--brand-royal)] text-white text-[11px] sm:text-xs font-bold hover:bg-[var(--brand-royal-dark)] whitespace-nowrap shadow-sm">
+          <svg class="w-3.5 h-3.5 text-[#FBBF24] shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>
+          <span id="btn-upgrade-label" class="hidden sm:inline">Premium Rp15rb</span>
+          <span id="btn-upgrade-label-mob" class="sm:hidden">15rb</span>
+        </button>
+      </div>
+    </header>
+
+
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-10">
+
+    <!-- ==================== VIEW 1: MARKETPLACE ==================== -->
+    <section id="view-explore" class="space-y-10">
+
+      <!-- Bento Hero (100% Mockup 1 Layout) -->
+      <div class="grid lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Left 8 Cols: Ultra-HD Hero Banner matching Approved Mockup 100% -->
+        <div class="lg:col-span-8 rounded-[28px] relative overflow-hidden min-h-[205px] sm:min-h-[310px] flex items-center shadow-[0_18px_40px_-16px_rgba(55,40,142,0.45)] bg-[#372990]">
+          <img decoding="async" src="assets/optimized/59aecf0f9c2119582251.webp" alt="Mindy AwareMind Hero" class="absolute inset-0 w-full h-full object-cover object-right translate-x-3 sm:translate-x-0 pointer-events-none select-none" />
+          <div class="sm:hidden absolute inset-y-0 left-0 w-[68%] bg-gradient-to-r from-[#372990] via-[#372990]/85 to-transparent pointer-events-none"></div>
+          <div class="relative z-10 p-5 sm:p-10 max-w-[60%] sm:max-w-[58%] space-y-3 sm:space-y-4 text-white">
+            <h1 class="text-[20px] sm:text-[34px] xl:text-[38px] font-extrabold leading-[1.15] tracking-tight">
+              <span data-ags-copy="copy_004ebee335c81ed9d1c2">You Don't Have to Be</span><br class="hidden sm:inline" /> <span data-ags-copy="copy_2ee61e2a5057f1283676">Perfect to Grow</span>
+            </h1>
+            <p class="text-[#DCE6FF] text-xs sm:text-base font-medium leading-snug sm:leading-relaxed">
+              <span data-ags-copy="copy_015edd156b35379863f4">Kamu nggak sendirian, ada Mindy di sini</span>
+            </p>
+            <div class="pt-1">
+              <button type="button" onclick="switchView('checkin')" class="inline-flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 rounded-full bg-white text-[var(--ink-navy)] font-extrabold text-xs sm:text-sm hover:bg-[var(--sky-soft)] shadow-md whitespace-nowrap">
+                <span><span data-ags-copy="copy_62a1839918b0cc68e496">Mulai Check-In Harian</span></span>
+                <span class="w-5 h-5 rounded-full bg-[var(--brand-royal)] text-white inline-flex items-center justify-center">
+                  <svg class="w-3 h-3 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: Milestone Card + Clean Non-AI Featured Bundle Card -->
+        <div class="lg:col-span-4 flex flex-col gap-5">
+          <!-- Milestone Komunitas -->
+          <div class="surface-card rounded-[24px] p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-[var(--coral-soft)] text-[var(--coral-alert)] inline-flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+                </span>
+                <span class="font-extrabold text-sm text-[var(--ink-navy)]"><span data-ags-copy="copy_6ad861879c8478912d46">Milestone Komunitas</span></span>
+              </div>
+              <span id="milestone-badge" class="text-xs font-extrabold text-[var(--ink-navy)]">0/100 Pembeli</span>
+            </div>
+            <p class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_ea23230a70f05a70333f">Dapatkan Webinar &amp; Mentoring Bareng Gratis bersama saat target tercapai!</span></p>
+            <div class="w-full h-2.5 bg-[var(--sky-soft)] rounded-full overflow-hidden">
+              <div id="milestone-bar" class="h-full bg-gradient-to-r from-[var(--sky-primary)] to-[var(--brand-royal)] rounded-full transition-all duration-500" style="width: 3%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-xs font-bold text-[var(--ink-navy)]">
+              <span id="milestone-pct">0%</span>
+              <span id="milestone-sub" class="text-[var(--ink-muted)] font-semibold">0/100 Pembeli</span>
+            </div>
+          </div>
+
+          <!-- Featured Bundle Card with Real Final HD Banner (Paket Sukses Kuliah & Karier) -->
+          <div id="featured-bundle" class="surface-card rounded-[24px] overflow-hidden flex-1 flex flex-col justify-between bg-white">
+            <div class="p-2.5 pb-0">
+              <div class="overflow-hidden rounded-xl border border-[#EAF0FA]">
+                <img loading="lazy" decoding="async" src="assets/optimized/90de0853db736fbd5c11.webp" alt="Paket Sukses Kuliah & Karier" class="w-full h-auto block" />
+              </div>
+            </div>
+            <div class="p-4 pt-3 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--sky-deep)]"><span data-ags-copy="copy_9761c1713f88985d6f40">Bundling</span></div>
+                <h2 id="featured-bundle-title" class="font-extrabold text-sm text-[var(--ink-navy)] truncate">Paket Sukses Kuliah &amp; Karier</h2>
+                <div class="flex items-baseline gap-1.5 mt-0.5">
+                  <span id="featured-bundle-price" class="font-extrabold text-base text-[var(--brand-royal)]">Rp12.000</span>
+                  <span id="featured-bundle-normal" class="text-[11px] line-through text-[var(--ink-muted)]">Rp25.000</span>
+                </div>
+              </div>
+              <button type="button" onclick="addBundlingToCart('bnd-2')" class="shrink-0 px-4 py-2 rounded-full bg-[var(--sky-primary)] text-white font-extrabold text-xs hover:bg-[var(--sky-deep)] transition whitespace-nowrap">
+                <span data-ags-copy="copy_73c178d05f7e83046066">Ambil</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPESIAL UNTUK KAMU (Exact Mockup 1 Asymmetric Showcase — Mindy on Student Budget Tracker!) -->
+      <section id="special-picks" class="space-y-5" aria-labelledby="special-picks-title">
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4"><div class="space-y-2 max-w-2xl">
+          <h2 id="special-picks-title" class="text-2xl sm:text-3xl font-extrabold text-[var(--ink-navy)] tracking-tight leading-tight"><span data-ags-copy="copy_7bad3b887d43458fb1c7">Spesial untuk Kamu</span></h2>
+          <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+            <span data-ags-copy="copy_cd89c616e0da6e259f4b">Toolkit pilihan paling banyak dicari untuk bantu merapikan emosi, fokus belajar, dan anggaran harianmu.</span>
+          </p>
+          </div>
+          <button type="button" onclick="scrollToCatalog()" class="inline-flex items-center gap-1.5 text-sm font-extrabold text-[var(--brand-royal)] hover:underline shrink-0 pb-1">
+            <span><span data-ags-copy="copy_1b7e2d55acbaf67b1b5f">Jelajahi semua toolkit</span></span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </button>
+        </div>
+        <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- FULL 6-SPACE CATALOG -->
+      <div id="catalog-section" class="space-y-5 pt-2">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[var(--sky-deep)]"><span data-ags-copy="copy_4882b26cf366a55aa83d">Katalog 6 Ruang Pertumbuhan</span></p>
+            <h2 class="text-2xl font-extrabold text-[var(--ink-navy)] mt-0.5"><span data-ags-copy="copy_1a7516a49ece5d62966d">Pilih Toolkit Sesuai Kebutuhanmu</span></h2>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-format" onchange="renderCatalog()" class="px-3.5 py-2 rounded-full bg-white border border-[var(--border-hairline)] text-xs sm:text-sm font-bold text-[var(--ink-navy)]">
+              <option value="ALL">Semua Format</option>
+              <option value="PDF">Interactive PDF</option>
+              <option value="Docs">Google Docs / Word</option>
+              <option value="Notion">Notion Workspace</option>
+              <option value="Sheets">Google Sheets / Excel</option>
+              <option value="Canva">Canva Template / PPT</option>
+              <option value="Web App">Aplikasi Web</option>
+            </select>
+            <input id="search-input" type="search" name="catalog_search_query" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly')" oninput="renderCatalog()" placeholder="Cari toolkit, tracker, CV..." class="px-4 py-2 rounded-full bg-white border border-[var(--border-hairline)] text-xs sm:text-sm w-full sm:w-56"  data-ags-placeholder="placeholder_b93cd4a79661d1db5c93"/>
+          </div>
+        </div>
+
+        <div id="space-tabs" class="flex items-center gap-2 scroll-x-touch no-scrollbar pb-1 w-full"></div>
+        <div id="catalog-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- PAKET BUNDLING TEMATIK -->
+      <div class="space-y-4 pt-2">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-[var(--teal-ok)]"><span data-ags-copy="copy_c3263ce2939b66f92bf0">More Tools, More Growth, More Savings!</span></p>
+            <h2 class="text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_f94e7a9a272c9aa299d0">Special Growth Bundles</span></h2>
+          </div>
+          <p class="text-xs text-[var(--ink-muted)]">Sekali bayar, semua isi paket masuk Library Saya setelah pembayaran disetujui.</p>
+        </div>
+        <div id="bundling-grid" class="grid md:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: JURNAL & LEVEL (100% Mockup 2) ==================== -->
+    <section id="view-checkin" class="hidden space-y-6">
+
+      <!-- TOP CARD: LEVEL PROGRESSION (Exact Mockup 2 Horizontal 3-Step Stepper + Floating Mindy!) -->
+      <div class="surface-card rounded-[24px] p-4 sm:p-7 space-y-4 sm:space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_4ca98989b9c4f5946725">Level Progression</span></h2>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-semibold text-[var(--ink-muted)] mr-1"><span data-ags-copy="copy_b8768c7b92f6f2f5ed90">Pratinjau tahap:</span></span>
+            <button type="button" onclick="simulateLevel(1)" id="sim-btn-1" class="px-3 py-1 rounded-full text-xs font-bold border border-[var(--border-hairline)] bg-white text-[var(--ink-muted)] hover:border-[var(--brand-royal)]"><span data-ags-copy="copy_77b63fd436731d0a4f98">Level 1</span></button>
+            <button type="button" onclick="simulateLevel(3)" id="sim-btn-3" class="px-3 py-1 rounded-full text-xs font-bold border border-[var(--brand-royal)] bg-[var(--brand-soft)] text-[var(--brand-royal)]"><span data-ags-copy="copy_6b936bb70a3c5eb4eda1">Level 2</span></button>
+            <button type="button" onclick="simulateLevel(7)" id="sim-btn-7" class="px-3 py-1 rounded-full text-xs font-bold border border-[var(--border-hairline)] bg-white text-[var(--ink-muted)] hover:border-[var(--brand-royal)]"><span data-ags-copy="copy_c593f2b716ff4e71d201">Level 3</span></button>
+          </div>
+        </div>
+
+        <!-- Horizontal Stepper Container -->
+        <div id="level-stepper" class="grid md:grid-cols-12 gap-4 items-center"></div>
+      </div>
+
+      <!-- PIN Lock Screen -->
+      <div id="pin-lock-screen" class="hidden surface-card rounded-[24px] p-8 text-center max-w-md mx-auto space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-[var(--brand-soft)] text-[var(--brand-royal)] mx-auto flex items-center justify-center">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <h3 class="text-xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_a523b59a1c15af7bbd01">Jurnal Terkunci (PIN Privasi)</span></h3>
+        <p class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_7f005c99dc78df13989b">Masukkan 4 digit PIN pribadimu (default: 1234) untuk membuka catatan jurnal.</span></p>
+        <input id="pin-unlock-input" type="password" maxlength="4" placeholder="••••" class="w-40 text-center tracking-[0.5em] text-xl font-bold px-4 py-2 rounded-xl border border-[var(--border-hairline)] mx-auto block"  data-ags-placeholder="placeholder_89408d540b342b112efd"/>
+        <button type="button" onclick="unlockJournalPin()" class="px-6 py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-sm font-bold"><span data-ags-copy="copy_163d010a413152e985a4">Buka Jurnal</span></button>
+      </div>
+
+      <!-- BOTTOM 2-COLUMN WORKSPACE (Exact Mockup 2 Proportions: 7 cols / 5 cols) -->
+      <div id="journal-workspace" class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Left 7 Cols: Daily Mood & Jurnal Terpandu -->
+        <div class="lg:col-span-7 surface-card rounded-[24px] p-4 sm:p-7 space-y-4 sm:space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_d509e3b4b5b4a93fada6">Daily Mood &amp; Jurnal Terpandu</span></h2>
+            <div class="flex items-center gap-2">
+              <span id="streak-counter" class="px-3 py-1 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)] font-extrabold text-xs">Streak: 3 Hari</span>
+              <button type="button" onclick="togglePinSetup()" class="px-3 py-1 rounded-full bg-[var(--bg-subtle)] text-[var(--brand-royal)] text-xs font-bold inline-flex items-center gap-1 hover:bg-[var(--brand-soft)]">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span><span data-ags-copy="copy_77bec87419d22222006e">PIN</span></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 5 Colorful Mood Pills with Clean Custom SVG Faces -->
+          <div class="space-y-2.5">
+            <label class="block text-sm font-semibold text-[var(--ink-navy)]"><span data-ags-copy="copy_70b54a16d804fb4dc8ca">Bagaimana mood-mu hari ini?</span></label>
+            <div id="mood-selector" class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full"></div>
+          </div>
+
+          <!-- Underline Mode Tabs (Exact Mockup 2) -->
+          <div class="border-b border-[var(--border-hairline)] flex items-center gap-5 scroll-x-touch no-scrollbar w-full" id="journal-modes"></div>
+
+          <!-- Textarea with Live Word Count inside Bottom-Right -->
+          <div class="relative">
+            <textarea id="journal-text" rows="5" oninput="updateWordCount()" placeholder="Tuliskan apa yang ada di pikiranmu hari ini... (Refleksi membantumu bertumbuh)" class="w-full px-4 py-3.5 pb-8 rounded-2xl border border-[var(--border-hairline)] bg-white text-sm text-[var(--ink-navy)] resize-y" data-ags-placeholder="placeholder_3b87ba705aabbc0db961"></textarea>
+            <span id="word-count-label" class="absolute bottom-3 right-4 text-xs font-medium text-[var(--ink-muted)] pointer-events-none">0 kata</span>
+          </div>
+
+          <!-- Bottom Action Row: Space Selector + Simpan Refleksi Button -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <select id="journal-space" onchange="updateLevelUI()" class="w-full sm:w-auto max-w-full min-w-0 px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-xs sm:text-sm font-bold text-[var(--ink-navy)]">
+              <option value="Brain Boost">03. Brain Boost (Fokus &amp; Prokrastinasi)</option>
+              <option value="Self Space">01. Self Space (Emosi &amp; Overthinking)</option>
+              <option value="Interpersonal">02. Interpersonal (Relasi &amp; Batasan)</option>
+              <option value="Money Wise">04. Money Wise (Keuangan &amp; Budget)</option>
+              <option value="Future Ready">05. Future Ready (Karier, CV &amp; Beasiswa)</option>
+              <option value="Create">06. Create (Karya &amp; Portofolio)</option>
+            </select>
+            <button type="button" onclick="submitJournal()" class="px-6 py-2.5 rounded-xl bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)] whitespace-nowrap shadow-sm">
+              <span data-ags-copy="copy_040ea5a8b218e21a00a4">Simpan Refleksi</span>
+            </button>
+          </div>
+
+          <!-- Premium Reflection Summary -->
+          <div id="reflection-insight-box" class="hidden p-4 rounded-2xl bg-[var(--sky-soft)] border border-[#C6E2FF] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[var(--brand-royal)]"><span data-ags-copy="copy_94f6cd866f740f7b04be">Ringkasan Refleksi Otomatis (Premium)</span></span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[var(--teal-ok)]"><span data-ags-copy="copy_a692f5e5fbd558d5fba1">Tersimpan</span></span>
+            </div>
+            <div id="reflection-insight-content" class="text-xs text-[var(--ink-navy)] space-y-1 leading-relaxed"></div>
+          </div>
+
+          <!-- Crisis Safety Guardrail -->
+          <div id="crisis-guardrail" class="hidden p-4 rounded-2xl bg-[var(--coral-soft)] border border-[#F5C6C8] text-[#8E2A2F] space-y-1.5">
+            <div class="font-extrabold text-sm"><span data-ags-copy="copy_fd766e72220ce9525cdb">Keselamatanmu adalah prioritas utama</span></div>
+            <p class="text-xs leading-relaxed">
+              <span data-ags-copy="copy_d2643570c32f10b86ac5">Jika kamu sedang merasakan tekanan berat atau memiliki keinginan menyakiti diri, segera hubungi orang tepercaya, konselor kampus, atau layanan darurat profesional (Layanan SEJIWA / Kemenkes 119 ext. 8 atau 112). Platform ini bersifat edukatif non-klinis.</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Grafik Perkembangan 6 Ruang + Kalender Mood Pixels 14 Hari -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- Grafik Perkembangan 6 Ruang (Exact Mockup 2: 2 cols x 3 rows) -->
+          <div class="surface-card rounded-[24px] p-6 space-y-4">
+            <h3 class="font-extrabold text-lg text-[var(--ink-navy)]"><span data-ags-copy="copy_417bbb9831c6c0debfc3">Grafik Perkembangan 6 Ruang</span></h3>
+            <div id="dimension-bars" class="grid grid-cols-2 gap-x-5 gap-y-4"></div>
+          </div>
+
+          <!-- Kalender Mood Pixels (14 Hari) (Exact Mockup 2: 7x2 pastel grid + outlined button) -->
+          <div class="surface-card rounded-[24px] p-6 space-y-4 relative overflow-hidden">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-extrabold text-lg text-[var(--ink-navy)]"><span data-ags-copy="copy_0c95200d469cba87bd29">Kalender Mood Pixels (14 Hari)</span></h3>
+              <button type="button" onclick="exportJournalText()" class="text-xs font-bold text-[var(--brand-royal)] hover:underline"><span data-ags-copy="copy_4e408cbaa857c4e991b4">Ekspor .txt</span></button>
+            </div>
+            <div id="mood-pixels-grid" class="grid grid-cols-7 gap-1.5"></div>
+            <button type="button" onclick="openWrappedModal()" class="w-full py-2.5 rounded-xl border border-[var(--brand-royal)] text-[var(--brand-royal)] font-extrabold text-xs sm:text-sm hover:bg-[var(--brand-soft)] transition">
+              <span data-ags-copy="copy_301dab2d45245981b728">Lihat Weekly Wrapped</span>
+            </button>
+
+            <!-- Soft Lock Overlay when FREE -->
+            <div id="premium-lock-overlay" class="absolute inset-0 bg-white/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-5 text-center space-y-2.5">
+              <div class="w-10 h-10 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)] flex items-center justify-center">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </div>
+              <div class="font-extrabold text-sm text-[var(--ink-navy)]"><span data-ags-copy="copy_f92e6f86ce7491bbaa85">Buka Mood Pixels, Weekly Wrapped &amp; 4 Mode Jurnal</span></div>
+              <p class="text-xs text-[var(--ink-muted)] max-w-xs">Sekali bayar Rp15.000 (lifetime), tanpa langganan bulanan.</p>
+              <button type="button" onclick="openPremiumModal()" class="px-4 py-2 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
+                Aktifkan Premium Rp15rb
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riwayat Jurnal -->
+      <div class="surface-card rounded-[24px] p-6 space-y-3">
+        <h3 class="font-extrabold text-base text-[var(--ink-navy)]"><span data-ags-copy="copy_97d903818acd5814e20e">Riwayat Refleksi Terakhir</span></h3>
+        <div id="journal-history" class="grid md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HEALMIND & MENTORING ==================== -->
+    <section id="view-sessions" class="hidden space-y-6">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="surface-card rounded-[24px] p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)] text-xs font-extrabold"><span data-ags-copy="copy_d640b9de8e1e4e62f43d">GRATIS &middot; KUOTA MINGGUAN</span></span>
+            <span id="healmind-quota" class="text-xs font-bold text-[var(--ink-muted)]">Kuota belum dikonfirmasi</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_b1f5ce8f72520829804b">HealMind Session (Peer Support)</span></h2>
+          <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+            <span data-ags-copy="copy_5ea3895e8f9b811aade0">Ruang berbagi cerita yang aman, hangat, dan tidak menghakimi bersama pendamping sebaya.</span> <em><span data-ags-copy="copy_82592aef3ac2aa39e860">Bersifat dukungan sebaya non-klinis, bukan konseling atau terapi psikologis.</span></em>
+          </p>
+          <div class="space-y-3 pt-2">
+            <div class="p-3.5 rounded-2xl bg-[var(--teal-soft)]/70 border border-[#B5E5DC] text-xs text-[#115E51] leading-relaxed">
+              <span data-ags-copy="copy_31166ecefcb00628cc1d">Pendaftaran jadwal dan pemilihan pendamping</span> <strong><span data-ags-copy="copy_6e1cb7980b2dd500f143">HealMind</span></strong> <span data-ags-copy="copy_c4493b80cf5d19060f0c">langsung terhubung ke portal resmi HealMind AwareMind.</span>
+            </div>
+            <a href="https://healmind-ivory.vercel.app/?source=awaresoul&ref=AS-219C84&counselor=hm-1" target="_blank" rel="noopener noreferrer" onclick="showToast('Mengarahkan ke portal resmi HealMind...')" class="w-full py-3 px-5 rounded-full bg-[var(--teal-ok)] text-white font-extrabold text-sm hover:opacity-95 flex items-center justify-center gap-2 shadow-sm">
+              <span><span data-ags-copy="copy_0859a9e1d43a5be2ff2f">Lanjut ke Portal HealMind (Gratis)</span></span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-[24px] p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)] text-xs font-extrabold"><span data-ags-copy="copy_895ac13b37ba4205356f">BY APPOINTMENT &middot; 6 BIDANG</span></span>
+            <span id="ags-mentoring-price-range" class="text-sm font-extrabold text-[var(--brand-royal)]">Memuat harga...</span>
+          </div>
+          <h2 class="text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_713392c18ea5719cd091">1-on-1 Personal Mentoring</span></h2>
+          <p class="text-sm text-[var(--ink-muted)] leading-relaxed">
+            <span data-ags-copy="copy_54719792c5ab8faec71f">Pendampingan privat terstruktur untuk membedah target studi, review CV &amp; beasiswa, pengaturan keuangan mahasiswa, atau manajemen kebiasaan harian.</span>
+          </p>
+          <div class="space-y-3 pt-1">
+            <label class="block text-xs font-bold text-[var(--ink-navy)]"><span data-ags-copy="copy_f96e6df70dcd981308d0">Pilih Bidang &amp; Paket Sesi</span></label>
+            <select id="mentoring-option" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-sm font-semibold">
+              <option value="">Memuat harga sesi...</option>
+            </select>
+            <button id="ags-mentoring-buy" disabled type="button" onclick="addMentoringToCart()" class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)]">
+              <span data-ags-copy="copy_cfa3e1c30131a21f4577">Pesan Sesi 1-on-1 Mentoring</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="surface-card rounded-[24px] p-6 space-y-3">
+        <h3 class="font-extrabold text-base text-[var(--ink-navy)]"><span data-ags-copy="copy_c72ec97c5891222e910e">Jadwal Sesi Saya</span></h3>
+        <div id="bookings-list" class="text-sm text-[var(--ink-muted)]">Belum ada jadwal sesi yang dipesan.</div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: LIBRARY SAYA ==================== -->
+    <section id="view-library" class="hidden space-y-6">
+      <div class="surface-card rounded-[24px] p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-[var(--teal-ok)]"><span data-ags-copy="copy_a32d781a34ca441842d0">Akses Seumur Hidup</span></p>
+          <h2 class="text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_1c671ede664bbf5d1939">Library Saya</span></h2>
+          <p class="text-sm text-[var(--ink-muted)] mt-0.5"><span data-ags-copy="copy_be8d71ed0c167e93bdcc">Tersinkronisasi ke akunmu dan bisa dibuka kapan saja dari Laptop maupun HP.</span></p>
+        </div>
+        <button type="button" onclick="switchView('explore')" class="px-4 py-2 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)] text-sm font-bold whitespace-nowrap">
+          <span data-ags-copy="copy_d268005bb7591dc9c082">Tambah Produk Lain</span>
+        </button>
+      </div>
+      <!-- Banner Gabung Grup WA Eksklusif Pembeli (Otomatis muncul setelah transaksi) -->
+      <div id="wa-group-banner" class="hidden surface-card rounded-[24px] p-5 bg-gradient-to-r from-[#E6F7F4] to-[#E8F4FF] border border-[#B5E5DC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white text-[var(--teal-ok)]"><span data-ags-copy="copy_c3ca3392c305668bbab0">Bonus Pembeli Aktif</span></span>
+          <h3 class="font-extrabold text-base text-[var(--ink-navy)]"><span data-ags-copy="copy_2bc4084f5d1ceaa59ea1">Grup WhatsApp Komunitas Pembeli AwareMind</span></h3>
+          <p class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_7a676e5d14f08ddaef56">Link grup WA ini juga otomatis dikirim ke emailmu bersama tautan akses produk.</span></p>
+        </div>
+        <a id="wa-group-link" href="https://chat.whatsapp.com/" target="_blank" rel="noopener noreferrer" onclick="showToast('Membuka tautan Grup WhatsApp Pembeli AwareMind...')" class="shrink-0 px-5 py-2.5 rounded-full bg-[var(--teal-ok)] text-white text-xs sm:text-sm font-extrabold text-center hover:opacity-95 whitespace-nowrap">
+          <span data-ags-copy="copy_8aa672ec901994bc338b">Gabung Grup WA Pembeli</span>
+        </a>
+      </div>
+      <div id="library-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-[var(--border-hairline)] mt-14 pb-20 lg:pb-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-[var(--ink-muted)]">
+      <div class="space-y-1 max-w-2xl">
+        <div class="font-extrabold text-sm text-[var(--ink-navy)]"><span data-ags-copy="copy_7c20def0c9ddf33f2197">AwareMind Growth Space</span></div>
+        <p class="leading-relaxed"><span data-ags-copy="copy_c520ea3a51cc7652f562">Platform edukasi digital dan pengembangan diri non-klinis. Seluruh fitur jurnal, pelacak suasana hati, Growth Toolkit, dan pendampingan sebaya tidak menggantikan diagnosis, konsultasi, atau terapi profesional psikolog/psikiater.</span></p>
+      </div>
+      <div class="flex items-center gap-3 font-bold shrink-0">
+        <a href="https://www.instagram.com/awaremind.id/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--brand-royal)]" aria-label="Instagram AwareMind"><span data-ags-copy="copy_7408d1e5c10a6d306b8d">@awaremind.id</span></a>
+        <span>&middot;</span>
+        <span><span data-ags-copy="copy_a28c7b1c28d385bf1740">QRIS &amp; DANA</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS (Z-INDEX STACK FIXED!) ==================== -->
+  <!-- MODAL: INTIP ISI PRODUK (z-50) -->
+  <div id="preview-modal" onclick="backdropClose(event, 'preview-modal')" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 border border-[var(--border-hairline)] shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="prev-space" class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]"></span>
+          <h3 id="prev-title" class="text-xl font-extrabold text-[var(--ink-navy)] mt-2"></h3>
+        </div>
+        <button type="button" onclick="closeModal('preview-modal')" class="w-8 h-8 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] font-bold">✕</button>
+      </div>
+      <div id="prev-visual-box"></div>
+      <p id="prev-desc" class="text-sm text-[var(--ink-muted)] leading-relaxed"></p>
+      <div class="bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-2xl p-4 space-y-2">
+        <div class="text-xs font-extrabold uppercase text-[var(--brand-royal)]"><span data-ags-copy="copy_96446995208da971293c">Yang Kamu Dapatkan (Akses Lifetime)</span></div>
+        <ul id="prev-contents" class="text-sm text-[var(--ink-navy)] space-y-1.5 list-disc list-inside"></ul>
+      </div>
+      <div class="flex items-center justify-between pt-3 border-t border-[var(--border-hairline)]">
+        <div>
+          <div class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_ece6b56e3a02107a9990">Harga Satuan</span></div>
+          <div id="prev-price" class="font-extrabold text-xl text-[var(--brand-royal)]"></div>
+        </div>
+        <button type="button" id="prev-add-btn" class="px-5 py-2.5 rounded-full bg-[var(--sky-primary)] text-white font-extrabold text-sm hover:bg-[var(--sky-deep)]">
+          <span data-ags-copy="copy_b895020092fd76c62b00">Beli Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: AKSES ASET LIBRARY (z-50) -->
+  <div id="library-modal" onclick="backdropClose(event, 'library-modal')" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 border border-[var(--border-hairline)] shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)]"><span data-ags-copy="copy_73bcb92a1e4683acf59e">AKSES PRODUK KAMU DI SINI</span></span>
+          <h3 id="lib-modal-title" class="text-xl font-extrabold text-[var(--ink-navy)] mt-2"></h3>
+        </div>
+        <button type="button" onclick="closeModal('library-modal')" class="w-8 h-8 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] font-bold">✕</button>
+      </div>
+      <p id="lib-modal-meta" class="text-xs text-[var(--ink-muted)]"></p>
+      <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-2">
+        <div class="text-xs font-extrabold text-[var(--brand-royal)]"><span data-ags-copy="copy_3f19961cd945df783bbb">Panduan Buka Template</span></div>
+        <p class="text-xs text-[var(--ink-navy)] leading-relaxed"><span data-ags-copy="copy_0de7b663d83d4d6d5560">Klik tombol di bawah untuk membuat salinan pribadi (</span><em><span data-ags-copy="copy_6a18ca78ca3cf4e6a4a5">Make a Copy / Use Template</span></em><span data-ags-copy="copy_cb960eef7e2f804cfbe5">). Tautan ini juga telah dikirimkan ke email akunmu agar bisa diakses kapan saja.</span></p>
+      </div>
+      <button type="button" onclick="closeModal('library-modal');showToast('Salinan template siap digunakan di akunmu!')" class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)]">
+        <span data-ags-copy="copy_45cdc36a4fd3ee25bda6">Buka &amp; Salin Template</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: WEEKLY WRAPPED (z-50) -->
+  <div id="wrapped-modal" onclick="backdropClose(event, 'wrapped-modal')" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="hero-card rounded-3xl max-w-sm w-full p-6 text-white space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-[#DCE8FF]"><span data-ags-copy="copy_f77c63bf173c3988416d">Weekly Wrapped</span></span>
+        <button type="button" onclick="closeModal('wrapped-modal')" class="w-8 h-8 rounded-full bg-white/15 text-white font-bold">✕</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <img loading="lazy" decoding="async" src="assets/optimized/02d419490d4ba3e3ae07.webp" alt="Mindy" class="w-16 h-16 object-contain shrink-0" />
+        <div>
+          <div class="text-xs text-[#DCE8FF]"><span data-ags-copy="copy_54d835002e0a38931f90">Ringkasan Minggu Ini</span></div>
+          <h3 class="text-xl font-extrabold leading-tight"><span data-ags-copy="copy_1fd9ae13ea02eac4364a">Langkah Kecil yang Konsisten</span></h3>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-white/15 rounded-2xl p-3.5">
+          <div class="text-[11px] text-[#DCE8FF]"><span data-ags-copy="copy_103d41cd2ac9b4d0d0df">Mood Dominan</span></div>
+          <div id="wrapped-mood" class="font-extrabold text-base mt-0.5">Baik</div>
+        </div>
+        <div class="bg-white/15 rounded-2xl p-3.5">
+          <div class="text-[11px] text-[#DCE8FF]"><span data-ags-copy="copy_fe9a4a7b57fe669361be">Daily Streak</span></div>
+          <div id="wrapped-streak" class="font-extrabold text-base mt-0.5">3 Hari</div>
+        </div>
+      </div>
+      <div class="bg-white/15 rounded-2xl p-4 text-xs leading-relaxed">
+        <strong><span data-ags-copy="copy_965790683c47d9fda6be">Ruang Paling Aktif:</span></strong> <span id="wrapped-space">Brain Boost</span><br/>
+        <span data-ags-copy="copy_4b9557873202de0f46b0">You don't have to be perfect to grow. Teruskan langkah kecilmu minggu depan.</span>
+      </div>
+      <button type="button" onclick="showToast('Ringkasan Weekly Wrapped siap dibagikan ke @awaremind.id!')" class="w-full py-2.5 rounded-full bg-white text-[var(--brand-royal)] font-extrabold text-xs">
+        <span data-ags-copy="copy_6eb052abab8db1b4b95b">Siapkan untuk Instagram Story</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: KERANJANG & CHECKOUT (z-50) -->
+  <div id="cart-modal" onclick="backdropClose(event, 'cart-modal')" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 border border-[var(--border-hairline)] shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_91a0879307aec967ba22">Keranjang &amp; Pembayaran</span></h3>
+        <button type="button" onclick="closeModal('cart-modal')" class="w-8 h-8 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] font-bold">✕</button>
+      </div>
+      <div id="cart-items-list" class="space-y-2.5"></div>
+      <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1"><span data-ags-copy="copy_f12fd6e7cab9aab9e7cf">Email Penerima Link Akses Produk</span></label>
+          <input id="checkout-email" type="email" placeholder="nama@email.com" class="w-full px-3.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-white text-sm"  data-ags-placeholder="placeholder_b849d39d2d06ce9f8310"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1">Kode Referral AwareMind Ambassador (Diskon 5%)</label>
+          <div class="flex gap-2">
+            <input id="referral-input" type="text" placeholder="Contoh: AMA7DOP-01" class="flex-1 px-3.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-white text-sm uppercase"  data-ags-placeholder="placeholder_d2032f89d6af3f624fe1"/>
+            <button type="button" onclick="applyReferral()" class="px-4 py-2 rounded-xl bg-[var(--brand-royal)] text-white text-xs font-bold"><span data-ags-copy="copy_7fb2a6de479efea3abc0">Terapkan</span></button>
+          </div>
+          <p id="referral-msg" class="text-xs mt-1 text-[var(--teal-ok)] font-bold hidden"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1"><span data-ags-copy="copy_6c89c5646394af1af750">Metode Pembayaran Digital</span></label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="selectPayMethod('QRIS')" id="pay-qris" class="py-2 rounded-xl border-2 border-[var(--brand-royal)] bg-[var(--brand-soft)] text-[var(--brand-royal)] text-xs font-extrabold"><span data-ags-copy="copy_aa58707b007bfe9b826d">QRIS (E-Wallet &amp; Bank)</span></button>
+            <button type="button" onclick="selectPayMethod('DANA')" id="pay-dana" class="py-2 rounded-xl border border-[var(--border-hairline)] bg-white text-[var(--ink-muted)] text-xs font-bold"><span data-ags-copy="copy_f9b863f02b447528dc9a">DANA Bisnis</span></button>
+          </div>
+        </div>
+        <div>
+          <div id="pay-info-box" class="p-3 rounded-xl bg-white border border-[var(--border-hairline)] text-[11px] text-[var(--ink-navy)] mb-2">
+            <div class="font-extrabold text-[var(--brand-royal)]"><span data-ags-copy="copy_2896a3cf6b70e095b97c">Info Tujuan Pembayaran:</span></div>
+            <div id="pay-info-text" class="mt-0.5 text-[var(--ink-muted)]">Memuat tujuan pembayaran…</div>
+          </div>
+          <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1"><span data-ags-copy="copy_20d486490c2f8d54260f">Unggah Bukti Transfer (QRIS / DANA)</span></label>
+          <input id="checkout-proof" type="file" accept="image/*" class="w-full text-xs text-[var(--ink-muted)] file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-[var(--sky-soft)] file:text-[var(--sky-deep)]" />
+        </div>
+      </div>
+      <div class="space-y-1.5 text-sm pt-1">
+        <div class="flex justify-between text-[var(--ink-muted)]"><span><span data-ags-copy="copy_6f83fa75e780dc802514">Subtotal</span></span><span id="cart-subtotal">Rp0</span></div>
+        <div id="cart-disc-row" class="hidden flex justify-between text-[var(--teal-ok)] font-bold"><span>Diskon Referral (5%)</span><span id="cart-discount">-Rp0</span></div>
+        <div class="flex justify-between font-extrabold text-lg text-[var(--ink-navy)] pt-2 border-t border-[var(--border-hairline)]">
+          <span><span data-ags-copy="copy_ba56701581d0f8f704db">Total Bayar</span></span><span id="cart-total">Rp0</span>
+        </div>
+      </div>
+      <div id="checkout-status-msg" class="hidden p-3 rounded-xl text-xs font-bold leading-relaxed"></div>
+      <button type="button" id="btn-checkout-submit" onclick="completeCheckout()" class="w-full py-3 rounded-full bg-[var(--sky-primary)] text-white font-extrabold text-sm hover:bg-[var(--sky-deep)] disabled:opacity-60">
+        Kirim Bukti &amp; Selesaikan Pesanan
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: AKUN PREMIUM RP15.000 (z-50) -->
+  <div id="premium-modal" onclick="backdropClose(event, 'premium-modal')" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 border border-[var(--border-hairline)] shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="px-3 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)] text-xs font-extrabold"><span data-ags-copy="copy_7c37eb9be5c9adcadcf2">LIFETIME MEMBERSHIP</span></span>
+        <button type="button" onclick="closeModal('premium-modal')" class="w-8 h-8 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] font-bold">✕</button>
+      </div>
+      <h3 class="text-2xl font-extrabold text-[var(--ink-navy)]"><span data-ags-copy="copy_410195eee39aa042a04b">Akun Premium AwareMind</span></h3>
+      <p class="text-sm text-[var(--ink-muted)] leading-relaxed"><span data-ags-copy="copy_b936ff1ce44194940b3f">Sekali bayar tanpa langganan bulanan. Nikmati fitur refleksi dan analitik penuh:</span></p>
+      <ul class="text-sm text-[var(--ink-navy)] space-y-2 font-medium">
+        <li class="flex items-center gap-2"><span class="text-[var(--teal-ok)] font-extrabold">&bull;</span> <span data-ags-copy="copy_1e4c82829790f9494817">4 Mode Jurnal Terpandu (Brain Dump, Gratitude, Reframing)</span></li>
+        <li class="flex items-center gap-2"><span class="text-[var(--teal-ok)] font-extrabold">&bull;</span> <span data-ags-copy="copy_6784e188d40d44bcf47d">Ringkasan Refleksi Otomatis &amp; Micro-Action Harian</span></li>
+        <li class="flex items-center gap-2"><span class="text-[var(--teal-ok)] font-extrabold">&bull;</span> <span data-ags-copy="copy_fd27b5651b334797c736">Kalender Mood Pixels 14 Hari &amp; Kartu Weekly Wrapped</span></li>
+        <li class="flex items-center gap-2"><span class="text-[var(--teal-ok)] font-extrabold">&bull;</span> <span data-ags-copy="copy_dec5d4447f4bb7267865">Kunci Privasi PIN 4-Digit &amp; Ekspor Catatan (.txt)</span></li>
+      </ul>
+      <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex items-center justify-between">
+        <div>
+          <div class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_83ee1768e635b39ddda8">Sekali Bayar (Lifetime)</span></div>
+          <div class="font-extrabold text-2xl text-[var(--brand-royal)]">Rp15.000</div>
+        </div>
+        <button type="button" onclick="addPremiumToCart()" class="px-5 py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-sm font-extrabold hover:bg-[var(--brand-royal-dark)]">
+          <span data-ags-copy="copy_4ab3d82c5d3556a1d52a">Aktifkan Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN / DAFTAR AKUN (2-Tab Jelas: Masuk & Daftar + Info Akun / Logout) -->
+  <div id="auth-modal" onclick="backdropClose(event, 'auth-modal')" class="hidden fixed inset-0 z-[70] bg-black/55 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-md w-full p-5 sm:p-6 space-y-4 border border-[var(--border-hairline)] shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase text-[var(--sky-deep)]"><span data-ags-copy="copy_50a755b51d6fd755f290">Akun AwareMind</span></span>
+          <h3 id="auth-modal-title" class="text-xl font-extrabold text-[var(--ink-navy)]">Masuk ke Akunmu</h3>
+        </div>
+        <button type="button" onclick="closeModal('auth-modal')" class="w-8 h-8 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] font-bold">✕</button>
+      </div>
+
+      <!-- Logged-in Account View -->
+      <div id="auth-loggedin-view" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-1">
+          <div id="ags-profile-photo" class="w-14 h-14 rounded-full overflow-hidden bg-[var(--sky-soft)] flex items-center justify-center font-extrabold text-[var(--brand-royal)]" aria-label="Foto profil"></div>
+          <div id="auth-user-name" class="font-extrabold text-base text-[var(--ink-navy)]"></div>
+          <div id="auth-user-email" class="text-xs text-[var(--ink-muted)]"></div>
+          <div id="auth-user-tier" class="inline-block mt-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]">AKUN FREE</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeModal('auth-modal');switchView('library');" class="py-2.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)] font-extrabold text-xs"><span data-ags-copy="copy_8849bc3fba58fd460b15">Buka Library Saya</span></button>
+          <button type="button" onclick="logoutUser()" class="py-2.5 rounded-full bg-[var(--coral-soft)] text-[var(--coral-alert)] font-extrabold text-xs"><span data-ags-copy="copy_bc1a2fa9a772029ac9f8">Keluar Akun</span></button>
+        </div>
+        <div id="ags-profile-editor" class="space-y-2 border rounded-2xl p-3"><label for="ags-display-name" class="block text-xs font-bold">Nama panggilan</label><input id="ags-display-name" maxlength="60" class="w-full border rounded-xl px-3 py-2 text-sm"><label for="ags-avatar-file" class="block text-xs font-bold">Foto profil (PNG, JPG, WebP)</label><input id="ags-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-xs"><div class="flex gap-2"><button type="button" id="ags-profile-save" class="flex-1 rounded-full py-2 bg-[var(--brand-royal)] text-white font-bold text-xs">Simpan Profil</button><button type="button" id="ags-profile-remove" class="rounded-full border px-3 text-xs">Hapus Foto</button></div><p id="ags-profile-status" class="text-xs" role="status"></p></div>
+        <button type="button" id="auth-account-reset" onclick="sendAccountPasswordReset()" class="w-full py-2 text-xs font-bold underline">Buat / Ubah Password melalui Email</button>
+      </div>
+
+      <!-- Guest Form View (2 Clear Tabs: Masuk vs Daftar Baru) -->
+      <div id="auth-guest-view" class="space-y-4">
+        <div id="auth-tabs" class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
+          <button type="button" id="auth-tab-login" onclick="setAuthTab('login')" class="py-2 rounded-xl text-xs font-extrabold bg-white text-[var(--brand-royal)] shadow-sm">Masuk</button>
+          <button type="button" id="auth-tab-register" onclick="setAuthTab('register')" class="py-2 rounded-xl text-xs font-bold text-[var(--ink-muted)]">Daftar Akun Baru</button>
+        </div>
+
+        <p id="auth-helper-text" class="text-xs text-[var(--ink-muted)] leading-relaxed">
+          Masuk untuk menyimpan riwayat jurnal, streak harian, status Premium, dan mengakses produk di <strong>Library Saya</strong>.
+        </p>
+
+        <div class="space-y-3">
+          <div id="auth-name-wrap" class="hidden">
+            <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1"><span data-ags-copy="copy_66d40050efcd475e7022">Nama Panggilan</span></label>
+            <input id="auth-name" type="text" placeholder="Contoh: Fatih" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-sm"  data-ags-placeholder="placeholder_60846dc8762c6c751421"/>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1"><span data-ags-copy="copy_d79966890b2637a903be">Email Aktif</span></label>
+            <input id="auth-email" type="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-sm"  data-ags-placeholder="placeholder_aca5fa0d272620827a85"/>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[var(--ink-navy)] mb-1"><span data-ags-copy="copy_df99761d53bf22cdfc82">Password (min. 6 karakter)</span></label>
+            <input id="auth-password" type="password" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-sm"  data-ags-placeholder="placeholder_e7adc3cad46257a27033"/>
+          </div>
+
+          <div id="auth-confirm-wrap" class="hidden"><label for="auth-confirm-password" class="block text-xs font-bold mb-1">Ulangi password</label><input id="auth-confirm-password" type="password" autocomplete="new-password" class="w-full px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] text-sm"></div>
+          <button type="button" id="auth-submit-btn" onclick="submitAuthForm()" class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white font-extrabold text-sm hover:bg-[var(--brand-royal-dark)] shadow-sm">
+            Masuk Sekarang
+          </button>
+
+          <button type="button" id="auth-reset-btn" onclick="sendAuthLink('reset')" class="w-full py-2 text-xs font-bold underline">Lupa Password?</button>
+          <button type="button" id="auth-resend-btn" onclick="sendAuthLink('resend')" class="w-full py-2 text-xs font-bold underline">Kirim ulang email verifikasi</button>
+          <button type="button" id="auth-magic-btn" onclick="sendAuthLink('magic')" class="w-full py-2 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] hover:text-[var(--brand-royal)] font-bold text-xs">
+            <span data-ags-copy="copy_3bbc54d7d4a9c5f40789">Atau kirim link login otomatis ke email</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- NATIVE FIXED BOTTOM TAB BAR (Auto-shown on Mobile/Tablet < 1024px, hidden on Desktop) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[var(--border-hairline)] px-2 py-2 grid grid-cols-4 gap-1 shadow-[0_-6px_20px_-10px_rgba(18,26,74,0.12)]">
+    <button type="button" data-nav="explore" onclick="switchView('explore')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span class="text-[10px] font-bold"><span data-ags-copy="copy_69c4ddb4d12eb0ad1902">Beranda</span></span>
+    </button>
+    <button type="button" data-nav="checkin" onclick="switchView('checkin')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      <span class="text-[10px] font-bold"><span data-ags-copy="copy_a91ad1e3cba157104198">Jurnal</span></span>
+    </button>
+    <button type="button" data-nav="sessions" onclick="switchView('sessions')" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span class="text-[10px] font-bold"><span data-ags-copy="copy_d0aa82059149ce88950b">Sesi</span></span>
+    </button>
+    <button type="button" data-nav="library" onclick="switchView('library')" class="nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 transition">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <span class="text-[10px] font-bold"><span data-ags-copy="copy_0a298df621bd7b2cb154">Library</span></span>
+      <span id="mob-lib-count" class="absolute top-0.5 right-5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--teal-ok)] text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+    </button>
+  </nav>
+
+  <!-- TOAST (z-[80]) -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-5 left-4 right-4 lg:left-auto lg:right-5 z-[80] bg-[var(--ink-navy)] text-white px-5 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold max-w-sm"></div>
+
+  <script>
+    const ICONS = {
+      all: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+      self: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+      inter: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      brain: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a7 7 0 0 0-7 7c0 2.5 1.3 4.7 3.2 6l.8 3h6l.8-3c1.9-1.3 3.2-3.5 3.2-6a7 7 0 0 0-7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>',
+      money: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>',
+      future: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+      create: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>'
+    };
+
+    const SPACES = [
+      { id: "ALL", label: "Semua 6 Ruang", icon: ICONS.all },
+      { id: "Self Space", label: "01. Self Space", icon: ICONS.self },
+      { id: "Interpersonal", label: "02. Interpersonal", icon: ICONS.inter },
+      { id: "Brain Boost", label: "03. Brain Boost", icon: ICONS.brain },
+      { id: "Money Wise", label: "04. Money Wise", icon: ICONS.money },
+      { id: "Future Ready", label: "05. Future Ready", icon: ICONS.future },
+      { id: "Create", label: "06. Create", icon: ICONS.create }
+    ];
+
+    // Real 600x150 PDF banners (zero piggy bank; Mindy on Student Budget Tracker!)
+    const PRODUCTS = [
+      { id: "ss-2", featured: true, space: "Self Space", tag: "E-Book", bg: "from-[#3D2E96] to-[#5845C4]", img: "assets/optimized/52cda08b2307f8929d39.webp", title: "Self-Discovery Workbook", format: "Docs", formatLabel: "Google Docs / Word", price: 10000, desc: "Workbook refleksi mendalam dengan 30 kartu pertanyaan untuk menemukan nilai hidup dan kekuatan dirimu.", contents: ["30 Kartu Pertanyaan Refleksi", "Peta Kekuatan & Nilai Diri", "Panduan Menulis Ekspresif"] },
+      { id: "bb-1", featured: true, space: "Brain Boost", tag: "Interactive", bg: "from-[#1A9BFF] to-[#14B8A6]", img: "assets/optimized/024407d591fe2b4edad5.webp", title: "Anti-BrainRot 30-Day Tracker", format: "Notion", formatLabel: "Notion / Google Sheets", price: 6000, desc: "Pelacak kebiasaan 30 hari untuk memangkas mindless scrolling dan mengembalikan fokus belajar mendalam.", contents: ["Tracker Screen Time 30 Hari", "Checklist Kebiasaan Deep Work", "Grafik Progres Fokus Otomatis"] },
+      { id: "mw-1", featured: true, space: "Money Wise", tag: "Spreadsheet", bg: "from-[#14967F] to-[#1A9BFF]", img: "assets/optimized/f15a8a3300ea2fd3f8d5.webp", title: "Student Budget Tracker", format: "Sheets", formatLabel: "Google Sheets / Excel", price: 8000, desc: "Template pencatatan uang saku, pemasukan, dan pengeluaran otomatis bersama Mindy agar keuangan tetap rapi.", contents: ["Dashboard Arus Kas Otomatis", "Alokasi Pos Kebutuhan & Tabungan", "Laporan Ringkas Bulanan"] },
+      { id: "ss-1", featured: false, space: "Self Space", tag: "Workbook", bg: "from-[#43329A] to-[#6B5CE7]", img: "assets/optimized/53b98554f71f5f805802.webp", title: "Emotional Reset Workbook", format: "PDF", formatLabel: "PDF Interaktif / Canva", price: 8000, desc: "Panduan praktis mengenali pemicu emosi, menenangkan overthinking, dan menyusun langkah pemulihan harian.", contents: ["Lembar Pemetaan Pemicu Emosi", "Emotion Wheel & Grounding 5 Menit", "Template Evaluasi Malam"] },
+      { id: "in-1", featured: false, space: "Interpersonal", tag: "Guide", bg: "from-[#2E63C8] to-[#1A9BFF]", img: "assets/optimized/73c8c75ceee198e767ea.webp", title: "Healthy Boundaries Guide", format: "PDF", formatLabel: "PDF Interaktif", price: 7000, desc: "Cara asertif mengatakan tidak tanpa rasa bersalah dalam pertemanan, keluarga, maupun hubungan romantis.", contents: ["Skrip Komunikasi Asertif", "Checklist Batasan Sehat", "Latihan Studi Kasus Relasi"] },
+      { id: "in-2", featured: false, space: "Interpersonal", tag: "Cards", bg: "from-[#43329A] to-[#2B82E6]", img: "assets/optimized/46c77d1fbf0d6446cc38.webp", title: "Relationship Check-in Kit", format: "Docs", formatLabel: "Google Docs / Canva", price: 9000, desc: "Kartu diskusi dan lembar refleksi komunikasi untuk menjaga keterbukaan dan mengurangi kesalahpahaman.", contents: ["Deep Talk Cards Mingguan", "Panduan Mendengar Aktif", "Template Resolusi Konflik"] },
+      { id: "bb-2", featured: false, space: "Brain Boost", tag: "Template", bg: "from-[#392B95] to-[#1A9BFF]", img: "assets/optimized/8b7f8de3e7bc2d510ac5.webp", title: "Study Planner & PPT Estetik", format: "Canva", formatLabel: "Canva Template / Sheets", price: 8000, desc: "Jadwal belajar mingguan terstruktur lengkap dengan 20+ slide presentasi kuliah yang bersih dan rapi.", contents: ["Weekly & Exam Study Planner", "20+ Slide Presentasi Siap Edit", "Tracker Tugas & Deadline"] },
+      { id: "mw-2", featured: false, space: "Money Wise", tag: "Challenge", bg: "from-[#14967F] to-[#3A7BD5]", img: "assets/optimized/3fc6b38711bb264e6cbc.webp", title: "30-Day No-Spend Challenge", format: "PDF", formatLabel: "PDF Interaktif", price: 5000, desc: "Tantangan 30 hari mengendalikan belanja impulsif dengan misi harian dan lembar refleksi pengeluaran.", contents: ["Kalender Tantangan 30 Hari", "Refleksi Pemicu Belanja Impulsif", "Tracker Target Dana Darurat"] },
+      { id: "fr-1", featured: false, space: "Future Ready", tag: "Career Kit", bg: "from-[#352682] to-[#1A9BFF]", img: "assets/optimized/fb6e656d0959cb02a72e.webp", title: "Career Map & Scholarship Kit", format: "Sheets", formatLabel: "Google Sheets / Canva", price: 9000, desc: "Peta kejelasan arah karier dan pelacak syarat serta tenggat pendaftaran beasiswa dalam satu paket praktis.", contents: ["Tabel Pelacak Tenggat Beasiswa", "Kanvas Career Clarity Map", "Checklist Berkas Wawancara"] },
+      { id: "fr-2", featured: false, space: "Future Ready", tag: "ATS Docs", bg: "from-[#EFEBFD] to-[#E4F2FF]", img: "assets/optimized/e66ed72364d9263e2fdd.webp", title: "Template CV ATS & Cover Letter", format: "Docs", formatLabel: "Google Docs / Word", price: 10000, desc: "Template CV ramah sistem ATS beserta panduan menulis kata kerja aksi untuk melamar magang dan kerja.", contents: ["3 Variasi CV ATS-Friendly", "Template Cover Letter ID & EN", "Checklist Lolos Screening HR"] },
+      { id: "cr-1", featured: false, space: "Create", tag: "Notion", bg: "from-[#E8F4FF] to-[#EFEBFD]", img: "assets/optimized/eed317229c8d21e7a477.webp", title: "Project Launchpad Kit", format: "Notion", formatLabel: "Notion / Google Docs", price: 8000, desc: "Panduan bertahap mengubah ide di kepala menjadi karya atau proyek pertama yang benar-benar selesai.", contents: ["Kanvas Validasi Ide Cepat", "Timeline Eksekusi 14 Hari", "Checklist Anti-Perfeksionisme"] },
+      { id: "cr-2", featured: false, space: "Create", tag: "Canva", bg: "from-[#EFEBFD] to-[#E6F7F4]", img: "assets/optimized/901850ebf09d1133e78d.webp", title: "Portfolio & Content Canva Kit", format: "Canva", formatLabel: "Canva Template / PPT", price: 10000, desc: "Paket desain portofolio digital dan konten media sosial untuk membangun personal branding profesional.", contents: ["15+ Template Portofolio Karya", "Template Carousel Edukasi", "Panduan Storytelling Visual"] }
+    ];
+
+    const BUNDLINGS = [
+      { id: "bnd-1", img: "assets/optimized/5ec1df2aeedb47d454dc.webp", title: "Paket Anti-Stres & Rapi Uang", spaces: "Self Space + Money Wise", price: 11000, normal: 21000, items: ["Emotional Reset Workbook", "Student Budget Tracker", "30-Day No-Spend Challenge"] },
+      { id: "bnd-2", img: "assets/optimized/90de0853db736fbd5c11.webp", title: "Paket Sukses Kuliah & Karier", spaces: "Brain Boost + Future Ready", price: 12000, normal: 25000, items: ["Anti-BrainRot 30-Day Tracker", "Template CV ATS & Cover Letter", "Career Map & Scholarship Kit"] },
+      { id: "bnd-3", img: "assets/optimized/142584a361ad63691732.webp", title: "Paket Fokus & Berani Berkarya", spaces: "Brain Boost + Create", price: 10000, normal: 22000, items: ["Study Planner & PPT Estetik", "Project Launchpad Kit", "Portfolio & Content Canva Kit"] }
+    ];
+
+    // Custom crisp SVG Mood Faces (zero system emojis!)
+    function moodFaceSvg(val, size = 16) {
+      const stroke = "#121A4A";
+      const mouths = {
+        5: `<path d="M8 14.5c1.2 1.8 6.8 1.8 8 0" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`,
+        4: `<path d="M9 14.5c1 1.2 5 1.2 6 0" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`,
+        3: `<line x1="9" y1="15" x2="15" y2="15" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`,
+        2: `<path d="M9 16c1-1.2 5-1.2 6 0" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`,
+        1: `<path d="M8.5 16.5c1.5-1.8 5.5-1.8 7 0" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`
+      };
+      return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="shrink-0">
+        <circle cx="9" cy="10" r="1.4" fill="${stroke}"/>
+        <circle cx="15" cy="10" r="1.4" fill="${stroke}"/>
+        ${mouths[val] || mouths[3]}
+      </svg>`;
+    }
+
+    const MOODS = [
+      { val: 5, label: "Sangat Baik", bg: "#DCFCE7", border: "#86EFAC", pixelBg: "#B6F0C8" },
+      { val: 4, label: "Baik", bg: "#E0F2FE", border: "#7DD3FC", pixelBg: "#BBE2FA" },
+      { val: 3, label: "Biasa", bg: "#FEF9C3", border: "#FDE047", pixelBg: "#FCE99F" },
+      { val: 2, label: "Cukup", bg: "#FFEDD5", border: "#FDBA74", pixelBg: "#E6D0FA" },
+      { val: 1, label: "Buruk", bg: "#FEE2E2", border: "#FCA5A5", pixelBg: "#D8B4F8" }
+    ];
+
+    const JOURNAL_MODES = [
+      { id: "free", label: "Tulis Bebas", premium: false, prompt: "" },
+      { id: "dump", label: "Brain Dump", premium: true, prompt: "1. Hal yang membuat kepala penuh saat ini:\n2. Mana yang berada dalam kendaliku:\n3. Satu hal yang bisa kulepaskan malam ini:" },
+      { id: "gratitude", label: "Gratitude 3 Hal", premium: true, prompt: "1. Satu hal kecil yang berjalan lancar hari ini:\n2. Satu momen yang kusyukuri:\n3. Apresiasi kecil untuk diriku sendiri:" },
+      { id: "reframe", label: "Reframing", premium: true, prompt: "1. Pikiran cemas yang muncul:\n2. Fakta objektif yang sebenarnya terjadi:\n3. Cara pandang yang lebih tenang & rasional:" }
+    ];
+
+    let toastTimer = null;
+    let state = {
+      user: null,
+      pendingAction: null,
+      activeSpace: "ALL",
+      cart: AGSCartStore.load(),
+      library: [],
+      isPremium: false,
+      streak: 3,
+      selectedMood: 4,
+      journalMode: "free",
+      pinCode: null,
+      isPinLocked: false,
+      referralApplied: false,
+      payMethod: "QRIS",
+      milestoneBuyers: 0,
+      healMindSeatsLeft: null,
+      bookings: [],
+      levelDay: 3,
+      crisisActive: false,
+      lastStuckSpace: "Brain Boost",
+      dimScores: { "Self Space": 80, "Money Wise": 30, "Interpersonal": 45, "Future Ready": 70, "Brain Boost": 65, "Create": 50 },
+      moodPixels: [5, 3, 5, 3, 4, 2, 1, 5, 5, 4, 2, 2, 5, 1],
+      journals: [
+        { date: "Kemarin", space: "Brain Boost", mode: "Tulis Bebas", mood: "Cukup", text: "Susah mulai mengerjakan tugas karena terdistraksi media sosial hampir dua jam." }
+      ]
+    };
+
+    const formatRp = (n) => "Rp" + Number(n).toLocaleString("id-ID");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add("hidden"), 3200);
+    }
+
+    function backdropClose(e, id) {
+      if (e.target === e.currentTarget) closeModal(id);
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        ["auth-modal", "cart-modal", "premium-modal", "preview-modal", "wrapped-modal", "library-modal"].forEach(closeModal);
+      }
+    });
+
+    // Clean Full-Bleed HD Banner Header (Zero AI-slop gradient padding boxes!)
+    function buildProductVisual(p, roundedAll = false) {
+      const radius = roundedAll ? "rounded-2xl border border-[var(--border-hairline)]" : "border-b border-[#E8EEFA]";
+      if (p.img) {
+        return `<div class="banner-frame w-full bg-white ${roundedAll ? 'p-1 rounded-2xl border border-[var(--border-hairline)]' : 'p-2.5 pb-0'}">
+          <div class="overflow-hidden rounded-xl border border-[#EAF0FA]">
+            <img src="${escapeProductText(p.img)}" alt="${escapeProductText(p.title)}" loading="${roundedAll ? 'eager' : 'lazy'}" decoding="async" class="w-full h-auto block" />
+          </div>
+        </div>`;
+      }
+      return `<div class="banner-frame w-full bg-white ${roundedAll ? 'p-1 rounded-2xl border border-[var(--border-hairline)]' : 'p-2.5 pb-0'}">
+        <div class="overflow-hidden rounded-xl border border-[#EAF0FA] bg-[#F4F7FF] aspect-[4/1] px-3.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--sky-deep)] truncate">${escapeProductText(p.space)}</div>
+            <div class="text-sm font-extrabold text-[var(--ink-navy)] leading-tight mt-0.5">${escapeProductText(p.title)}</div>
+          </div>
+          <img loading="lazy" decoding="async" src="assets/optimized/02d419490d4ba3e3ae07.webp" alt="Mindy" class="h-12 w-auto object-contain shrink-0" />
+        </div>
+      </div>`;
+    }
+
+    function buildProductCard(p, isCarousel = false) {
+      const owned = state.library.some(i => i.id === p.id);
+      const comingSoon = !!p.comingSoon && !owned;
+      return `
+        <div class="product-tile surface-card rounded-[22px] overflow-hidden flex flex-col justify-between bg-white ${isCarousel ? 'snap-start shrink-0 w-[275px] sm:w-auto' : ''}">
+          <div>
+            ${buildProductVisual(p, false)}
+            <div class="p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <h3 class="font-extrabold text-[15px] text-[var(--ink-navy)] leading-snug">${p.title}</h3>
+                <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] border border-[var(--border-hairline)]">${comingSoon ? 'Coming Soon' : p.tag}</span>
+              </div>
+              <p class="text-xs text-[var(--ink-muted)] leading-relaxed line-clamp-2">${p.desc}</p>
+            </div>
+          </div>
+          <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 space-y-3">
+            <div class="font-extrabold text-base text-[var(--ink-navy)]">${formatRp(p.price)}</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="openPreview('${p.id}')" class="py-2 rounded-full border border-[var(--border-hairline)] text-[var(--ink-navy)] text-xs font-extrabold hover:bg-[var(--bg-subtle)] transition">Intip Isi</button>
+              <button type="button" ${comingSoon ? 'disabled aria-disabled="true"' : `onclick="${owned ? "switchView('library')" : `addToCart('${p.id}')`}"`} class="py-2 rounded-full ${comingSoon ? 'bg-[var(--bg-canvas)] text-[var(--ink-muted)] cursor-not-allowed' : owned ? 'bg-[var(--teal-ok)] text-white' : 'bg-[var(--sky-primary)] hover:bg-[var(--sky-deep)] text-white'} text-xs font-extrabold transition">
+                ${comingSoon ? 'Segera Hadir' : owned ? 'Di Library' : 'Beli'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let catalogLoaded = false;
+    function renderFeatured() {
+      if (typeof catalogLoaded !== "undefined" && !catalogLoaded) { document.getElementById("special-picks").hidden = true; return; }
+      const preferred = ["ss-2", "bb-1", "mw-1"];
+      const marked = PRODUCTS.filter(p => p.featured && !p.comingSoon);
+      const selected = marked.length ? marked.slice(0,3) : PRODUCTS.filter(p=>!p.comingSoon).sort((a,b) => {
+        const rank = p => preferred.includes(p.id) ? preferred.indexOf(p.id) : 99;
+        return rank(a)-rank(b);
+      }).slice(0,3);
+      const grid = document.getElementById("featured-grid");
+      grid.innerHTML = selected.map(p => buildProductCard(p)).join("");
+      grid.style.gridTemplateColumns = selected.length < 3 ? `repeat(${Math.max(1,selected.length)}, minmax(0,1fr))` : "";
+      document.getElementById("special-picks").hidden = !selected.length;
+    }
+
+    function renderSpaceTabs() {
+      document.getElementById("space-tabs").innerHTML = SPACES.map(s => {
+        const active = state.activeSpace === s.id;
+        return `<button type="button" onclick="selectSpace('${s.id}')" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition ${active ? 'pill-filter-active' : 'pill-filter-idle'}">${s.icon}<span>${s.label}</span></button>`;
+      }).join("");
+    }
+
+    function selectSpace(id) { state.activeSpace = id; renderSpaceTabs(); renderCatalog(); }
+
+    function renderCatalog() {
+      if (!catalogLoaded) {
+        document.getElementById("catalog-grid").innerHTML = `<div class="col-span-full surface-card rounded-3xl p-8 text-center text-sm text-[var(--ink-muted)]">Memuat katalog terbaru...</div>`;
+        return;
+      }
+      const fmt = document.getElementById("filter-format").value;
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        return (state.activeSpace === "ALL" || p.space === state.activeSpace) &&
+               (fmt === "ALL" || p.format === fmt) &&
+               (!q || p.title.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+      });
+      const grid = document.getElementById("catalog-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full surface-card rounded-3xl p-8 text-center text-sm text-[var(--ink-muted)]">Produk tidak ditemukan untuk filter ini. Pilih Semua 6 Ruang untuk melihat seluruh katalog.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(buildProductCard).join("");
+    }
+
+    function renderBundlings() {
+      document.getElementById("bundling-grid").innerHTML = BUNDLINGS.map(b => {
+        const owned = state.library.some(item => item.id === b.id);
+        return `
+          <div class="surface-card rounded-[24px] overflow-hidden flex flex-col justify-between bg-white">
+            ${b.img ? `<div class="p-2.5 pb-0"><div class="overflow-hidden rounded-xl border border-[#EAF0FA]"><img src="${b.img}" alt="${b.title}" class="w-full h-auto block" /></div></div>` : ''}
+            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)]">${b.spaces}</span>
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)]">${b.items.length} Produk</span>
+              </div>
+              <h3 class="font-extrabold text-lg text-[var(--ink-navy)]">${b.title}</h3>
+              <ul class="text-xs text-[var(--ink-muted)] space-y-1.5 font-medium">
+                ${b.items.map(it => `<li class="flex items-center gap-2"><span class="text-[var(--sky-primary)] font-extrabold">&bull;</span><span>${it}</span></li>`).join("")}
+              </ul>
+            </div>
+            <div class="pt-4 mt-5 border-t border-[var(--border-hairline)] flex items-center justify-between">
+              <div>
+                <div class="text-xs text-[var(--ink-muted)] line-through">${formatRp(b.normal)}</div>
+                <div class="font-extrabold text-xl text-[var(--brand-royal)]">${formatRp(b.price)}</div>
+              </div>
+              <button type="button" onclick="${owned ? "switchView('library')" : `addBundlingToCart('${b.id}')`}" class="px-4 py-2 rounded-full ${owned ? 'bg-[var(--teal-ok)]' : 'bg-[var(--sky-primary)] hover:bg-[var(--sky-deep)]'} text-white text-xs font-extrabold whitespace-nowrap">
+                ${owned ? 'Di Library' : 'Ambil Paket'}
+              </button>
+            </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // AUTH & NAVIGATION
+    function requireAuth(callback, preferRegister = false) {
+      if (state.user) { callback(); return; }
+      state.pendingAction = callback;
+      if (preferRegister) authTabMode = "register";
+      openAuthModal();
+    }
+    let authTabMode = "login";
+    let recoveryUserId = null;
+    let authHydrateGeneration = 0;
+    // Use this deployment's origin so that recovery can be tested on its own preview.
+    // Only the exact approved preview origin should be added in Supabase Redirect URLs.
+    const authRedirect = location.origin + "/";
+    const recoveryRedirect = authRedirect + "?auth=recovery";
+    const recoveringFromLink = new URLSearchParams(location.search).get("auth") === "recovery";
+    const authCallbackError = new URLSearchParams(location.hash.slice(1)).get("error_code")
+      || new URLSearchParams(location.search).get("error_code");
+
+    function openPasswordRecovery(session) {
+      if (!session?.user || authCallbackError) return;
+      recoveryUserId = session.user.id;
+      document.getElementById("auth-loggedin-view").classList.add("hidden");
+      document.getElementById("auth-guest-view").classList.remove("hidden");
+      document.getElementById("auth-email").value = session.user.email || "";
+      setAuthTab("recovery");
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
+
+    function setAuthTab(mode) {
+      if (recoveryUserId && mode !== "recovery") return;
+      if (authTabMode !== mode) {
+        document.getElementById("auth-password").value = "";
+        document.getElementById("auth-confirm-password").value = "";
+      }
+      authTabMode = mode;
+      const isReg = mode === "register";
+      const isRecovery = mode === "recovery";
+      document.getElementById("auth-modal-title").textContent = isRecovery ? "Buat Password Baru" : isReg ? "Daftar Akun Baru" : "Masuk ke Akunmu";
+      document.getElementById("auth-name-wrap").classList.toggle("hidden", !isReg);
+      document.getElementById("auth-email").readOnly = isRecovery;
+      document.getElementById("auth-tabs").classList.toggle("hidden", isRecovery);
+      document.getElementById("auth-confirm-wrap").classList.toggle("hidden", !(isReg || isRecovery));
+      document.getElementById("auth-helper-text").textContent = isRecovery ? "Buat password baru untuk email yang ditampilkan. Setelah disimpan, kamu dapat masuk menggunakan email dan password ini." : isReg ? "Gunakan email aktif. Verifikasi email sebelum masuk. Jika sudah punya akun, gunakan Lupa Password." : "Masuk dengan email dan password akunmu. Jika belum punya password, gunakan Lupa Password.";
+      document.getElementById("auth-submit-btn").textContent = isRecovery ? "Simpan Password Baru" : isReg ? "Daftar & Verifikasi Email" : "Masuk Sekarang";
+      document.getElementById("auth-password").autocomplete = isReg || isRecovery ? "new-password" : "current-password";
+      document.getElementById("auth-reset-btn").classList.toggle("hidden", mode !== "login");
+      document.getElementById("auth-magic-btn").classList.toggle("hidden", mode !== "login");
+      document.getElementById("auth-resend-btn").classList.toggle("hidden", isRecovery);
+      document.getElementById("auth-tab-login").className = !isReg
+        ? "py-2 rounded-xl text-xs font-extrabold bg-white text-[var(--brand-royal)] shadow-sm"
+        : "py-2 rounded-xl text-xs font-bold text-[var(--ink-muted)]";
+      document.getElementById("auth-tab-register").className = isReg
+        ? "py-2 rounded-xl text-xs font-extrabold bg-white text-[var(--brand-royal)] shadow-sm"
+        : "py-2 rounded-xl text-xs font-bold text-[var(--ink-muted)]";
+    }
+
+    function openAuthModal() {
+      if (recoveryUserId) { setAuthTab("recovery"); document.getElementById("auth-modal").classList.remove("hidden"); return; }
+      const loggedIn = !!state.user;
+      document.getElementById("auth-loggedin-view").classList.toggle("hidden", !loggedIn);
+      document.getElementById("auth-guest-view").classList.toggle("hidden", loggedIn);
+      if (loggedIn) {
+        document.getElementById("auth-modal-title").textContent = "Profil Akunmu";
+        document.getElementById("auth-user-name").textContent = "Hai, " + state.user.name;
+        if (window.AGSProfile) window.AGSProfile.load().catch(() => {});
+        document.getElementById("auth-user-email").textContent = state.user.email;
+        document.getElementById("auth-user-tier").textContent = state.isPremium ? "AKUN PREMIUM LIFETIME" : "AKUN FREE";
+      } else {
+        setAuthTab(authTabMode === "recovery" ? "login" : authTabMode);
+      }
+      document.getElementById("auth-modal").classList.remove("hidden");
+    }
+
+    function authError(error, fallback) {
+      if (error?.status === 429 || ["over_email_send_rate_limit", "over_request_rate_limit"].includes(error?.code)) {
+        return "Terlalu banyak permintaan. Tunggu beberapa menit sebelum mencoba lagi.";
+      }
+      if (error?.code === "email_not_confirmed") return "Email belum dikonfirmasi. Buka tautan verifikasi dari inbox atau folder spam.";
+      if (error?.code === "weak_password") return "Password belum memenuhi ketentuan keamanan. Gunakan password yang lebih panjang dan unik.";
+      if (error?.code === "user_already_exists" || error?.code === "email_exists") return "Jika akun sudah terdaftar, gunakan Lupa Password.";
+      if (error?.code === "same_password") return "Gunakan password yang berbeda dari password sebelumnya.";
+      if (error?.code === "invalid_credentials") return "Email atau password salah. Gunakan Lupa Password jika perlu.";
+      return fallback;
+    }
+
+    async function submitAuthForm() {
+      const button = document.getElementById("auth-submit-btn");
+      if (!sb) { showToast("Layanan akun belum tersedia. Muat ulang dan coba lagi."); return; }
+      if (button.disabled) return;
+      const mode = authTabMode;
+      const emailInput = document.getElementById("auth-email");
+      const email = emailInput.value.trim().toLowerCase();
+      const passwordInput = document.getElementById("auth-password");
+      const password = passwordInput.value;
+      if (mode !== "recovery" && (!email || !emailInput.validity.valid)) { showToast("Masukkan alamat email aktif yang valid."); return; }
+      if (password.length < 6) { showToast("Password minimal 6 karakter."); return; }
+      if (mode !== "login" && password !== document.getElementById("auth-confirm-password").value) { showToast("Kedua password harus sama."); return; }
+      button.disabled = true;
+      try {
+        if (mode === "recovery") {
+          const {data:{session}} = await sb.auth.getSession();
+          if (!recoveryUserId || session?.user.id !== recoveryUserId || session.user.email?.toLowerCase() !== email) {
+            showToast("Sesi reset sudah berubah. Keluar dan buka tautan reset terbaru untuk akun yang benar."); return;
+          }
+          const {error} = await sb.auth.updateUser({password});
+          if (error) throw error;
+          recoveryUserId = null;
+          passwordInput.value = "";
+          document.getElementById("auth-confirm-password").value = "";
+          history.replaceState(null, "", location.pathname);
+          setAuthTab("login");
+          closeModal("auth-modal");
+          showToast("Password berhasil diperbarui.");
+          await hydrateSupabaseUser(session.user);
+          return;
+        }
+        if (mode === "register") {
+          const fullName = document.getElementById("auth-name").value.trim() || email.split("@")[0];
+          const {data,error} = await sb.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:authRedirect}});
+          if (error) throw error;
+          setAuthTab("login");
+          if (data?.session?.user) { await hydrateSupabaseUser(data.session.user); closeModal("auth-modal"); showToast("Akun berhasil masuk."); }
+          else showToast("Cek inbox atau spam. Jika email sudah terdaftar, gunakan Lupa Password; jangan daftar ulang.");
+        } else {
+          const {data,error} = await sb.auth.signInWithPassword({email,password});
+          if (error) throw error;
+          await hydrateSupabaseUser(data.user);
+          closeModal("auth-modal");
+          showToast("Berhasil masuk.");
+          if (state.pendingAction) { const fn = state.pendingAction; state.pendingAction = null; fn(); }
+        }
+        passwordInput.value = "";
+        document.getElementById("auth-confirm-password").value = "";
+      } catch (error) {
+        showToast(authError(error, mode === "recovery" ? "Password belum berubah. Coba lagi atau minta tautan reset baru." : "Autentikasi belum berhasil. Periksa koneksi dan coba lagi."));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function sendAuthLink(mode) {
+      const emailInput = document.getElementById("auth-email");
+      const email = emailInput.value.trim().toLowerCase();
+      if (!email || !emailInput.validity.valid) { showToast("Masukkan alamat email aktif yang valid."); return; }
+      if (!sb) { showToast("Layanan akun belum tersedia. Coba lagi nanti."); return; }
+      const reset = mode === "reset";
+      const button = document.getElementById(reset ? "auth-reset-btn" : mode === "resend" ? "auth-resend-btn" : "auth-magic-btn");
+      if (button.disabled) return;
+      button.disabled = true;
+      try {
+        const {error} = reset
+          ? await sb.auth.resetPasswordForEmail(email, {redirectTo:recoveryRedirect})
+          : mode === "resend" ? await sb.auth.resend({type:"signup",email,options:{emailRedirectTo:authRedirect}}) : await sb.auth.signInWithOtp({email,options:{emailRedirectTo:authRedirect,shouldCreateUser:false}});
+        if (error && !["otp_disabled", "user_not_found", "signup_disabled"].includes(error.code)) throw error;
+        showToast("Jika email terdaftar, tautan akan dikirim. Cek inbox dan folder spam.");
+      } catch (error) {
+        showToast(authError(error, "Tautan belum terkirim. Coba lagi nanti."));
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    async function sendAccountPasswordReset() {
+      const button = document.getElementById("auth-account-reset");
+      if (button.disabled || !sb) return;
+      button.disabled = true;
+      try {
+        const {data:{user},error:identityError} = await sb.auth.getUser();
+        if (identityError || !user?.email || user.id !== state.user?.id) throw new Error("Sesi akun berubah");
+        const {error} = await sb.auth.resetPasswordForEmail(user.email,{redirectTo:recoveryRedirect});
+        if (error) throw error;
+        showToast("Tautan pembuatan password dikirim. Buka email akun yang tertera pada profil.");
+      } catch(error) { showToast(authError(error,"Tautan gagal dikirim. Masuk ulang dan coba lagi.")); }
+      finally { button.disabled = false; }
+    }
+
+    async function logoutUser() {
+      if (sb) {
+        const {error} = await sb.auth.signOut({scope:"local"});
+        if (error) { showToast("Gagal keluar. Coba lagi."); return; }
+      }
+      recoveryUserId = null; authHydrateGeneration++;
+      setAuthTab("login");
+      state.user = null;
+      state.cart = [];
+      AGSCartStore.clear();
+      state.library = [];
+      state.bookings = []; state.journals = [];
+      state.isPremium = false;
+      const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
+      renderLibrary(); renderBookings();
+      document.getElementById("btn-auth-nav").textContent = "Masuk";
+      document.getElementById("nav-tier-badge").textContent = "FREE";
+      document.getElementById("nav-tier-badge").className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]";
+      updateBadges();
+      closeModal("auth-modal");
+      switchView("explore");
+      showToast("Kamu telah keluar dari akun.");
+    }
+
+    function switchView(viewName) {
+      if (viewName === "library" && !state.user) { requireAuth(() => switchView("library")); return; }
+      ["explore", "checkin", "sessions", "library"].forEach(v => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== viewName);
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.style.backgroundColor = active ? "var(--sky-soft)" : "transparent";
+        btn.style.color = active ? "var(--brand-royal)" : "var(--ink-navy)";
+      });
+      if (viewName === "checkin") renderCheckinView();
+      if (viewName === "library") renderLibrary();
+      if (viewName === "sessions") renderBookings();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function scrollToCatalog() {
+      document.getElementById("catalog-section").scrollIntoView({ behavior: "smooth" });
+    }
+
+    // MODALS & CART
+    function openPreview(id) {
+      const demos = {"mw-1":"student-budget-tracker.html?demo=1", "mw-2":"no-spend-challenge.html?demo=1"};
+      if (Object.hasOwn(demos,id)) { location.assign(demos[id]); return; }
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById("prev-space").textContent = `${p.space} · ${p.formatLabel}`;
+      document.getElementById("prev-title").textContent = p.title;
+      document.getElementById("prev-visual-box").innerHTML = buildProductVisual(p, true);
+      document.getElementById("prev-desc").textContent = p.desc;
+      document.getElementById("prev-price").textContent = formatRp(p.price);
+      const contentsList = document.getElementById("prev-contents");
+      contentsList.replaceChildren();
+      const owned = !!state.user && state.library.some(item => item.id === p.id);
+      if (owned) {
+        for (const content of p.contents) { const li = document.createElement("li"); li.textContent = String(content); contentsList.append(li); }
+      } else {
+        for (let i = 0; i < Math.min(3, p.contents.length || 3); i++) { const li = document.createElement("li"); li.className = "select-none blur-[3px]"; li.textContent = "Materi Growth Toolkit"; li.setAttribute("aria-hidden", "true"); contentsList.append(li); }
+        const notice = document.createElement("li"); notice.className = "list-none text-xs font-bold text-[var(--brand-royal)]"; notice.textContent = "Detail lengkap terbuka setelah pembelian terverifikasi."; contentsList.append(notice);
+      }
+      const previewButton = document.getElementById("prev-add-btn");
+      previewButton.disabled = !!p.comingSoon;
+      previewButton.textContent = p.comingSoon ? "Coming Soon" : "Tambah ke Keranjang";
+      previewButton.onclick = p.comingSoon ? null : () => { addToCart(p.id); closeModal("preview-modal"); };
+      document.getElementById("preview-modal").classList.remove("hidden");
+    }
+
+    function addToCart(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      if (!p) return;
+      if(p.comingSoon) { showToast("Produk ini masih Coming Soon dan belum bisa dibeli."); return; }
+      if (!catalogLoaded) return;
+      if (!state.cart.some(c => c.id === id)) {
+        state.cart.push({ id: p.id, title: p.title, meta: p.space + " · " + p.formatLabel, price: p.price, kind: "product" });
+        updateBadges();
+      }
+      openCartModal();
+    }
+
+    function addBundlingToCart(id) {
+      const b = BUNDLINGS.find(x => x.id === id);
+      if (!b) return;
+      if (!state.cart.some(c => c.id === id)) {
+        state.cart.push({ id: b.id, title: b.title, meta: `Paket Bundling ${b.items.length} Produk`, price: b.price, kind: "bundling" });
+        updateBadges();
+      }
+      openCartModal();
+    }
+
+    function addPremiumToCart() {
+      if (state.isPremium) { showToast("Akunmu sudah berstatus Premium Lifetime."); closeModal("premium-modal"); return; }
+      closeModal("premium-modal");
+      if (!state.cart.some(c => c.id === "premium-tier")) {
+        state.cart.push({ id: "premium-tier", title: "Akun Premium AwareMind (Lifetime)", meta: "4 Mode Jurnal, Mood Pixels & Weekly Wrapped", price: 15000, kind: "premium" });
+        updateBadges();
+      }
+      openCartModal();
+    }
+
+    function addMentoringToCart() {
+      const [title, priceStr] = document.getElementById("mentoring-option").value.split("|");
+      state.cart.push({ id: "mentor-" + Date.now(), title, meta: "1-on-1 Mentoring (By Appointment)", price: parseInt(priceStr, 10), kind: "mentoring" });
+      updateBadges();
+      openCartModal();
+    }
+
+    function openCartModal() { const m = document.getElementById("checkout-status-msg"); if (m) m.classList.add("hidden"); const b = document.getElementById("btn-checkout-submit"); if (b) { b.disabled = false; b.textContent = "Kirim Bukti & Selesaikan Pesanan"; b.onclick = completeCheckout; } renderCartModal(); document.getElementById("cart-modal").classList.remove("hidden"); }
+    function openPremiumModal() { document.getElementById("premium-modal").classList.remove("hidden"); }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add("hidden"); }
+
+    function selectPayMethod(m) {
+      state.payMethod = m;
+      document.getElementById("pay-qris").className = m === "QRIS" ? "py-2 rounded-xl border-2 border-[var(--brand-royal)] bg-[var(--brand-soft)] text-[var(--brand-royal)] text-xs font-extrabold" : "py-2 rounded-xl border border-[var(--border-hairline)] bg-white text-[var(--ink-muted)] text-xs font-bold";
+      document.getElementById("pay-dana").className = m === "DANA" ? "py-2 rounded-xl border-2 border-[var(--brand-royal)] bg-[var(--brand-soft)] text-[var(--brand-royal)] text-xs font-extrabold" : "py-2 rounded-xl border border-[var(--border-hairline)] bg-white text-[var(--ink-muted)] text-xs font-bold";
+    }
+
+    function applyReferral() {
+      const code = document.getElementById("referral-input").value.trim().toUpperCase();
+      const msg = document.getElementById("referral-msg");
+      if (code.length >= 4) {
+        state.referralApplied = true;
+        msg.textContent = `Kode ${code} aktif. Diskon 5% diterapkan.`;
+        msg.classList.remove("hidden");
+      } else {
+        state.referralApplied = false;
+        msg.classList.add("hidden");
+        showToast("Masukkan kode referral Ambassador minimal 4 karakter.");
+      }
+      renderCartModal();
+    }
+
+    function removeFromCart(idx) { state.cart.splice(idx, 1); updateBadges(); renderCartModal(); }
+
+    function renderCartModal() {
+      const list = document.getElementById("cart-items-list");
+      if (!state.cart.length) {
+        list.innerHTML = `<div class="p-4 rounded-xl bg-[var(--bg-canvas)] text-center text-xs text-[var(--ink-muted)]">Keranjangmu masih kosong.</div>`;
+      } else {
+        list.innerHTML = state.cart.map((c, idx) => `
+          <div class="flex items-center justify-between p-3 rounded-xl border border-[var(--border-hairline)] bg-white">
+            <div><div class="text-sm font-bold text-[var(--ink-navy)]">${escapeProductText(c.title)}</div><div class="text-[11px] text-[var(--ink-muted)]">${escapeProductText(c.meta)}</div></div>
+            <div class="flex items-center gap-3"><span class="text-sm font-extrabold text-[var(--brand-royal)]">${formatRp(c.price)}</span><button type="button" onclick="removeFromCart(${idx})" class="text-xs text-[var(--coral-alert)] font-bold">Hapus</button></div>
+          </div>
+        `).join("");
+      }
+      const sub = state.cart.reduce((s, c) => s + c.price, 0);
+      const disc = state.referralApplied ? Math.round(sub * 0.05) : 0;
+      document.getElementById("cart-subtotal").textContent = formatRp(sub);
+      document.getElementById("cart-disc-row").classList.toggle("hidden", !state.referralApplied || sub === 0);
+      document.getElementById("cart-discount").textContent = "-" + formatRp(disc);
+      document.getElementById("cart-total").textContent = formatRp(sub - disc);
+    }
+
+    function setCheckoutMsg(text, isError = false) {
+      const box = document.getElementById("checkout-status-msg");
+      if (!box) return;
+      box.textContent = text;
+      box.className = isError
+        ? "p-3 rounded-xl text-xs font-bold leading-relaxed bg-[var(--coral-soft)] text-[var(--coral-alert)] border border-[#F5C6C8]"
+        : "p-3 rounded-xl text-xs font-bold leading-relaxed bg-[var(--teal-soft)] text-[var(--teal-ok)] border border-[#B5E5DC]";
+      box.classList.remove("hidden");
+    }
+
+    function completeCheckout() {
+      setCheckoutMsg("Checkout belum siap. Muat ulang halaman. Jika sudah transfer, simpan bukti dan jangan membayar ulang.", true);
+    }
+
+    function updateBadges() {
+      AGSCartStore.save(state.cart);
+      document.getElementById("nav-cart-count").textContent = state.cart.length;
+      document.getElementById("nav-lib-count").textContent = state.library.length;
+      document.getElementById("mob-lib-count").textContent = state.library.length;
+    }
+
+    async function openLibraryAsset(idx, button) {
+      const item = state.library[idx];
+      if (!item) return;
+      const url = AGSCartStore.productAccess(item);
+      if (url) {
+        if (item.id === "mw-1" || item.id === "mw-2") { location.assign(url); return; }
+        const path = AGSPrivateStorage.objectPath(url, "product-files");
+        if (path) {
+          if (!sb || !state.user) { showToast("Masuk untuk mengunduh produk."); return; }
+          if (button) button.disabled = true;
+          try { await AGSPrivateStorage.download(sb, "product-files", path); }
+          catch (error) { showToast(error.message); }
+          finally { if (button) button.disabled = false; }
+          return;
+        }
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+      showToast("Link produk ini belum tersedia. Hubungi admin untuk memperbarui aksesnya.");
+    }
+
+    function renderLibrary() {
+      const waBanner = document.getElementById("wa-group-banner");
+      if (waBanner) waBanner.classList.toggle("hidden", state.library.length === 0 && !state.isPremium);
+      const grid = document.getElementById("library-grid");
+      if (!state.library.length) {
+        grid.innerHTML = `<div class="col-span-full surface-card rounded-3xl p-8 text-center space-y-3">
+          <p class="text-sm text-[var(--ink-muted)]">Library Saya masih kosong. Produk yang kamu beli akan otomatis tersimpan di sini seumur hidup.</p>
+          <button type="button" onclick="switchView('explore')" class="px-5 py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold">Jelajahi Marketplace</button>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = state.library.map((item, idx) => `
+        <div class="surface-card rounded-3xl p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2">
+            <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[var(--teal-soft)] text-[var(--teal-ok)]">Akses Lifetime</span>
+            <h3 class="font-extrabold text-base text-[var(--ink-navy)]">${escapeProductText(item.title)}</h3>
+            <p class="text-xs text-[var(--ink-muted)]">${escapeProductText(item.meta)}</p>
+          </div>
+          <button type="button" onclick="openLibraryAsset(${idx}, this)" ${AGSCartStore.productAccess(item) ? '' : 'disabled'} class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
+            ${item.id === "mw-1" || item.id === "mw-2" ? "Buka Aplikasi Money Wise" : "Akses Produk Kamu Di Sini"}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    // ==================== LEVEL PROGRESSION (Exact Mockup 2 Horizontal Layout) ====================
+    function simulateLevel(day) {
+      state.levelDay = day;
+      state.crisisActive = false;
+      [1, 3, 7].forEach(n => {
+        const b = document.getElementById("sim-btn-" + n);
+        const active = day === n;
+        b.className = active
+          ? "px-3 py-1 rounded-full text-xs font-bold border border-[var(--brand-royal)] bg-[var(--brand-soft)] text-[var(--brand-royal)]"
+          : "px-3 py-1 rounded-full text-xs font-bold border border-[var(--border-hairline)] bg-white text-[var(--ink-muted)] hover:border-[var(--brand-royal)]";
+      });
+      updateLevelUI();
+    }
+
+    function updateLevelUI() {
+      const sp = document.getElementById("journal-space").value || state.lastStuckSpace;
+      const rec = PRODUCTS.find(p => p.space === sp) || PRODUCTS[1];
+      const d = state.levelDay;
+      const checkSvg = `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-1.1 14.2L6.8 12l1.4-1.4 2.7 2.7 5.5-5.5 1.4 1.4z"/></svg>`;
+      const lockSvg = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+      const mindyFloat = `<img loading="lazy" decoding="async" src="assets/optimized/02d419490d4ba3e3ae07.webp" alt="Mindy" class="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0 drop-shadow-md" />`;
+
+      const step1Active = d < 3;
+      const step2Active = d >= 3 && d < 7;
+      const step3Active = d >= 7;
+
+      const cta2 = state.crisisActive
+        ? `<div class="text-xs font-bold text-[var(--coral-alert)] pt-1">Prioritaskan keselamatan &amp; dukungan darurat.</div>`
+        : `<button type="button" onclick="openPreview('${rec.id}')" class="mt-2 px-4 py-2 rounded-xl bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)] shadow-sm">Intip ${rec.title} ${formatRp(rec.price)}</button>`;
+
+      const cta3 = state.crisisActive
+        ? `<div class="text-xs font-bold text-[var(--coral-alert)] pt-1">Hubungi layanan darurat 119 ext. 8 / 112.</div>`
+        : `<div class="mt-2 flex flex-wrap gap-2">
+            <a href="https://healmind-ivory.vercel.app/?source=awaresoul&ref=AS-219C84&counselor=hm-1" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-[var(--teal-ok)] text-white text-xs font-extrabold hover:opacity-95 shadow-sm inline-flex items-center gap-1">Ke Portal HealMind ↗</a>
+            <button type="button" onclick="switchView('sessions')" class="px-3.5 py-2 rounded-xl bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)] shadow-sm">1-on-1 Mentoring</button>
+          </div>`;
+
+      const LEVEL_IMGS = {
+        l1: "assets/optimized/2a113f8fa3da8e74a706.webp",
+        l2a: "assets/optimized/048f28295ec48fa4e0dd.webp",
+        l2l: "assets/optimized/846dbd48d46dffd72ec5.webp",
+        l3a: "assets/optimized/f2f21d468fe5c7a96c59.webp",
+        l3l: "assets/optimized/d7e55b94f95cae36e167.webp"
+      };
+      document.getElementById("level-stepper").className = "grid md:grid-cols-3 gap-4 items-stretch";
+      document.getElementById("level-stepper").innerHTML = `
+        <!-- Level 1 -->
+        <div class="h-full flex flex-col justify-between rounded-2xl p-3 bg-white border ${step1Active ? 'border-[var(--sky-primary)] ring-2 ring-[#1A9BFF]/20 shadow-md' : 'border-[var(--border-hairline)] opacity-90'} gap-3 transition">
+          <div class="h-36 sm:h-40 w-full rounded-xl bg-[#F8FAFF] overflow-hidden flex items-center justify-center p-1.5">
+            <img src="${LEVEL_IMGS.l1}" alt="Level 1 — Hari 1-2 Check-In Harian" class="max-h-full max-w-full object-contain" />
+          </div>
+          <div class="min-h-[40px] flex items-center">
+            ${step1Active
+              ? '<p class="text-xs text-[var(--ink-muted)] leading-snug">Catat mood &amp; refleksi harian gratis bersama Mindy.</p>'
+              : '<span class="text-xs font-bold text-[var(--teal-ok)]">✓ Tahap Check-In selesai</span>'}
+          </div>
+        </div>
+
+        <!-- Level 2 -->
+        <div class="h-full flex flex-col justify-between rounded-2xl p-3 bg-white border ${step2Active ? 'border-[var(--sky-primary)] ring-2 ring-[#1A9BFF]/20 shadow-md' : 'border-[var(--border-hairline)]'} gap-3 transition">
+          <div class="h-36 sm:h-40 w-full rounded-xl bg-[#F8FAFF] overflow-hidden flex items-center justify-center p-1.5">
+            <img src="${(step2Active || step3Active) ? LEVEL_IMGS.l2a : LEVEL_IMGS.l2l}" alt="Level 2 — Hari ke-3 Rekomendasi Growth Toolkit" class="max-h-full max-w-full object-contain" />
+          </div>
+          <div class="min-h-[40px] flex items-center">
+            ${step2Active
+              ? `<div class="w-full">${cta2}</div>`
+              : step3Active
+                ? '<span class="text-xs font-bold text-[var(--teal-ok)]">✓ Rekomendasi Toolkit terbuka</span>'
+                : '<span class="text-xs text-[var(--ink-muted)]">Terbuka otomatis di Hari ke-3</span>'}
+          </div>
+        </div>
+
+        <!-- Level 3 -->
+        <div class="h-full flex flex-col justify-between rounded-2xl p-3 bg-white border ${step3Active ? 'border-[var(--brand-royal)] ring-2 ring-[#43329A]/20 shadow-md' : 'border-[var(--border-hairline)]'} gap-3 transition">
+          <div class="h-36 sm:h-40 w-full rounded-xl bg-[#F8FAFF] overflow-hidden flex items-center justify-center p-1.5">
+            <img src="${step3Active ? LEVEL_IMGS.l3a : LEVEL_IMGS.l3l}" alt="Level 3 — Hari ke-7 1-on-1 Mentoring / HealMind" class="max-h-full max-w-full object-contain" />
+          </div>
+          <div class="min-h-[40px] flex items-center">
+            ${step3Active
+              ? `<div class="w-full">${cta3}</div>`
+              : '<span class="text-xs text-[var(--ink-muted)]">Terbuka otomatis di Hari ke-7</span>'}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateWordCount() {
+      const txt = document.getElementById("journal-text").value.trim();
+      const count = txt ? txt.split(/\s+/).length : 0;
+      document.getElementById("word-count-label").textContent = `${count} kata`;
+    }
+
+    function selectJournalMode(modeId) {
+      const m = JOURNAL_MODES.find(x => x.id === modeId);
+      if (m.premium && !state.isPremium) { openPremiumModal(); return; }
+      state.journalMode = modeId;
+      document.getElementById("journal-text").value = m.id === "free" ? "" : m.prompt + "\n";
+      updateWordCount();
+      renderCheckinView();
+    }
+
+    function togglePinSetup() {
+      if (!state.isPremium) { openPremiumModal(); return; }
+      if (!state.pinCode) {
+        state.pinCode = "1234";
+        showToast("Kunci PIN Privasi aktif (PIN: 1234). Klik lagi untuk mengunci layar.");
+      } else {
+        state.isPinLocked = true;
+        renderCheckinView();
+      }
+    }
+
+    function unlockJournalPin() {
+      if (document.getElementById("pin-unlock-input").value.trim() === state.pinCode) {
+        state.isPinLocked = false;
+        document.getElementById("pin-unlock-input").value = "";
+        renderCheckinView();
+        showToast("Jurnal terbuka.");
+      } else {
+        showToast("PIN tidak cocok. Masukkan 1234.");
+      }
+    }
+
+    function openWrappedModal() {
+      if (!state.isPremium) { openPremiumModal(); return; }
+      const mObj = MOODS.find(m => m.val === state.selectedMood) || MOODS[1];
+      document.getElementById("wrapped-mood").textContent = mObj.label;
+      document.getElementById("wrapped-streak").textContent = `${state.streak} Hari`;
+      document.getElementById("wrapped-space").textContent = state.lastStuckSpace;
+      document.getElementById("wrapped-modal").classList.remove("hidden");
+    }
+
+    function exportJournalText() {
+      if (!state.isPremium) { openPremiumModal(); return; }
+      const lines = state.journals.map(j => `[${j.date}] ${j.space} (${j.mode}) — Mood: ${j.mood}\n${j.text}\n`).join("\n---\n\n");
+      const blob = new Blob([`AwareMind Growth Space — Catatan Jurnal\n\n${lines}`], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Jurnal_AwareMind.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("File Jurnal_AwareMind.txt berhasil diunduh.");
+    }
+
+    function renderCheckinView() {
+      document.getElementById("pin-lock-screen").classList.toggle("hidden", !state.isPinLocked);
+      document.getElementById("journal-workspace").classList.toggle("hidden", state.isPinLocked);
+      updateLevelUI();
+
+      // 5 Mood Pills (Exact Mockup 2)
+      document.getElementById("mood-selector").innerHTML = MOODS.map(m => {
+        const active = state.selectedMood === m.val;
+        return `<button type="button" onclick="state.selectedMood=${m.val};renderCheckinView();" class="px-3.5 py-2 rounded-full border text-xs font-bold transition inline-flex items-center gap-1.5" style="background:${m.bg};border-color:${active ? '#43329A' : m.border};box-shadow:${active ? '0 0 0 2px rgba(67,50,154,0.2)' : 'none'};">
+          ${moodFaceSvg(m.val, 16)}
+          <span class="text-[var(--ink-navy)]">${m.label}</span>
+        </button>`;
+      }).join("");
+
+      // Underline Tabs (Exact Mockup 2)
+      document.getElementById("journal-modes").innerHTML = JOURNAL_MODES.map(m => {
+        const active = state.journalMode === m.id;
+        const locked = m.premium && !state.isPremium;
+        return `<button type="button" onclick="selectJournalMode('${m.id}')" class="pb-2.5 text-sm whitespace-nowrap transition ${active ? 'tab-underline-active' : 'tab-underline-idle'}">
+          ${m.label}${locked ? ' · Pro' : ''}
+        </button>`;
+      }).join("");
+
+      document.getElementById("streak-counter").textContent = `Streak: ${state.streak} Hari`;
+      document.getElementById("premium-lock-overlay").classList.toggle("hidden", state.isPremium);
+
+      // 6-Space Bars (Exact Mockup 2: 2 cols x 3 rows)
+      const order = ["Self Space", "Money Wise", "Interpersonal", "Future Ready", "Brain Boost", "Create"];
+      document.getElementById("dimension-bars").innerHTML = order.map((sp, idx) => {
+        const val = state.dimScores[sp] || 50;
+        const barColor = idx % 2 === 0 ? "var(--brand-royal)" : "var(--sky-primary)";
+        return `<div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-bold"><span class="text-[var(--ink-navy)]">${sp}</span><span class="text-[var(--ink-navy)]">${val}%</span></div>
+          <div class="w-full h-2.5 bg-[var(--bg-subtle)] rounded-full overflow-hidden"><div class="h-full rounded-full transition-all duration-300" style="width:${val}%;background:${barColor};"></div></div>
+        </div>`;
+      }).join("");
+
+      // 14-Day Mood Pixels (Exact Mockup 2: 7x2 pastel squares with clean SVG faces)
+      document.getElementById("mood-pixels-grid").innerHTML = state.moodPixels.map((mv, idx) => {
+        const mo = MOODS.find(x => x.val === mv) || MOODS[2];
+        return `<div class="py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5" style="background:${mo.pixelBg};">
+          ${moodFaceSvg(mv, 15)}
+          <span class="text-[9px] font-bold text-[var(--ink-navy)]">Day ${idx + 1}</span>
+        </div>`;
+      }).join("");
+
+      document.getElementById("journal-history").innerHTML = state.journals.map(j => `
+        <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-1">
+          <div class="flex justify-between text-xs font-bold text-[var(--brand-royal)]"><span>${j.space} &middot; ${j.mode}</span><span>${j.date} &middot; ${j.mood}</span></div>
+          <p class="text-xs text-[var(--ink-navy)] leading-relaxed">${j.text}</p>
+        </div>
+      `).join("");
+    }
+
+    function submitJournal() {
+      const txt = document.getElementById("journal-text").value.trim();
+      if (!txt) { showToast("Tuliskan refleksi singkatmu terlebih dahulu."); return; }
+      (() => {
+        const space = document.getElementById("journal-space").value;
+        const riskWords = ["bunuh diri", "menyakiti diri", "ingin mati", "akhiri hidup"];
+        const isRisk = riskWords.some(w => txt.toLowerCase().includes(w));
+        state.crisisActive = isRisk;
+        document.getElementById("crisis-guardrail").classList.toggle("hidden", !isRisk);
+
+        const mObj = MOODS.find(m => m.val === state.selectedMood) || MOODS[1];
+        const modeObj = JOURNAL_MODES.find(x => x.id === state.journalMode);
+        state.journals.unshift({ date: "Hari Ini", space, mode: modeObj.label, mood: mObj.label, text: txt });
+        if (sb && state.user?.id) {
+          sb.from("journals").insert({ user_id: state.user.id, space, mode: modeObj.label, mood_val: state.selectedMood, mood_label: mObj.label, content: txt, is_crisis_flagged: isRisk });
+          sb.from("profiles").update({ streak: state.streak + 1, level_day: state.levelDay }).eq("id", state.user.id);
+        }
+        state.moodPixels.shift();
+        state.moodPixels.push(state.selectedMood);
+        state.streak += 1;
+        state.lastStuckSpace = space;
+        // Dynamically update 6-Space progress bar!
+        state.dimScores[space] = Math.min(100, (state.dimScores[space] || 50) + 5);
+
+        if (!isRisk && state.selectedMood <= 2) {
+          state.levelDay = state.levelDay >= 3 ? 7 : 3;
+        }
+
+        const insightBox = document.getElementById("reflection-insight-box");
+        if (state.isPremium && !isRisk) {
+          insightBox.classList.remove("hidden");
+          document.getElementById("reflection-insight-content").innerHTML = `
+            <p><strong>Validasi:</strong> Wajar merasa ${mObj.label.toLowerCase()} saat menghadapi dinamika di area <strong>${space}</strong>.</p>
+            <p><strong>Micro-Action 5 Menit:</strong> Pilih 1 langkah paling ringan di area ${space} dan kerjakan selama 5 menit tanpa gangguan notifikasi.</p>
+          `;
+        } else {
+          insightBox.classList.add("hidden");
+        }
+
+        document.getElementById("journal-text").value = "";
+        updateWordCount();
+        renderCheckinView();
+        try { localStorage.setItem("ags_guest_journals", JSON.stringify(state.journals.slice(0, 20))); } catch(e) {}
+        showToast(isRisk ? "Keselamatanmu adalah prioritas utama." : (state.user ? "Refleksi hari ini tersimpan ke akunmu." : "Refleksi tersimpan di perangkat ini (daftar akun untuk sinkron antar perangkat)."));
+      })();
+    }
+
+    
+    const escapeProductText = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function renderBookings() {
+      const el = document.getElementById("bookings-list");
+      if (!state.bookings.length) { el.innerHTML = "Belum ada jadwal sesi yang dipesan."; return; }
+      el.innerHTML = state.bookings.map(b => `
+        <div class="p-4 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex items-center justify-between mb-2">
+          <div><div class="font-bold text-[var(--ink-navy)]">${escapeProductText(b.title)}</div><div class="text-xs text-[var(--ink-muted)]">${escapeProductText(b.slot)}</div></div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--brand-soft)] text-[var(--brand-royal)]">${escapeProductText(b.type)}</span>
+        </div>
+      `).join("");
+    }
+
+    
+    // ==================== SUPABASE LIVE FULL-STACK INTEGRATION ====================
+    // Ganti 2 baris ini dengan Project URL & Anon Key dari Supabase -> Project Settings -> API
+    const SUPABASE_URL = window.SUPABASE_URL || "https://lioiufvcrjgkuqzqxhhb.supabase.co";
+    const SUPABASE_ANON_KEY = window.SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imxpb2l1ZnZjcmpna3VxenF4aGhiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1MDI3MTEsImV4cCI6MjExMTA3ODcxMX0.APN6bdlF8TC9QZ1lX7pOj_uEOZY6FQH13zPGSzAcOU4";
+    const sb = (!SUPABASE_URL.includes("GANTI_") && window.supabase)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    if (sb) sb.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") { recoveryUserId = null; authHydrateGeneration++; }
+      if (event === "PASSWORD_RECOVERY" && session?.user && !authCallbackError) {
+        // The actual Supabase recovery event, not an arbitrary URL query, authorizes this screen.
+        openPasswordRecovery(session);
+      }
+      setTimeout(async () => {
+        if (!session?.user) return;
+        const {data:{session:current}} = await sb.auth.getSession();
+        if (current?.user.id !== session.user.id) return;
+        if (recoveryUserId && recoveryUserId !== current.user.id) {
+          recoveryUserId = null; setAuthTab("login"); closeModal("auth-modal");
+          showToast("Akun berubah. Minta tautan reset baru untuk akun yang benar.");
+        }
+        hydrateSupabaseUser(current.user).catch(err => console.warn("Sinkronisasi akun belum selesai:", err));
+      }, 0);
+    });
+
+    async function initSupabaseLive() {
+      if (!sb) {
+        document.getElementById("catalog-grid").textContent = "Katalog belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.";
+        return;
+      }
+      try {
+        // The public catalog must not wait for unrelated counters or a login session.
+        const { data: dbProds, error: catalogError } = await sb.from("products").select("id,space,tag,title,format,format_label,price,description,contents,banner_url,is_featured,is_active,coming_soon").or("is_active.eq.true,coming_soon.eq.true");
+        if (catalogError || !dbProds) throw catalogError || new Error("Katalog tidak tersedia");
+        const originals = new Map(PRODUCTS.map(p=>[p.id,p]));
+        PRODUCTS.splice(0,PRODUCTS.length,...dbProds.map(dp=>({
+          id:dp.id,featured:!!dp.is_featured && !!dp.is_active,comingSoon:!!dp.coming_soon&&!dp.is_active,space:dp.space,tag:dp.tag||'Toolkit',
+          img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,
+          format:dp.format,formatLabel:dp.format_label,price:dp.price,
+          desc:dp.description||'',contents:Array.isArray(dp.contents)?dp.contents:[]
+        })));
+        catalogLoaded = true;
+        renderFeatured(); renderCatalog();
+
+        // A counter failure cannot hide the catalog.
+        try {
+        const { data: mCount } = await sb.rpc("get_milestone_count");
+        if (typeof mCount === "number") {
+          state.milestoneBuyers = mCount;
+          document.getElementById("milestone-badge").textContent = `${mCount}/100 Pembeli`;
+          const sub = document.getElementById("milestone-sub");
+          if (sub) sub.textContent = `${mCount}/100 Pembeli`;
+          document.getElementById("milestone-bar").style.width = `${Math.max(3, mCount)}%`;
+          document.getElementById("milestone-pct").textContent = `${mCount}%`;
+        }
+
+        } catch (counterError) { console.warn("Milestone belum tersedia:", counterError); }
+
+        // 4. Restore Authenticated User Session (Google / Magic Link Email)
+        const { data: { session } } = await sb.auth.getSession();
+        if (session && session.user) {
+          await hydrateSupabaseUser(session.user);
+        }
+        const requestedProduct = new URLSearchParams(location.search).get('buy');
+        if (['mw-1','mw-2'].includes(requestedProduct) && PRODUCTS.some(p=>p.id===requestedProduct)) {
+          if (session?.user) history.replaceState(null,'',location.pathname);
+          addToCart(requestedProduct);
+        }
+        if (!recoveringFromLink && !recoveryUserId && session?.user && state.cart.length && AGSCartStore.consumeResume()) openCartModal();
+        if (location.hash === '#library') switchView('library');
+        if (location.hash === '#sessions') switchView('sessions');
+      } catch (err) {
+        console.warn("Supabase sync warning:", err);
+        if (!catalogLoaded) document.getElementById("catalog-grid").innerHTML = `<div class="col-span-full surface-card rounded-3xl p-8 text-center text-sm text-[var(--ink-muted)]">Katalog belum berhasil dimuat. <button type="button" onclick="location.reload()" class="font-bold text-[var(--brand-royal)] underline">Coba lagi</button>.</div>`;
+      }
+    }
+
+    async function hydrateSupabaseUser(authUser) {
+      if (!authUser?.id || !authUser.email) return;
+      const generation = ++authHydrateGeneration;
+      if (state.user?.id !== authUser.id) {
+        if (state.user?.id) { state.cart = []; state.pendingAction = null; AGSCartStore.clear(); }
+        state.library = []; state.bookings = []; state.journals = []; state.isPremium = false; state.streak = 1; state.levelDay = 1;
+        const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
+        const badge = document.getElementById("nav-tier-badge"); badge.textContent = "FREE"; badge.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]";
+      }
+      const name = authUser.user_metadata?.full_name || authUser.email.split("@")[0];
+      state.user = { id: authUser.id, name, email: authUser.email };
+      updateBadges(); renderLibrary(); renderBookings();
+      const stillCurrent = () => generation === authHydrateGeneration && state.user?.id === authUser.id;
+      document.getElementById("checkout-email").value = authUser.email;
+      document.getElementById("btn-auth-nav").textContent = name.slice(0, 12);
+
+      const { data: prof } = await sb.from("profiles").select("*").eq("id", authUser.id).single();
+      if (!stillCurrent()) return;
+      if (prof) {
+        state.isPremium = !!prof.is_premium;
+        state.streak = prof.streak || 1;
+        state.levelDay = prof.level_day || 1;
+        if (state.isPremium) {
+          document.getElementById("nav-tier-badge").textContent = "PREMIUM";
+          document.getElementById("nav-tier-badge").className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[var(--teal-ok)] text-white";
+        }
+      }
+      if (!stillCurrent()) return;
+      if (window.AGSProfile) await window.AGSProfile.load({quiet:true}).catch(() => {});
+      if (!stillCurrent()) return;
+      await refreshAgsAccess({quiet:true});
+      if (!stillCurrent()) return;
+      const { data: wa } = await sb.from("app_settings").select("value").eq("key","wa_group_url").maybeSingle();
+      if (!stillCurrent()) return;
+      const waLink = document.getElementById("wa-group-link");
+      if (waLink) { const url = wa?.value || ""; waLink.classList.toggle("hidden", !/^https:\/\/chat\.whatsapp\.com\/[A-Za-z0-9]+/.test(url)); if (!waLink.classList.contains("hidden")) waLink.href = url; else waLink.removeAttribute("href"); }
+      const { data: jrn } = await sb.from("journals").select("*").eq("user_id", authUser.id).order("created_at", { ascending: false }).limit(20);
+      if (!stillCurrent()) return;
+      state.journals = [];
+      if (jrn && jrn.length) {
+        state.journals = jrn.map(j => ({ date: new Date(j.created_at).toLocaleDateString("id-ID"), space: j.space, mode: j.mode, mood: j.mood_label, text: j.content }));
+      }
+      updateBadges(); renderFeatured(); renderCatalog(); renderBundlings(); renderBookings(); renderLibrary();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try { const g = JSON.parse(localStorage.getItem("ags_guest_journals") || "null"); if (Array.isArray(g) && g.length) state.journals = g; } catch(e) {}
+      switchView("explore");
+      renderFeatured();
+      // commerce.js loads bundles from the database, including for visitors.
+      renderSpaceTabs();
+      renderCatalog();
+      updateBadges();
+      updateWordCount();
+      if (authCallbackError) {
+        showToast("Tautan akun sudah tidak berlaku atau gagal dibuka. Gunakan tautan email terbaru atau minta tautan baru.");
+        history.replaceState(null, "", location.pathname);
+      }
+      initSupabaseLive();
+    });
+  </script>
+  <script src="private-storage.js" defer></script>
+  <script src="commerce.js" defer></script>
+  <script src="access-sync.js" defer></script>
+  <script src="services-referral.js" defer></script>
+  <script src="site-content.js" defer></script>
+  <script src="ags-profile.js" defer></script>
+  <script src="ags-final-features.js" defer></script>
+</body>
+</html>
