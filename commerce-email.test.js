@@ -7,6 +7,7 @@ async function invoke({method='POST',token='jwt',body={orderId:id},role='admin',
  process.env.NEXT_PUBLIC_SUPABASE_URL='https://lioiufvcrjgkuqzqxhhb.supabase.co';
  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY='test-anon';
  if(key) process.env.RESEND_API_KEY='test-resend'; else delete process.env.RESEND_API_KEY;
+ if(key) process.env.BREVO_API_KEY='test-brevo'; else delete process.env.BREVO_API_KEY;
  if(sender) process.env.EMAIL_FROM='AwareMind Growth Space <access@example.test>'; else delete process.env.EMAIL_FROM;
  process.env.AGS_MAIL_PROVIDER=provider;
  process.env.AGS_APPS_SCRIPT_URL=scriptUrl;
@@ -20,6 +21,7 @@ async function invoke({method='POST',token='jwt',body={orderId:id},role='admin',
   if(url.includes('/claim_ags_order_email')) return Response.json(!duplicate);
   if(url.includes('/user_library?')) return Response.json([{product_title:'<script>evil()</script>'}]);
   if(url==='https://api.resend.com/emails') return Response.json(sendOk?{id:'email-id'}:{error:'upstream failure'},{status:sendOk?200:400});
+  if(url==='https://api.brevo.com/v3/smtp/email') return Response.json(sendOk?{messageId:'brevo-message-id'}:{error:'upstream failure'},{status:sendOk?201:400});
   if(url===scriptUrl) {const payload=JSON.parse(options.body);return Response.json(sendOk?{ok:true,orderId:payload.orderId}:{ok:false,error:'send_failed'});}
   if(options.method==='PATCH') return new Response(null,{status:204});
   throw new Error('Unexpected URL '+url);
@@ -54,3 +56,4 @@ test('Apps Script status is separate from Resend and never exposes secret',async
 test('Apps Script receives only database buyer and purchased products after paid order',async()=>{const {res,calls}=await invoke({provider:'apps_script',key:false,sender:false,body:{orderId:id,buyerEmail:'attacker@example.test'}});assert.equal(res.statusCode,200);const call=calls.find(c=>c.url.includes('script.google.com'));const mail=JSON.parse(call.options.body);assert.equal(mail.to,'database-buyer@example.test');assert.ok(mail.html.includes('&lt;script&gt;'));assert.ok(!mail.html.includes('<script>'));assert.equal(call.options.headers['Content-Type'],'text/plain;charset=utf-8');assert.ok(calls.findIndex(c=>c.options.method==='PATCH')>calls.indexOf(call));});
 test('Apps Script failed acknowledgement keeps email unsent',async()=>{const {res,calls}=await invoke({provider:'apps_script',sendOk:false});assert.equal(res.statusCode,502);assert.ok(!calls.some(c=>c.options.method==='PATCH'));});
 test('Apps Script URL cannot redirect the mail secret to an untrusted host',async()=>{const {res,calls}=await invoke({provider:'apps_script',scriptUrl:'https://attacker.example/collect'});assert.equal(res.statusCode,503);assert.ok(!calls.some(c=>c.url.includes('attacker.example')));});
+test('Brevo uses the database buyer and does not mark failed sends as sent',async()=>{const {res,calls}=await invoke({provider:'brevo'});assert.equal(res.statusCode,200);const send=calls.find(c=>c.url==='https://api.brevo.com/v3/smtp/email');const mail=JSON.parse(send.options.body);assert.equal(mail.to[0].email,'database-buyer@example.test');assert.equal(mail.headers.IdempotencyKey,`ags-access-${id}`);assert.ok(mail.htmlContent.includes('&lt;script&gt;'));const failure=await invoke({provider:'brevo',sendOk:false});assert.equal(failure.res.statusCode,502);assert.ok(!failure.calls.some(c=>c.options.method==='PATCH'));});

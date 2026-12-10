@@ -110,7 +110,7 @@
  function renderBuyerBundles(){
   const grid=$('bundling-grid');if(!grid)return;grid.replaceChildren();
   const available=bundles.filter(b=>b.is_active&&b.ready);
-  const featured=available.find(b=>b.id==='bnd-2');const promo=$('featured-bundle');if(promo){promo.style.display=featured?'':'none';if(featured){$('featured-bundle-title').textContent=featured.title;const hero=promo.querySelector('img');if(hero&&featured.banner_url){hero.src=featured.banner_url;hero.alt=featured.title;}const badge=document.querySelector('[data-ags-copy="copy_9761c1713f88985d6f40"]');if(badge&&/^Bundling(?: \d+ Produk)?$/.test(badge.textContent.trim()))badge.textContent='Bundling '+featured.products.length+' Produk';$('featured-bundle-price').textContent=money(featured.price);$('featured-bundle-normal').textContent=featured.normal_price>featured.price?money(featured.normal_price):'';}}
+  const featured=available.find(b=>b.id==='bnd-2');const promo=$('featured-bundle');if(promo){promo.style.display=featured?'':'none';if(featured){$('featured-bundle-title').textContent=featured.title;const hero=promo.querySelector('img');if(hero&&featured.banner_url){hero.src=featured.banner_url;hero.alt=featured.title;}const badge=promo.querySelector('[data-ags-copy="copy_9761c1713f88985d6f40"], [data-ags-bundle-badge]');if(badge){badge.removeAttribute('data-ags-copy');badge.setAttribute('data-ags-bundle-badge','');badge.textContent=(document.documentElement.lang==='en'?`${featured.products.length}-product bundle`:'Bundling '+featured.products.length+' Produk');}$('featured-bundle-price').textContent=money(featured.price);$('featured-bundle-normal').textContent=featured.normal_price>featured.price?money(featured.normal_price):'';}}
   if(!available.length){grid.append(el('p',loaded?'Paket bundling sedang disiapkan. Produk satuan tetap tersedia di katalog.':'Memuat paket bundling...','col-span-full surface-card rounded-2xl p-5 text-sm'));return;}
   for(const b of available){
    const card=el('article',undefined,'surface-card rounded-3xl overflow-hidden bg-white');
@@ -181,7 +181,7 @@
     $('cart-subtotal').textContent=money(q.subtotal);$('cart-total').textContent=money(q.total_amount);
     $('cart-discount').textContent='-'+money(q.discount_amount);$('cart-disc-row').classList.toggle('hidden',!q.discount_amount);
     state.referralApplied=!!q.referral_code;
-    if(q.referral_code){msg.textContent='Kode '+q.referral_code+' berlaku. Diskon 10% sudah dihitung server.';msg.classList.remove('hidden');}
+    if(q.referral_code){msg.textContent=q.discount_amount>0?'Kode '+q.referral_code+' berlaku. Diskon 10% sudah dihitung server.':'Kode '+q.referral_code+' tercatat. Periode diskon 10% telah berakhir.';msg.classList.remove('hidden');}
     checkoutReady=true;btn.disabled=!paymentAvailable();setCheckoutMsg('Bayar sesuai Total Bayar hanya jika tujuan pembayaran tersedia. Jika sudah transfer, unggah bukti tanpa membayar ulang.');
    }catch(e){if(version===quoteVersion){$('cart-total').textContent='Belum terverifikasi';setCheckoutMsg(e.message,true);}}
   }

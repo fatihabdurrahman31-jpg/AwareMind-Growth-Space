@@ -4,6 +4,7 @@ function mailConfiguration() {
   const provider=process.env.AGS_MAIL_PROVIDER || 'resend';
   if(provider==='apps_script') return {provider,missing:['AGS_APPS_SCRIPT_URL','AGS_APPS_SCRIPT_SECRET'].filter(name=>!process.env[name])};
   if(provider==='resend') return {provider,missing:['RESEND_API_KEY','EMAIL_FROM'].filter(name=>!process.env[name])};
+  if(provider==='brevo') return {provider,missing:['BREVO_API_KEY','EMAIL_FROM'].filter(name=>!process.env[name])};
   return {provider,missing:['AGS_MAIL_PROVIDER']};
 }
 async function sendMail(orderId,to,subject,html) {
@@ -15,6 +16,11 @@ async function sendMail(orderId,to,subject,html) {
     const result=await response.json().catch(()=>({}));
     if(!response.ok || result.ok!==true || result.orderId!==orderId) return null;
     return {id:`apps-script-${orderId}`,alreadySent:result.alreadySent===true};
+  }
+  if(provider==='brevo') {
+    const response=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',signal:AbortSignal.timeout(15000),headers:{'api-key':process.env.BREVO_API_KEY,'Content-Type':'application/json'},body:JSON.stringify({sender:{email:process.env.EMAIL_FROM,name:'AwareMind Growth Space'},to:[{email:to}],subject,htmlContent:html,headers:{IdempotencyKey:`ags-access-${orderId}`}})});
+    const result=await response.json().catch(()=>({}));
+    return response.ok && result.messageId ? {id:result.messageId} : null;
   }
   const response=await fetch('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(15000),headers:{Authorization:`Bearer ${process.env.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':`ags-access-${orderId}`},body:JSON.stringify({from:process.env.EMAIL_FROM,to:[to],subject,html})});
   const result=await response.json().catch(()=>({}));

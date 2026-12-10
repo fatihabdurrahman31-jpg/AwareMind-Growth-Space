@@ -225,15 +225,15 @@ grant execute on function public.get_milestone_count() to anon, authenticated;
 -- STORAGE BUCKETS & UPLOAD POLICIES
 -- ============================================================================
 insert into storage.buckets (id, name, public) values ('product-banners', 'product-banners', true) on conflict do nothing;
-insert into storage.buckets (id, name, public) values ('product-files', 'product-files', true) on conflict do nothing;
-insert into storage.buckets (id, name, public) values ('payment-proofs', 'payment-proofs', true) on conflict do nothing;
+insert into storage.buckets (id, name, public) values ('product-files', 'product-files', false) on conflict (id) do update set public=false;
+insert into storage.buckets (id, name, public) values ('payment-proofs', 'payment-proofs', false) on conflict (id) do update set public=false;
 
 drop policy if exists "Public read storage" on storage.objects;
 drop policy if exists "Auth upload payment proofs" on storage.objects;
 drop policy if exists "Admins upload products" on storage.objects;
 
-create policy "Public read storage" on storage.objects for select using (bucket_id in ('product-banners', 'product-files', 'payment-proofs'));
-create policy "Auth upload payment proofs" on storage.objects for insert with check (bucket_id = 'payment-proofs' and auth.role() = 'authenticated');
+create policy "Public read storage" on storage.objects for select using (bucket_id = 'product-banners');
+create policy "Auth upload payment proofs" on storage.objects for insert to authenticated with check (bucket_id = 'payment-proofs' and auth.uid() is not null and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "Admins upload products" on storage.objects for insert with check (bucket_id in ('product-banners', 'product-files') and public.is_admin());
 
 -- ============================================================================

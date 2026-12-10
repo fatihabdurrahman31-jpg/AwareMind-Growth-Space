@@ -1576,6 +1576,7 @@
     }
 
     function renderCheckinView() {
+      if (!state.user && journalSyncStatus === "idle") loadGuestJournals();
       document.getElementById("pin-lock-screen").classList.toggle("hidden", !state.isPinLocked);
       document.getElementById("journal-workspace").classList.toggle("hidden", state.isPinLocked);
       document.getElementById("journal-history").parentElement.classList.toggle("hidden", state.isPinLocked);
@@ -1630,11 +1631,25 @@
           <p class="text-xs text-[var(--ink-navy)] leading-relaxed whitespace-pre-wrap break-words">${escapeProductText(j.text)}</p>
         </div>
       `).join("");
-      document.getElementById("journal-history-status").textContent = !state.user ? "Masuk untuk melihat catatan pribadi." : journalSyncStatus === "ready" ? (state.journals.length ? "20 refleksi terakhir (maksimal)." : "Belum ada jurnal tersimpan.") : journalSyncStatus === "error" ? "Riwayat belum berhasil dimuat. Buka ulang halaman untuk mencoba lagi." : "Memuat jurnal akun…";
+      document.getElementById("journal-history-status").textContent = !state.user ? (state.journals.length ? "Jurnal tamu tersimpan di browser ini saja. Masuk untuk sinkronisasi antarperangkat; catatan tamu tidak otomatis dipindah." : "Jurnal tamu tersimpan di browser ini saja. Masuk untuk sinkronisasi antarperangkat.") : journalSyncStatus === "ready" ? (state.journals.length ? "20 refleksi terakhir (maksimal)." : "Belum ada jurnal tersimpan.") : journalSyncStatus === "error" ? "Riwayat belum berhasil dimuat. Buka ulang halaman untuk mencoba lagi." : "Memuat jurnal akun…";
     }
 
     let journalSyncStatus = "idle", journalLoadVersion = 0, journalSaving = false, journalDraft = null;
     const journalSpaces = ["Self Space","Money Wise","Interpersonal","Future Ready","Brain Boost","Create"];
+    const guestJournalKey = "ags-guest-journal-v1";
+    function loadGuestJournals() {
+      let rows=[];
+      try { const parsed=JSON.parse(localStorage.getItem(guestJournalKey)||"[]");if(Array.isArray(parsed))rows=parsed.filter(r=>r&&typeof r.text==="string"&&journalSpaces.includes(r.space)&&Number.isFinite(Date.parse(r.created_at))).slice(-180); } catch {}
+      const days=new Set(),bySpace=Object.fromEntries(journalSpaces.map(k=>[k,new Set()])),moods=new Map();
+      for(const r of rows){const day=journalDay(r.created_at);days.add(day);bySpace[r.space].add(day);if(!moods.has(day))moods.set(day,r.mood_val);}
+      const today=journalDay(Date.now());let cursor=days.has(today)?today:shiftJournalDay(today,-1),streak=0;
+      while(days.has(cursor)){streak++;cursor=shiftJournalDay(cursor,-1);}
+      state.streak=streak;state.levelDay=Math.max(1,days.size);state.dimScores=Object.fromEntries(journalSpaces.map(k=>[k,Math.min(100,bySpace[k].size*5)]));
+      state.moodPixels=Array.from({length:14},(_,i)=>moods.get(shiftJournalDay(today,i-13))??null);
+      state.journals=rows.slice(-20).reverse().map(r=>({date:new Date(r.created_at).toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta"}),space:r.space,mode:r.mode,mood:r.mood,text:r.text}));
+      journalSyncStatus="ready";
+      return rows;
+    }
     function journalDay(value) {
       const parts = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date(value));
       const get = k=>parts.find(p=>p.type===k).value;
@@ -1673,12 +1688,18 @@
     }
     async function submitJournal() {
       if(journalSaving)return;
-      if(!state.user||!sb){showToast("Masuk terlebih dahulu untuk menyimpan jurnal secara pribadi.");requireAuth(()=>switchView("checkin"));return;}
       if(state.isPinLocked)return;
       const field=document.getElementById("journal-text"),txt=field.value.trim(),status=document.getElementById("journal-save-status"),btn=document.getElementById("journal-save-btn");
       if(!txt){showToast("Tuliskan refleksi singkatmu terlebih dahulu.");return;}
-      const uid=state.user.id,space=document.getElementById("journal-space").value,mObj=MOODS.find(m=>m.val===state.selectedMood)||MOODS[1],modeObj=JOURNAL_MODES.find(x=>x.id===state.journalMode);
+      const space=document.getElementById("journal-space").value,mObj=MOODS.find(m=>m.val===state.selectedMood)||MOODS[1],modeObj=JOURNAL_MODES.find(x=>x.id===state.journalMode);
       if(!journalSpaces.includes(space)||!modeObj||(modeObj.premium&&!state.isPremium))return;
+      if(!state.user){
+        try {const rows=loadGuestJournals();rows.push({created_at:new Date().toISOString(),space,mode:modeObj.label,mood_val:mObj.val,mood:mObj.label,text:txt});localStorage.setItem(guestJournalKey,JSON.stringify(rows.slice(-180)));loadGuestJournals();field.value="";updateWordCount();renderCheckinView();status.textContent="Tersimpan di browser ini. Masuk untuk menyimpan jurnal baru ke akun.";showToast("Refleksi tamu tersimpan di browser ini.");}
+        catch {status.textContent="Penyimpanan browser tidak tersedia. Salin tulisanmu sebelum menutup halaman.";}
+        return;
+      }
+      if(!sb){showToast("Layanan akun belum tersedia.");return;}
+      const uid=state.user.id;
       const isRisk=["bunuh diri","menyakiti diri","ingin mati","akhiri hidup"].some(w=>txt.toLowerCase().includes(w));
       state.crisisActive=isRisk;document.getElementById("crisis-guardrail").classList.toggle("hidden",!isRisk);updateLevelUI();
       const signature=JSON.stringify([uid,space,modeObj.label,mObj.val,txt]);
