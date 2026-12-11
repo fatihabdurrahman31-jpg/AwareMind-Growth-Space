@@ -23,9 +23,13 @@ h2,h3 { color: var(--ink); font-weight: 750; }
 }
 .brand { color: var(--ink); }
 .brand-mark {
-  color: #fff; background: var(--purple); border-radius: 13px;
-  font-family: Manrope, sans-serif;
+  background: #e9e5fa; border-radius: 13px;
+  overflow: hidden; display: grid; place-items: center;
+  width: 48px; height: 48px; flex: 0 0 48px;
 }
+.brand-mark img { width: 47px; height: 47px; object-fit: contain; }
+.gate-logo { display: inline-flex; align-items: center; gap: 9px; }
+.gate-logo img { width: 43px; height: 43px; object-fit: contain; background: #e9e5fa; border-radius: 12px; }
 .brand strong { color: var(--ink); font: 800 18px Manrope, sans-serif; }
 .brand small { color: #78819a; }
 .nav-item { color: #5d6780; border-radius: 12px; }
