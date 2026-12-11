@@ -9,7 +9,24 @@ const challenge=()=>({schemaVersion:1,startDate:'2026-12-01',dailyLimit:25000,da
 test('budget computes opening, income, expense and available balance',()=>{const s=core.summarize(budget(),'2026-12');assert.equal(s.balance,275000);assert.equal(s.expense,25000);assert.equal(s.categories['Makan & minum'],25000);});
 test('past cash flows carry over to next month',()=>assert.equal(core.summarize(budget(),'2027-01').opening,275000));
 test('a different month does not count current transactions twice',()=>{const s=core.summarize(budget(),'2027-01');assert.equal(s.income,0);assert.equal(s.expense,0);});
+test('budget reflection follows only the selected month and the owned budget document',()=>{
+ const d=budget();
+ assert.match(core.budgetReflection(d,'2027-01').title,/Mulai/);
+ assert.match(core.budgetReflection(d,'2026-12').title,/Kenali pola/);
+ d.transactions.push({id:'three',date:'2026-12-03',kind:'expense',category:'Hiburan',amount:15000,note:'Nongkrong'});
+ assert.match(core.budgetReflection(d,'2026-12').title,/Jeda/);
+ d.budgets['Makan & minum']=10000;
+ assert.match(core.budgetReflection(d,'2026-12').question,/Makan & minum/);
+ assert.match(core.budgetReflection(d,'2026-12','en').question,/Food & drinks/);
+});
 test('no-spend counts essential-only days without claiming real savings',()=>{const s=core.challengeSummary(challenge());assert.deepEqual(s,{recorded:3,success:2,estimated:40000,spent:40000});});
+test('challenge reflection uses only the challenge journal and never a budget license',()=>{
+ assert.match(core.challengeReflection(core.blank('challenge')).question,/belanja/);
+ assert.match(core.challengeReflection(challenge()).action,/pemicunya/);
+ const d=challenge();d.days['2026-12-03'].urge='';
+ assert.match(core.challengeReflection(d).action,/Mulai lagi/);
+ assert.match(core.challengeReflection(d,'en').action,/Start again/);
+});
 test('date helpers reject rolled over and malformed dates',()=>{assert.equal(core.validDate('2026-02-30'),false);assert.equal(core.validDate('2026-12-08'),true);assert.equal(core.addDays('2026-12-31',1),'2027-01-01');});
 test('valid demo and real document shapes pass',()=>{for(const k of ['budget','challenge']){assert.doesNotThrow(()=>core.validate(k,core.blank(k)));assert.doesNotThrow(()=>core.validate(k,core.demoData(k)));}});
 test('rejects invalid money, duplicated IDs and executable-shaped imported objects',()=>{for(const change of [d=>d.transactions[0].amount=-1,d=>d.transactions[0].amount=2.5,d=>d.transactions.push(d.transactions[0]),d=>d.transactions[0].note={html:'x'},d=>d.transactions[0].date='2026-02-30',d=>d.extra='no']){const d=budget();change(d);assert.throws(()=>core.validate('budget',d));}});
