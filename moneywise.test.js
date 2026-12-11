@@ -17,6 +17,7 @@ test('budget reflection follows only the selected month and the owned budget doc
  assert.match(core.budgetReflection(d,'2026-12').title,/Jeda/);
  d.budgets['Makan & minum']=10000;
  assert.match(core.budgetReflection(d,'2026-12').question,/Makan & minum/);
+ assert.match(core.budgetReflection(d,'2026-12','en').question,/Food & drinks/);
 });
 test('no-spend counts essential-only days without claiming real savings',()=>{const s=core.challengeSummary(challenge());assert.deepEqual(s,{recorded:3,success:2,estimated:40000,spent:40000});});
 test('challenge reflection uses only the challenge journal and never a budget license',()=>{
@@ -24,6 +25,7 @@ test('challenge reflection uses only the challenge journal and never a budget li
  assert.match(core.challengeReflection(challenge()).action,/pemicunya/);
  const d=challenge();d.days['2026-12-03'].urge='';
  assert.match(core.challengeReflection(d).action,/Mulai lagi/);
+ assert.match(core.challengeReflection(d,'en').action,/Start again/);
 });
 test('date helpers reject rolled over and malformed dates',()=>{assert.equal(core.validDate('2026-02-30'),false);assert.equal(core.validDate('2026-12-08'),true);assert.equal(core.addDays('2026-12-31',1),'2027-01-01');});
 test('valid demo and real document shapes pass',()=>{for(const k of ['budget','challenge']){assert.doesNotThrow(()=>core.validate(k,core.blank(k)));assert.doesNotThrow(()=>core.validate(k,core.demoData(k)));}});
