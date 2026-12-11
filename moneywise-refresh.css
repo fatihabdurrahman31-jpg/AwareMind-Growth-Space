@@ -134,7 +134,9 @@ h2,h3 { color: var(--ink); font-weight: 750; }
 .hub-welcome {
   background: linear-gradient(105deg,#30246c,#5140aa); border: 0;
   border-radius: 20px; min-height: 230px; color: white;
+  flex-direction: row; align-items: center; justify-content: space-between; gap: 20px;
 }
+.hub-welcome > div { min-width: 0; max-width: 680px; }
 .hub-welcome h1 { font: 800 clamp(24px,2.6vw,34px) Manrope,sans-serif; color: white; }
 .hub-welcome .eyebrow { color: #b9f0e1; }
 .hub-welcome p:not(.eyebrow) { color: #e3dbff; }
@@ -181,8 +183,8 @@ h2,h3 { color: var(--ink); font-weight: 750; }
   .challenge-progress strong { font-size: 46px; }
   .challenge-progress span { font-size: 12px; }
   .challenge-illustration { width: 40%; height: 181px; right: -2%; }
-  .hub-welcome { min-height: 210px; padding: 20px; }
-  .hub-welcome img { width: 100px; height: 130px; }
+  .hub-welcome { min-height: 210px; padding: 20px; gap: 8px; }
+  .hub-welcome img { width: 94px; height: 130px; flex: 0 0 94px; }
   .hub-product { padding: 20px; }
   .hub-product-preview { padding-left: 105px; height: 125px; }
   .hub-preview-mindy { width: 104px; height: 126px; }
