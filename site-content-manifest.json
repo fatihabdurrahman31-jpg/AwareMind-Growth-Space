@@ -86,17 +86,17 @@
       "kind": "text"
     },
     {
-      "key": "copy_6ad861879c8478912d46",
+      "key": "copy_9f4a36d2e84c7b1a0f22",
       "area": "Beranda & marketplace",
-      "label": "Milestone Komunitas",
-      "default": "Milestone Komunitas",
+      "label": "Menuju Mentoring Gratis",
+      "default": "Menuju Mentoring Gratis",
       "kind": "text"
     },
     {
-      "key": "copy_ea23230a70f05a70333f",
+      "key": "copy_71c690ad3a40d8fce4b1",
       "area": "Beranda & marketplace",
-      "label": "Dapatkan Webinar & Mentoring Bareng Gratis bersama saat target tercapai!",
-      "default": "Dapatkan Webinar & Mentoring Bareng Gratis bersama saat target tercapai!",
+      "label": "Sesi pertama saat 100 pembeli lunas. Sesi berikutnya saat 500 pembeli lunas.",
+      "default": "Sesi pertama saat 100 pembeli lunas. Sesi berikutnya saat 500 pembeli lunas.",
       "kind": "text"
     },
     {
