@@ -239,25 +239,26 @@
 
         <!-- Right 4 Cols: Milestone Card + Clean Non-AI Featured Bundle Card -->
         <div class="lg:col-span-4 flex flex-col gap-5">
-          <!-- Milestone Komunitas -->
+          <!-- Progress mentoring gratis berdasarkan pembeli lunas AGS -->
           <div class="surface-card rounded-[24px] p-5 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="w-7 h-7 rounded-full bg-[var(--coral-soft)] text-[var(--coral-alert)] inline-flex items-center justify-center shrink-0">
                   <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
                 </span>
-                <span class="font-extrabold text-sm text-[var(--ink-navy)]"><span data-ags-copy="copy_6ad861879c8478912d46">Milestone Komunitas</span></span>
+                <span class="font-extrabold text-sm text-[var(--ink-navy)]" data-ags-copy="copy_9f4a36d2e84c7b1a0f22">Menuju Mentoring Gratis</span>
               </div>
-              <span id="milestone-badge" class="text-xs font-extrabold text-[var(--ink-navy)]">0/100 Pembeli</span>
+              <span id="milestone-badge" class="text-lg font-extrabold text-[var(--brand-royal)]" aria-live="polite">—%</span>
             </div>
-            <p class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_ea23230a70f05a70333f">Dapatkan Webinar &amp; Mentoring Bareng Gratis bersama saat target tercapai!</span></p>
+            <p class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_71c690ad3a40d8fce4b1">Sesi pertama saat 100 pembeli lunas. Sesi berikutnya saat 500 pembeli lunas.</span></p>
             <div class="w-full h-2.5 bg-[var(--sky-soft)] rounded-full overflow-hidden">
-              <div id="milestone-bar" class="h-full bg-gradient-to-r from-[var(--sky-primary)] to-[var(--brand-royal)] rounded-full transition-all duration-500" style="width: 3%;"></div>
+              <div id="milestone-bar" class="h-full bg-gradient-to-r from-[var(--sky-primary)] to-[var(--brand-royal)] rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
             <div class="flex items-center justify-between text-xs font-bold text-[var(--ink-navy)]">
-              <span id="milestone-pct">0%</span>
-              <span id="milestone-sub" class="text-[var(--ink-muted)] font-semibold">0/100 Pembeli</span>
+              <span id="milestone-pct">Tahap 1 · target 100</span>
+              <span id="milestone-sub" class="text-[var(--ink-muted)] font-semibold">Tahap 2 · target 500</span>
             </div>
+            <p class="text-[11px] text-[var(--ink-muted)]"><strong class="text-[var(--ink-navy)]">39 <span>akun terdaftar</span></strong> <span class="whitespace-nowrap">· per 12 Des 2026</span></p>
           </div>
 
           <!-- Featured Bundle Card with Real Final HD Banner (Paket Sukses Kuliah & Karier) -->
@@ -847,10 +848,10 @@
 
     const SPACES = [
       { id: "ALL", label: "Semua 6 Ruang", icon: ICONS.all },
-      { id: "Self Space", label: "01. Self Space", icon: ICONS.self },
-      { id: "Interpersonal", label: "02. Interpersonal", icon: ICONS.inter },
-      { id: "Brain Boost", label: "03. Brain Boost", icon: ICONS.brain },
-      { id: "Money Wise", label: "04. Money Wise", icon: ICONS.money },
+      { id: "Money Wise", label: "01. Money Wise", icon: ICONS.money },
+      { id: "Self Space", label: "02. Self Space", icon: ICONS.self },
+      { id: "Interpersonal", label: "03. Interpersonal", icon: ICONS.inter },
+      { id: "Brain Boost", label: "04. Brain Boost", icon: ICONS.brain },
       { id: "Future Ready", label: "05. Future Ready", icon: ICONS.future },
       { id: "Create", label: "06. Create", icon: ICONS.create }
     ];
@@ -870,6 +871,9 @@
       { id: "cr-1", featured: false, space: "Create", tag: "Notion", bg: "from-[#E8F4FF] to-[#EFEBFD]", img: "assets/optimized/eed317229c8d21e7a477.webp", title: "Project Launchpad Kit", format: "Notion", formatLabel: "Notion / Google Docs", price: 8000, desc: "Panduan bertahap mengubah ide di kepala menjadi karya atau proyek pertama yang benar-benar selesai.", contents: ["Kanvas Validasi Ide Cepat", "Timeline Eksekusi 14 Hari", "Checklist Anti-Perfeksionisme"] },
       { id: "cr-2", featured: false, space: "Create", tag: "Canva", bg: "from-[#EFEBFD] to-[#E6F7F4]", img: "assets/optimized/901850ebf09d1133e78d.webp", title: "Portfolio & Content Canva Kit", format: "Canva", formatLabel: "Canva Template / PPT", price: 10000, desc: "Paket desain portofolio digital dan konten media sosial untuk membangun personal branding profesional.", contents: ["15+ Template Portofolio Karya", "Template Carousel Edukasi", "Panduan Storytelling Visual"] }
     ];
+    // These public, low-resolution samples come from the actual AGS products.
+    // ip-2 has no supplied source sample yet and must not show a fabricated page.
+    const PRODUCT_PREVIEW_IDS = new Set(["ss-1","ss-2","in-1","in-2","bb-1","bb-2","bb-3","fr-1","fr-2","fr-3","fr-4","cr-1","cr-2","cr-3"]);
 
     const BUNDLINGS = [
       { id: "bnd-1", img: "assets/optimized/5ec1df2aeedb47d454dc.webp", title: "Paket Anti-Stres & Rapi Uang", spaces: "Self Space + Money Wise", price: 11000, normal: 21000, items: ["Emotional Reset Workbook", "Student Budget Tracker", "30-Day No-Spend Challenge"] },
@@ -978,6 +982,8 @@
     function buildProductCard(p, isCarousel = false) {
       const owned = state.library.some(i => i.id === p.id);
       const comingSoon = !!p.comingSoon && !owned;
+      const hasSample = ["ss-1","ss-2","in-1","in-2","bb-1","bb-2","bb-3","fr-1","fr-2","fr-3","fr-4","cr-1","cr-2","cr-3"].includes(p.id);
+      const hasMoneyWiseDemo = p.id === "mw-1" || p.id === "mw-2";
       return `
         <div class="product-tile surface-card rounded-[22px] overflow-hidden flex flex-col justify-between bg-white ${isCarousel ? 'snap-start shrink-0 w-[275px] sm:w-auto' : ''}">
           <div>
@@ -988,6 +994,13 @@
                 <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] border border-[var(--border-hairline)]">${comingSoon ? 'Coming Soon' : p.tag}</span>
               </div>
               <p class="text-xs text-[var(--ink-muted)] leading-relaxed line-clamp-2">${p.desc}</p>
+              ${hasSample ? `<button type="button" onclick="openPreview('${p.id}')" class="w-full flex items-center gap-3 rounded-xl border border-[#E5DEFF] bg-[#F8F6FF] p-2 text-left hover:border-[var(--brand-royal)] transition" aria-label="Lihat cuplikan asli ${escapeProductText(p.title)}">
+                <img src="assets/product-previews/${p.id}.webp" alt="" loading="lazy" decoding="async" class="w-14 h-14 rounded-lg object-cover object-top bg-white shrink-0" />
+                <span class="text-xs font-bold text-[var(--brand-royal)]"><span>Lihat cuplikan isi asli</span> <span aria-hidden="true">→</span></span>
+              </button>` : hasMoneyWiseDemo ? `<button type="button" onclick="openPreview('${p.id}')" class="w-full flex items-center gap-3 rounded-xl border border-[#D4EAE7] bg-[#F0FAF8] p-2 text-left hover:border-[var(--teal-ok)] transition" aria-label="Coba demo ${escapeProductText(p.title)}">
+                <img src="assets/product-previews/${p.id}.webp" alt="" loading="lazy" decoding="async" class="w-14 h-14 rounded-lg object-cover object-top bg-white shrink-0" />
+                <span class="text-xs font-bold text-[var(--teal-ok)]"><span>Coba demo aplikasi</span> <span aria-hidden="true">→</span></span>
+              </button>` : ''}
             </div>
           </div>
           <div class="px-4 sm:px-5 pb-4 sm:pb-5 pt-2 space-y-3">
@@ -1006,12 +1019,16 @@
     let catalogLoaded = false;
     function renderFeatured() {
       if (typeof catalogLoaded !== "undefined" && !catalogLoaded) { document.getElementById("special-picks").hidden = true; return; }
-      const preferred = ["ss-2", "bb-1", "mw-1"];
-      const marked = PRODUCTS.filter(p => p.featured && !p.comingSoon);
-      const selected = marked.length ? marked.slice(0,3) : PRODUCTS.filter(p=>!p.comingSoon).sort((a,b) => {
+      const preferred = ["mw-1", "mw-2", "ss-2", "bb-1"];
+      const marked = PRODUCTS.filter(p => p.featured && !p.comingSoon).sort((a,b) => {
         const rank = p => preferred.includes(p.id) ? preferred.indexOf(p.id) : 99;
         return rank(a)-rank(b);
-      }).slice(0,3);
+      });
+      const fallback = PRODUCTS.filter(p=>!p.comingSoon).sort((a,b) => {
+        const rank = p => preferred.includes(p.id) ? preferred.indexOf(p.id) : 99;
+        return rank(a)-rank(b);
+      });
+      const selected = [...new Map([...fallback.filter(p=>p.id === "mw-1" || p.id === "mw-2"),...marked,...fallback].map(p=>[p.id,p])).values()].slice(0,3);
       const grid = document.getElementById("featured-grid");
       grid.innerHTML = selected.map(p => buildProductCard(p)).join("");
       grid.style.gridTemplateColumns = selected.length < 3 ? `repeat(${Math.max(1,selected.length)}, minmax(0,1fr))` : "";
@@ -1044,7 +1061,7 @@
         grid.innerHTML = `<div class="col-span-full surface-card rounded-3xl p-8 text-center text-sm text-[var(--ink-muted)]">Produk tidak ditemukan untuk filter ini. Pilih Semua 6 Ruang untuk melihat seluruh katalog.</div>`;
         return;
       }
-      grid.innerHTML = filtered.map(buildProductCard).join("");
+      grid.innerHTML = filtered.sort((a,b) => (a.space === "Money Wise" ? 0 : 1) - (b.space === "Money Wise" ? 0 : 1)).map(buildProductCard).join("");
     }
 
     function renderBundlings() {
@@ -1303,7 +1320,7 @@
     function openPreview(id) {
       const demos = {"mw-1":"student-budget-tracker.html?demo=1", "mw-2":"no-spend-challenge.html?demo=1"};
       if (Object.hasOwn(demos,id)) { location.assign(demos[id]); return; }
-      const authenticSamples = new Set(["ss-1","ss-2","in-1","in-2","bb-1","bb-2","bb-3","fr-1","fr-2","fr-3","fr-4","cr-1","cr-2","cr-3"]);
+      const authenticSamples = PRODUCT_PREVIEW_IDS;
       const p = PRODUCTS.find(x => x.id === id);
       if (!p) return;
       document.getElementById("prev-space").textContent = `${p.space} · ${p.formatLabel}`;
@@ -1855,11 +1872,17 @@
         const { data: mCount } = await sb.rpc("get_milestone_count");
         if (typeof mCount === "number") {
           state.milestoneBuyers = mCount;
-          document.getElementById("milestone-badge").textContent = `${mCount}/100 Pembeli`;
-          const sub = document.getElementById("milestone-sub");
-          if (sub) sub.textContent = `${mCount}/100 Pembeli`;
-          document.getElementById("milestone-bar").style.width = `${Math.max(3, mCount)}%`;
-          document.getElementById("milestone-pct").textContent = `${mCount}%`;
+          const secondStage = mCount > 100;
+          const percent = secondStage
+            ? Math.min(100, Math.round((mCount - 100) / 400 * 100))
+            : Math.min(100, Math.max(0, mCount));
+          document.getElementById("milestone-badge").textContent = `${percent}%`;
+          document.getElementById("milestone-bar").style.width = `${percent}%`;
+          document.getElementById("milestone-pct").textContent = secondStage
+            ? (percent === 100 ? "Tahap 2 tercapai" : "Tahap 2 · target 500")
+            : (percent === 100 ? "Tahap 1 tercapai" : "Tahap 1 · target 100");
+          // get_milestone_count() dibatasi 100 oleh database. Jangan tampilkan
+          // persentase tahap 500 sebelum sumber hitung riil tersedia.
         }
 
         } catch (counterError) { console.warn("Milestone belum tersedia:", counterError); }
