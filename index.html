@@ -239,26 +239,30 @@
 
         <!-- Right 4 Cols: Milestone Card + Clean Non-AI Featured Bundle Card -->
         <div class="lg:col-span-4 flex flex-col gap-5">
-          <!-- Progress mentoring gratis berdasarkan pembeli lunas AGS -->
-          <div class="surface-card rounded-[24px] p-5 space-y-3">
+          <!-- Community count is the lead; mentoring is a compact secondary milestone. -->
+          <div class="surface-card rounded-[24px] p-5">
+            <div class="flex items-end gap-3 border-b border-[var(--border-hairline)] pb-4">
+              <strong id="community-count" class="text-5xl sm:text-6xl font-extrabold tracking-tight leading-none text-[var(--brand-royal)] tabular-nums" aria-live="polite">39</strong>
+              <div class="min-w-0 pb-1">
+                <p class="text-sm font-extrabold text-[var(--ink-navy)]" data-ags-copy="copy_ags_growth_together">MindBuddies bertumbuh bersama Mindy</p>
+                <p class="text-xs text-[var(--ink-muted)]" data-ags-copy="copy_ags_growth_invite">Yuk, mulai langkah kecilmu di sini.</p>
+              </div>
+            </div>
+            <p id="community-count-note" class="mt-2 text-[10px] text-[var(--ink-muted)]">Data per 12 Desember 2026</p>
+            <div class="mt-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-full bg-[var(--coral-soft)] text-[var(--coral-alert)] inline-flex items-center justify-center shrink-0">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
-                </span>
-                <span class="font-extrabold text-sm text-[var(--ink-navy)]" data-ags-copy="copy_9f4a36d2e84c7b1a0f22">Menuju Mentoring Gratis</span>
+                <span class="font-bold text-xs text-[var(--ink-muted)]" data-ags-copy="copy_9f4a36d2e84c7b1a0f22">Menuju Mentoring Gratis</span>
               </div>
-              <span id="milestone-badge" class="text-lg font-extrabold text-[var(--brand-royal)]" aria-live="polite">—%</span>
+              <span id="milestone-badge" class="text-sm font-extrabold text-[var(--brand-royal)]" aria-live="polite">—%</span>
             </div>
-            <p class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_71c690ad3a40d8fce4b1">Sesi pertama saat 100 pembeli lunas. Sesi berikutnya saat 500 pembeli lunas.</span></p>
-            <div class="w-full h-2.5 bg-[var(--sky-soft)] rounded-full overflow-hidden">
+            <div class="w-full h-1.5 bg-[var(--sky-soft)] rounded-full overflow-hidden" role="progressbar" aria-label="Progres mentoring gratis" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mentoring-progress">
               <div id="milestone-bar" class="h-full bg-gradient-to-r from-[var(--sky-primary)] to-[var(--brand-royal)] rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
-            <div class="flex items-center justify-between text-xs font-bold text-[var(--ink-navy)]">
-              <span id="milestone-pct">Tahap 1 · target 100</span>
-              <span id="milestone-sub" class="text-[var(--ink-muted)] font-semibold">Tahap 2 · target 500</span>
+            <p class="text-[11px] text-[var(--ink-muted)]" data-ags-copy="copy_ags_mentoring_detail">Saat target pembeli lunas tercapai, mentoring kelompok gratis dibuka. Target pertama 100, berikutnya 500.</p>
+            <span id="milestone-pct" class="sr-only">Tahap 1 · target 100</span>
+            <span id="milestone-sub" class="sr-only">Tahap 2 · target 500</span>
             </div>
-            <p class="text-[11px] text-[var(--ink-muted)]"><strong class="text-[var(--ink-navy)]">39 <span>akun terdaftar</span></strong> <span class="whitespace-nowrap">· per 12 Des 2026</span></p>
           </div>
 
           <!-- Featured Bundle Card with Real Final HD Banner (Paket Sukses Kuliah & Karier) -->
@@ -914,6 +918,8 @@
     ];
 
     let toastTimer = null;
+    const ratingSummary = new Map();
+    const myRatings = new Map();
     let state = {
       user: null,
       pendingAction: null,
@@ -984,6 +990,7 @@
       const comingSoon = !!p.comingSoon && !owned;
       const hasSample = ["ss-1","ss-2","in-1","in-2","bb-1","bb-2","bb-3","fr-1","fr-2","fr-3","fr-4","cr-1","cr-2","cr-3"].includes(p.id);
       const hasMoneyWiseDemo = p.id === "mw-1" || p.id === "mw-2";
+      const summary = ratingSummary.get(p.id);
       return `
         <div class="product-tile surface-card rounded-[22px] overflow-hidden flex flex-col justify-between bg-white ${isCarousel ? 'snap-start shrink-0 w-[275px] sm:w-auto' : ''}">
           <div>
@@ -994,6 +1001,7 @@
                 <span class="shrink-0 text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] border border-[var(--border-hairline)]">${comingSoon ? 'Coming Soon' : p.tag}</span>
               </div>
               <p class="text-xs text-[var(--ink-muted)] leading-relaxed line-clamp-2">${p.desc}</p>
+              ${summary ? `<p class="text-xs font-bold text-[var(--ink-navy)]" aria-label="Rating ${summary.average} dari 5 berdasarkan ${summary.count} penilaian"><span class="text-amber-500" aria-hidden="true">★</span> ${summary.average.toFixed(1)} <span class="font-normal text-[var(--ink-muted)]">· ${summary.count} penilaian pembeli</span></p>` : ''}
               ${hasSample ? `<button type="button" onclick="openPreview('${p.id}')" class="w-full flex items-center gap-3 rounded-xl border border-[#E5DEFF] bg-[#F8F6FF] p-2 text-left hover:border-[var(--brand-royal)] transition" aria-label="Lihat cuplikan asli ${escapeProductText(p.title)}">
                 <img src="assets/product-previews/${p.id}.webp" alt="" loading="lazy" decoding="async" class="w-14 h-14 rounded-lg object-cover object-top bg-white shrink-0" />
                 <span class="text-xs font-bold text-[var(--brand-royal)]"><span>Lihat cuplikan isi asli</span> <span aria-hidden="true">→</span></span>
@@ -1017,6 +1025,28 @@
     }
 
     let catalogLoaded = false;
+    async function refreshCommunityCount() {
+      try {
+        const { data, error } = await sb.rpc('ags_public_community_count');
+        if (error || !Number.isSafeInteger(data) || data < 0) return;
+        document.getElementById('community-count').textContent = new Intl.NumberFormat('id-ID').format(data);
+        document.getElementById('community-count-note').hidden = true;
+      } catch (error) { console.warn('Jumlah komunitas belum tersedia:', error); }
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCommunityCount(); });
+    async function refreshRatingSummary() {
+      if (!sb) return;
+      try {
+        const {data,error} = await sb.rpc('ags_product_rating_summary');
+        if (error) return;
+        ratingSummary.clear();
+        for (const row of data || []) {
+          const average = Number(row.average_rating), count = Number(row.rating_count);
+          if (typeof row.product_id === 'string' && average >= 1 && average <= 5 && Number.isSafeInteger(count) && count > 0) ratingSummary.set(row.product_id,{average,count});
+        }
+        renderCatalog();
+      } catch (error) { console.warn('Rating belum tersedia:',error); }
+    }
     function renderFeatured() {
       if (typeof catalogLoaded !== "undefined" && !catalogLoaded) { document.getElementById("special-picks").hidden = true; return; }
       const preferred = ["mw-1", "mw-2", "ss-2", "bb-1"];
@@ -1216,6 +1246,7 @@
           const fullName = document.getElementById("auth-name").value.trim() || email.split("@")[0];
           const {data,error} = await sb.auth.signUp({email,password,options:{data:{full_name:fullName},emailRedirectTo:authRedirect}});
           if (error) throw error;
+          refreshCommunityCount();
           setAuthTab("login");
           if (data?.session?.user) { await hydrateSupabaseUser(data.session.user); closeModal("auth-modal"); showToast("Akun berhasil masuk."); }
           else showToast("Cek inbox atau spam. Jika email sudah terdaftar, gunakan Lupa Password; jangan daftar ulang.");
@@ -1511,9 +1542,42 @@
           <button type="button" onclick="openLibraryAsset(${idx}, this)" ${AGSCartStore.productAccess(item) ? '' : 'disabled'} class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
             ${item.id === "mw-1" || item.id === "mw-2" ? "Buka Aplikasi Money Wise" : "Akses Produk Kamu Di Sini"}
           </button>
+          ${PRODUCTS.some(p => p.id === item.id) ? `<div class="border-t border-[var(--border-hairline)] pt-3">
+            <p class="text-xs font-bold text-[var(--ink-navy)]">${myRatings.has(item.id) ? 'Penilaianmu' : 'Sudah mencoba? Beri rating jujur'}</p>
+            <div class="flex gap-1 mt-1" role="group" aria-label="Rating ${escapeProductText(item.title)}">
+              ${[1,2,3,4,5].map(n => `<button type="button" data-rate-product="${escapeProductText(item.id)}" data-rating="${n}" aria-label="${n} dari 5 bintang untuk ${escapeProductText(item.title)}" aria-pressed="${myRatings.get(item.id) === n}" class="text-2xl leading-none p-1 ${n <= (myRatings.get(item.id)||0) ? 'text-amber-500' : 'text-[var(--ink-muted)]'} hover:text-amber-500">${n <= (myRatings.get(item.id)||0) ? '★' : '☆'}</button>`).join('')}
+            </div>
+          </div>` : ''}
         </div>
       `).join("");
     }
+
+    document.addEventListener('click', async event => {
+      const button = event.target.closest('button[data-rate-product]');
+      if (!button || button.disabled) return;
+      const productId = button.dataset.rateProduct;
+      const rating = Number(button.dataset.rating);
+      const uid = state.user?.id;
+      if (!sb || !uid || !state.library.some(item => item.id === productId) || !Number.isInteger(rating) || rating < 1 || rating > 5) return;
+      const group = button.closest('[role="group"]');
+      const controls = [...group.querySelectorAll('button')];
+      controls.forEach(control => control.disabled = true);
+      try {
+        const query = myRatings.has(productId)
+          ? sb.from('product_ratings').update({rating}).eq('user_id',uid).eq('product_id',productId)
+          : sb.from('product_ratings').insert({user_id:uid,product_id:productId,rating});
+        const {error} = await query;
+        if (error) throw error;
+        if (state.user?.id !== uid) return;
+        myRatings.set(productId,rating);
+        renderLibrary();
+        refreshRatingSummary();
+        showToast('Terima kasih! Rating jujurmu sudah tersimpan.');
+      } catch (error) {
+        controls.forEach(control => control.disabled = false);
+        showToast('Rating belum tersimpan. Coba lagi setelah memuat ulang halaman.');
+      }
+    });
 
     // ==================== LEVEL PROGRESSION (Exact Mockup 2 Horizontal Layout) ====================
     function simulateLevel(day) {
@@ -1830,7 +1894,7 @@
       : null;
 
     if (sb) sb.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") { recoveryUserId = null; authHydrateGeneration++; state.user=null; resetJournalState(); renderCheckinView(); }
+      if (event === "SIGNED_OUT") { recoveryUserId = null; authHydrateGeneration++; state.user=null; myRatings.clear(); resetJournalState(); renderCheckinView(); }
       if (event === "PASSWORD_RECOVERY" && session?.user && !authCallbackError) {
         // The actual Supabase recovery event, not an arbitrary URL query, authorizes this screen.
         openPasswordRecovery(session);
@@ -1852,6 +1916,7 @@
         document.getElementById("catalog-grid").textContent = "Katalog belum bisa dimuat. Periksa koneksi, lalu muat ulang halaman.";
         return;
       }
+      refreshCommunityCount();
       try {
         // The public catalog must not wait for unrelated counters or a login session.
         const { data: dbProds, error: catalogError } = await sb.from("products").select("id,space,tag,title,format,format_label,price,description,contents,banner_url,is_featured,is_active,coming_soon").or("is_active.eq.true,coming_soon.eq.true");
@@ -1866,6 +1931,7 @@
         })));
         catalogLoaded = true;
         renderFeatured(); renderCatalog();
+        refreshRatingSummary();
 
         // A counter failure cannot hide the catalog.
         try {
@@ -1878,6 +1944,7 @@
             : Math.min(100, Math.max(0, mCount));
           document.getElementById("milestone-badge").textContent = `${percent}%`;
           document.getElementById("milestone-bar").style.width = `${percent}%`;
+          document.getElementById("mentoring-progress").setAttribute('aria-valuenow', String(percent));
           document.getElementById("milestone-pct").textContent = secondStage
             ? (percent === 100 ? "Tahap 2 tercapai" : "Tahap 2 · target 500")
             : (percent === 100 ? "Tahap 1 tercapai" : "Tahap 1 · target 100");
@@ -1911,6 +1978,7 @@
       const generation = ++authHydrateGeneration;
       if (state.user?.id !== authUser.id) {
         if (state.user?.id) { state.cart = []; state.pendingAction = null; AGSCartStore.clear(); }
+        myRatings.clear();
         state.library = []; state.bookings = []; resetJournalState(); state.isPremium = false;
         const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
         const badge = document.getElementById("nav-tier-badge"); badge.textContent = "FREE"; badge.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]";
@@ -1937,6 +2005,12 @@
       if (!stillCurrent()) return;
       await refreshAgsAccess({quiet:true});
       if (!stillCurrent()) return;
+      const {data:ownRatings,error:ratingError} = await sb.from('product_ratings').select('product_id,rating').eq('user_id',authUser.id);
+      if (!stillCurrent()) return;
+      if (!ratingError) {
+        myRatings.clear();
+        for (const row of ownRatings || []) myRatings.set(row.product_id,row.rating);
+      }
       const { data: wa } = await sb.from("app_settings").select("value").eq("key","wa_group_url").maybeSingle();
       if (!stillCurrent()) return;
       const waLink = document.getElementById("wa-group-link");
