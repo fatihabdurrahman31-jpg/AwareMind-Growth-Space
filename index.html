@@ -990,7 +990,7 @@
       const comingSoon = !!p.comingSoon && !owned;
       const hasSample = ["ss-1","ss-2","in-1","in-2","bb-1","bb-2","bb-3","fr-1","fr-2","fr-3","fr-4","cr-1","cr-2","cr-3"].includes(p.id);
       const hasMoneyWiseDemo = p.id === "mw-1" || p.id === "mw-2";
-      const summary = ratingSummary.get(p.id);
+      const summary = typeof ratingSummary === 'undefined' ? null : ratingSummary.get(p.id);
       return `
         <div class="product-tile surface-card rounded-[22px] overflow-hidden flex flex-col justify-between bg-white ${isCarousel ? 'snap-start shrink-0 w-[275px] sm:w-auto' : ''}">
           <div>
@@ -1033,7 +1033,7 @@
         document.getElementById('community-count-note').hidden = true;
       } catch (error) { console.warn('Jumlah komunitas belum tersedia:', error); }
     }
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCommunityCount(); });
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshCommunityCount(); });
     async function refreshRatingSummary() {
       if (!sb) return;
       try {
