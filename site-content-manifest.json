@@ -86,6 +86,20 @@
       "kind": "text"
     },
     {
+      "key": "copy_ags_growth_together",
+      "area": "Beranda & marketplace",
+      "label": "MindBuddies bertumbuh bersama Mindy",
+      "default": "MindBuddies bertumbuh bersama Mindy",
+      "kind": "text"
+    },
+    {
+      "key": "copy_ags_growth_invite",
+      "area": "Beranda & marketplace",
+      "label": "Yuk, mulai langkah kecilmu di sini.",
+      "default": "Yuk, mulai langkah kecilmu di sini.",
+      "kind": "text"
+    },
+    {
       "key": "copy_9f4a36d2e84c7b1a0f22",
       "area": "Beranda & marketplace",
       "label": "Menuju Mentoring Gratis",
@@ -93,10 +107,10 @@
       "kind": "text"
     },
     {
-      "key": "copy_71c690ad3a40d8fce4b1",
+      "key": "copy_ags_mentoring_detail",
       "area": "Beranda & marketplace",
-      "label": "Sesi pertama saat 100 pembeli lunas. Sesi berikutnya saat 500 pembeli lunas.",
-      "default": "Sesi pertama saat 100 pembeli lunas. Sesi berikutnya saat 500 pembeli lunas.",
+      "label": "Saat target pembeli lunas tercapai, mentoring kelompok gratis dibuka. Target pertama 100, berikutnya 500.",
+      "default": "Saat target pembeli lunas tercapai, mentoring kelompok gratis dibuka. Target pertama 100, berikutnya 500.",
       "kind": "text"
     },
     {
