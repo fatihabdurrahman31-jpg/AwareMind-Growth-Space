@@ -569,21 +569,34 @@
 
   <!-- ==================== MODALS (Z-INDEX STACK FIXED!) ==================== -->
   <!-- MODAL: INTIP ISI PRODUK (z-50) -->
-  <div id="preview-modal" onclick="backdropClose(event, 'preview-modal')" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 border border-[var(--border-hairline)] shadow-2xl max-h-[90vh] overflow-y-auto">
+  <div id="preview-modal" onclick="backdropClose(event, 'preview-modal')" class="hidden fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="prev-title">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl max-w-xl w-full p-5 sm:p-7 space-y-4 border border-[var(--border-hairline)] shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[var(--brand-royal)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--sky-primary)]"></span> A peek inside AGS
+      </div>
       <div class="flex items-start justify-between gap-3">
         <div>
           <span id="prev-space" class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]"></span>
-          <h3 id="prev-title" class="text-xl font-extrabold text-[var(--ink-navy)] mt-2"></h3>
+          <h3 id="prev-title" class="text-2xl font-extrabold text-[var(--ink-navy)] mt-2 leading-tight"></h3>
         </div>
-        <button type="button" onclick="closeModal('preview-modal')" class="w-8 h-8 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] font-bold">✕</button>
+        <button type="button" onclick="closeModal('preview-modal')" aria-label="Tutup Intip Isi" class="w-8 h-8 rounded-full bg-[var(--bg-canvas)] text-[var(--ink-muted)] font-bold shrink-0">✕</button>
       </div>
       <div id="prev-visual-box"></div>
+      <div id="prev-inside-box" class="hidden rounded-[22px] border border-[#E5DEFF] bg-[#F3F0FF] p-3 sm:p-4">
+        <div class="flex items-center justify-between gap-3 pb-3">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-[var(--brand-royal)]">Cuplikan halaman asli</span>
+          <span class="text-[11px] font-semibold text-[var(--ink-muted)]">Contoh tampilan</span>
+        </div>
+        <div class="rounded-xl bg-white border border-[#E5DEFF] overflow-hidden flex justify-center">
+          <img id="prev-inside-image" alt="" loading="lazy" class="block max-h-80 w-auto max-w-full object-contain" />
+        </div>
+      </div>
       <p id="prev-desc" class="text-sm text-[var(--ink-muted)] leading-relaxed"></p>
-      <div class="bg-[var(--bg-canvas)] border border-[var(--border-hairline)] rounded-2xl p-4 space-y-2">
-        <div class="text-xs font-extrabold uppercase text-[var(--brand-royal)]"><span data-ags-copy="copy_96446995208da971293c">Yang Kamu Dapatkan (Akses Lifetime)</span></div>
+      <div class="bg-[#F3F0FF] border border-[#E5DEFF] rounded-2xl p-4 space-y-2">
+        <div id="prev-contents-title" class="text-xs font-extrabold uppercase text-[var(--brand-royal)]">Tentang toolkit ini</div>
         <ul id="prev-contents" class="text-sm text-[var(--ink-navy)] space-y-1.5 list-disc list-inside"></ul>
       </div>
+      <p id="prev-preview-note" class="text-xs text-[var(--ink-muted)] leading-relaxed"></p>
       <div class="flex items-center justify-between pt-3 border-t border-[var(--border-hairline)]">
         <div>
           <div class="text-xs text-[var(--ink-muted)]"><span data-ags-copy="copy_ece6b56e3a02107a9990">Harga Satuan</span></div>
@@ -1290,22 +1303,41 @@
     function openPreview(id) {
       const demos = {"mw-1":"student-budget-tracker.html?demo=1", "mw-2":"no-spend-challenge.html?demo=1"};
       if (Object.hasOwn(demos,id)) { location.assign(demos[id]); return; }
+      const authenticSamples = new Set(["ss-1","ss-2","in-1","in-2","bb-1","bb-2","bb-3","fr-1","fr-2","fr-3","fr-4","cr-1","cr-2","cr-3"]);
       const p = PRODUCTS.find(x => x.id === id);
       if (!p) return;
       document.getElementById("prev-space").textContent = `${p.space} · ${p.formatLabel}`;
       document.getElementById("prev-title").textContent = p.title;
-      document.getElementById("prev-visual-box").innerHTML = buildProductVisual(p, true);
+      const matchedCover = p.previewImg !== undefined ? p.previewImg : p.img;
+      document.getElementById("prev-visual-box").innerHTML = `<div class="rounded-[22px] bg-[#F3F0FF] p-2.5 sm:p-3 border border-[#E5DEFF]">${buildProductVisual({...p, img: matchedCover}, true)}</div>`;
+      const sample = document.getElementById("prev-inside-box");
+      const sampleImage = document.getElementById("prev-inside-image");
+      sample.classList.toggle("hidden", !authenticSamples.has(id));
+      if (authenticSamples.has(id)) {
+        sampleImage.src = `assets/product-previews/${id}.webp`;
+        sampleImage.alt = `Cuplikan halaman asli ${p.title}`;
+      } else {
+        sampleImage.removeAttribute("src");
+        sampleImage.alt = "";
+      }
       document.getElementById("prev-desc").textContent = p.desc;
       document.getElementById("prev-price").textContent = formatRp(p.price);
       const contentsList = document.getElementById("prev-contents");
       contentsList.replaceChildren();
       const owned = !!state.user && state.library.some(item => item.id === p.id);
-      if (owned) {
+      if (owned && p.contents.length) {
+        document.getElementById("prev-contents-title").textContent = "Yang kamu dapatkan";
         for (const content of p.contents) { const li = document.createElement("li"); li.textContent = String(content); contentsList.append(li); }
       } else {
-        for (let i = 0; i < Math.min(3, p.contents.length || 3); i++) { const li = document.createElement("li"); li.className = "select-none blur-[3px]"; li.textContent = "Materi Growth Toolkit"; li.setAttribute("aria-hidden", "true"); contentsList.append(li); }
-        const notice = document.createElement("li"); notice.className = "list-none text-xs font-bold text-[var(--brand-royal)]"; notice.textContent = "Detail lengkap terbuka setelah pembelian terverifikasi."; contentsList.append(notice);
+        document.getElementById("prev-contents-title").textContent = "Tentang toolkit ini";
+        const format = document.createElement("li"); format.textContent = `Format: ${p.formatLabel}`; contentsList.append(format);
+        const category = document.createElement("li"); category.textContent = `Growth Space: ${p.space}`; contentsList.append(category);
       }
+      document.getElementById("prev-preview-note").textContent = owned
+        ? "Produk ini sudah ada di Library Saya. Buka dari Library untuk melihat isi lengkapnya."
+        : authenticSamples.has(id)
+          ? "Cuplikan ini diambil dari file produk asli. Isi lengkap terbuka melalui Library setelah pembelian diverifikasi."
+          : "Cuplikan halaman produk ini belum tersedia. Informasi katalog dan akses produk lengkap ada di Library setelah pembelian diverifikasi.";
       const previewButton = document.getElementById("prev-add-btn");
       previewButton.disabled = !!p.comingSoon;
       previewButton.textContent = p.comingSoon ? "Coming Soon" : "Tambah ke Keranjang";
@@ -1810,7 +1842,9 @@
         const originals = new Map(PRODUCTS.map(p=>[p.id,p]));
         PRODUCTS.splice(0,PRODUCTS.length,...dbProds.map(dp=>({
           id:dp.id,featured:!!dp.is_featured && !!dp.is_active,comingSoon:!!dp.coming_soon&&!dp.is_active,space:dp.space,tag:dp.tag||'Toolkit',
-img:dp.banner_url||originals.get(dp.id)?.img||'',title:dp.title,          format:dp.format,formatLabel:dp.format_label,price:dp.price,
+          img:dp.banner_url||originals.get(dp.id)?.img||'',
+          previewImg:dp.banner_url||(originals.get(dp.id)?.title===dp.title?originals.get(dp.id).img:''),
+          title:dp.title,format:dp.format,formatLabel:dp.format_label,price:dp.price,
           desc:dp.description||'',contents:Array.isArray(dp.contents)?dp.contents:[]
         })));
         catalogLoaded = true;
