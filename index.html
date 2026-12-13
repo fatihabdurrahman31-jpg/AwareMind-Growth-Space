@@ -926,6 +926,7 @@
       activeSpace: "ALL",
       cart: AGSCartStore.load(),
       library: [],
+      paidProductIds: new Set(),
       isPremium: false,
       streak: 0,
       selectedMood: 4,
@@ -1314,6 +1315,7 @@
       state.cart = [];
       AGSCartStore.clear();
       state.library = [];
+      state.paidProductIds = new Set();
       state.bookings = []; resetJournalState();
       state.isPremium = false;
       const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
@@ -1542,7 +1544,7 @@
           <button type="button" onclick="openLibraryAsset(${idx}, this)" ${AGSCartStore.productAccess(item) ? '' : 'disabled'} class="w-full py-2.5 rounded-full bg-[var(--brand-royal)] text-white text-xs font-extrabold hover:bg-[var(--brand-royal-dark)]">
             ${item.id === "mw-1" || item.id === "mw-2" ? "Buka Aplikasi Money Wise" : "Akses Produk Kamu Di Sini"}
           </button>
-          ${PRODUCTS.some(p => p.id === item.id) ? `<div class="border-t border-[var(--border-hairline)] pt-3">
+          ${PRODUCTS.some(p => p.id === item.id) && state.paidProductIds.has(item.id) ? `<div class="border-t border-[var(--border-hairline)] pt-3">
             <p class="text-xs font-bold text-[var(--ink-navy)]">${myRatings.has(item.id) ? 'Penilaianmu' : 'Sudah mencoba? Beri rating jujur'}</p>
             <div class="flex gap-1 mt-1" role="group" aria-label="Rating ${escapeProductText(item.title)}">
               ${[1,2,3,4,5].map(n => `<button type="button" data-rate-product="${escapeProductText(item.id)}" data-rating="${n}" aria-label="${n} dari 5 bintang untuk ${escapeProductText(item.title)}" aria-pressed="${myRatings.get(item.id) === n}" class="text-2xl leading-none p-1 ${n <= (myRatings.get(item.id)||0) ? 'text-amber-500' : 'text-[var(--ink-muted)]'} hover:text-amber-500">${n <= (myRatings.get(item.id)||0) ? '★' : '☆'}</button>`).join('')}
@@ -1558,7 +1560,7 @@
       const productId = button.dataset.rateProduct;
       const rating = Number(button.dataset.rating);
       const uid = state.user?.id;
-      if (!sb || !uid || !state.library.some(item => item.id === productId) || !Number.isInteger(rating) || rating < 1 || rating > 5) return;
+      if (!sb || !uid || !state.library.some(item => item.id === productId) || !state.paidProductIds.has(productId) || !Number.isInteger(rating) || rating < 1 || rating > 5) return;
       const group = button.closest('[role="group"]');
       const controls = [...group.querySelectorAll('button')];
       controls.forEach(control => control.disabled = true);
@@ -1894,7 +1896,7 @@
       : null;
 
     if (sb) sb.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_OUT") { recoveryUserId = null; authHydrateGeneration++; state.user=null; myRatings.clear(); resetJournalState(); renderCheckinView(); }
+      if (event === "SIGNED_OUT") { recoveryUserId = null; authHydrateGeneration++; state.user=null; state.paidProductIds=new Set(); myRatings.clear(); resetJournalState(); renderCheckinView(); }
       if (event === "PASSWORD_RECOVERY" && session?.user && !authCallbackError) {
         // The actual Supabase recovery event, not an arbitrary URL query, authorizes this screen.
         openPasswordRecovery(session);
@@ -1979,7 +1981,7 @@
       if (state.user?.id !== authUser.id) {
         if (state.user?.id) { state.cart = []; state.pendingAction = null; AGSCartStore.clear(); }
         myRatings.clear();
-        state.library = []; state.bookings = []; resetJournalState(); state.isPremium = false;
+      state.library = []; state.paidProductIds = new Set(); state.bookings = []; resetJournalState(); state.isPremium = false;
         const waLink = document.getElementById("wa-group-link"); if (waLink) { waLink.classList.add("hidden"); waLink.removeAttribute("href"); }
         const badge = document.getElementById("nav-tier-badge"); badge.textContent = "FREE"; badge.className = "text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[var(--sky-soft)] text-[var(--sky-deep)]";
       }

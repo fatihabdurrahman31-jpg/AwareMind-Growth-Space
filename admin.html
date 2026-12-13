@@ -101,6 +101,17 @@
       </div>
     </div>
 
+    <div class="surface-card rounded-2xl p-4 sm:p-5 space-y-2" aria-live="polite">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-[var(--ink-muted)]">Nominal pesanan lunas · di luar akun demo admin</p>
+          <p id="ags-sales-amount" class="text-2xl font-extrabold text-[var(--brand-royal)]">—</p>
+        </div>
+        <p id="ags-sales-count" class="text-xs font-bold text-[var(--ink-navy)]">Login admin untuk melihat rekap.</p>
+      </div>
+      <p class="text-[11px] text-[var(--ink-muted)]">Berdasarkan status lunas di AGS. Cocokkan mutasi QRIS/DANA dan pengembalian dana sebelum menyebutnya penerimaan kas final.</p>
+    </div>
+
     <!-- Navigation Tabs -->
     <div class="flex items-center gap-2 overflow-x-auto pb-1">
       <button type="button" id="tabbtn-products" onclick="showTab('products')" class="shrink-0 px-4 py-2.5 rounded-full text-xs sm:text-sm font-extrabold bg-[var(--brand-royal)] text-white">
@@ -201,6 +212,7 @@
             <option value="Create">06. Create</option>
           </select>
         </div>
+        <p class="text-xs text-[var(--ink-muted)]">Angka “terbeli” menghitung pesanan lunas yang memuat produk ini, termasuk isi bundling. Satu pesanan dihitung satu kali per produk; akun demo admin dikecualikan.</p>
         <div id="admin-products-list" class="space-y-2.5"></div>
       </div>
     </section>
@@ -287,6 +299,8 @@
 
     let demoOrders = [];
     let milestoneCount = 0;
+    let salesSummary = null;
+    let salesGeneration = 0;
     let toastTimer = null;
 
     const formatRp = (n) => "Rp" + Number(n).toLocaleString("id-ID");
@@ -353,6 +367,7 @@
               <span class="text-[10px] font-extrabold ${p.access_url ? 'text-[var(--teal-ok)]' : 'text-[var(--amber-warn)]'}">${p.access_url ? 'Link Siap' : 'Link Belum Diisi'}</span>
             </div>
             <div class="font-extrabold text-sm text-[var(--ink-navy)] truncate">${p.title} &middot; <span class="text-[var(--brand-royal)]">${formatRp(p.price)}</span></div>
+            <div class="text-xs font-bold text-[var(--brand-royal)]">${salesSummary ? (salesSummary.counts.get(p.id) || 0) + '× terbeli' : 'Penjualan: —'}</div>
             <div class="text-[11px] text-[var(--ink-muted)] truncate">${p.description || p.desc || ""}</div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -458,8 +473,41 @@
         if (dn) document.getElementById("set-dana").value = dn.value;
       }
       renderProducts(); renderOrders(); autoSuggestId(); refreshEmailServiceStatus();
+      await loadSalesSummary();
       if (!isEditingMode && !document.getElementById("p-id").value.trim()) {
         autoSuggestId();
+      }
+    }
+
+    async function loadSalesSummary() {
+      const generation = ++salesGeneration;
+      salesSummary = null;
+      document.getElementById('ags-sales-amount').textContent = '—';
+      document.getElementById('ags-sales-count').textContent = 'Memuat rekap…';
+      if (!sb || !window.AGSSales) return;
+      try {
+        const {data:{user},error:authError} = await sb.auth.getUser();
+        if (authError || !user) throw Error('Login admin untuk melihat rekap.');
+        const {data:profile,error:roleError} = await sb.from('profiles').select('role').eq('id',user.id).single();
+        if (roleError || profile?.role !== 'admin') throw Error('Rekap penjualan hanya untuk admin.');
+        const rows = [];
+        for (let offset=0; ; offset+=500) {
+          const {data,error} = await sb.from('orders')
+            .select('status,buyer_email,total_amount,items,fulfilled_product_ids')
+            .eq('status','paid').order('created_at',{ascending:true}).range(offset,offset+499);
+          if (error) throw Error(error.message);
+          if (generation !== salesGeneration) return;
+          rows.push(...(data||[]));
+          if (!data || data.length < 500) break;
+        }
+        salesSummary = window.AGSSales.summarizePaidOrders(rows);
+        document.getElementById('ags-sales-amount').textContent = formatRp(salesSummary.amount);
+        document.getElementById('ags-sales-count').textContent = `${salesSummary.paidOrders} pesanan lunas · ${salesSummary.buyers} pembeli unik`;
+        renderProducts();
+      } catch(error) {
+        if (generation !== salesGeneration) return;
+        document.getElementById('ags-sales-count').textContent = error.message;
+        renderProducts();
       }
     }
 
@@ -643,6 +691,7 @@
       loadLiveAdminData();
     });
   </script>
+  <script type="module" src="admin-sales-browser.js"></script>
   <script src="private-storage.js" defer></script>
   <script src="commerce.js" defer></script>
   <script src="services-referral.js" defer></script>
