@@ -110,6 +110,11 @@
         <p id="ags-sales-count" class="text-xs font-bold text-[var(--ink-navy)]">Login admin untuk melihat rekap.</p>
       </div>
       <p class="text-[11px] text-[var(--ink-muted)]">Berdasarkan status lunas di AGS. Cocokkan mutasi QRIS/DANA dan pengembalian dana sebelum menyebutnya penerimaan kas final.</p>
+      <div class="border-t border-[var(--border-hairline)] pt-4 mt-3">
+        <h2 class="text-sm font-extrabold text-[var(--ink-navy)] mb-1">Penjualan per Growth Space</h2>
+        <p class="text-[11px] text-[var(--ink-muted)] mb-3">Klik ruang untuk melihat rincian produk. Bundling lintas ruang muncul pada ruang terkait, tetapi nominal total tetap dihitung sekali.</p>
+        <div id="ags-space-sales" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Rekap pembelian per Growth Space"></div>
+      </div>
     </div>
 
     <!-- Navigation Tabs -->
@@ -213,7 +218,6 @@
           </select>
         </div>
         <p class="text-xs text-[var(--ink-muted)]">Angka “terbeli” menghitung pesanan lunas yang memuat produk ini, termasuk isi bundling. Satu pesanan dihitung satu kali per produk; akun demo admin dikecualikan.</p>
-        <div id="ags-space-sales" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Rekap pembelian per Growth Space"></div>
         <div id="admin-products-list" class="space-y-2.5"></div>
       </div>
     </section>
