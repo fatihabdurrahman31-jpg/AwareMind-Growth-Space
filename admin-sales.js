@@ -14,8 +14,10 @@ export function purchasedProductIds(order) {
   return [...new Set(ids.filter(id => typeof id === 'string' && id))];
 }
 
-export function summarizePaidOrders(orders, excludedEmail = DEMO_EMAIL) {
+export function summarizePaidOrders(orders, excludedEmail = DEMO_EMAIL, products = []) {
   const counts = new Map();
+  const spaceCounts = new Map();
+  const productSpaces = new Map(products.map(p => [p.id, p.space]));
   const buyers = new Set();
   let paidOrders = 0, amount = 0;
   for (const order of orders) {
@@ -26,7 +28,13 @@ export function summarizePaidOrders(orders, excludedEmail = DEMO_EMAIL) {
     paidOrders++;
     buyers.add(email);
     amount += total;
-    for (const id of purchasedProductIds(order)) counts.set(id, (counts.get(id) || 0) + 1);
+    const spacesInOrder = new Set();
+    for (const id of purchasedProductIds(order)) {
+      counts.set(id, (counts.get(id) || 0) + 1);
+      const space = productSpaces.get(id);
+      if (space) spacesInOrder.add(space);
+    }
+    for (const space of spacesInOrder) spaceCounts.set(space, (spaceCounts.get(space) || 0) + 1);
   }
-  return {paidOrders, buyers: buyers.size, amount, counts};
+  return {paidOrders, buyers: buyers.size, amount, counts, spaceCounts};
 }

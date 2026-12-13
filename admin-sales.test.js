@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {purchasedProductIds, summarizePaidOrders} from './admin-sales.js';
+import {DEMO_EMAIL, purchasedProductIds, summarizePaidOrders} from './admin-sales.js';
 
 test('bundles count each included product once and do not multiply order revenue', () => {
   const result = summarizePaidOrders([{
@@ -28,4 +28,20 @@ test('demo and pending orders do not enter sales totals', () => {
   assert.equal(result.paidOrders,2);
   assert.equal(result.buyers,1);
   assert.deepEqual([...result.counts], [['mw-1',1],['mw-2',1]]);
+});
+
+test('a bundle counts once in each included Growth Space, without splitting or doubling revenue', () => {
+  const result = summarizePaidOrders([
+    {status:'paid',buyer_email:'buyer@example.com',total_amount:10000,items:[
+      {kind:'bundling',id:'bundle',product_ids:['mw-1','mw-2','ss-1']}
+    ],fulfilled_product_ids:['mw-1','mw-2','ss-1']},
+    {status:'paid',buyer_email:'buyer2@example.com',total_amount:5000,items:[{id:'mw-1',kind:'product'}]}
+  ], DEMO_EMAIL, [
+    {id:'mw-1',space:'Money Wise'}, {id:'mw-2',space:'Money Wise'}, {id:'ss-1',space:'Self Space'}
+  ]);
+  assert.equal(result.amount,15000);
+  assert.equal(result.spaceCounts.get('Money Wise'),2);
+  assert.equal(result.spaceCounts.get('Self Space'),1);
+  assert.equal(result.counts.get('mw-1'),2);
+  assert.equal(result.counts.get('mw-2'),1);
 });

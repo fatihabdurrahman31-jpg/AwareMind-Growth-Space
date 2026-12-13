@@ -213,6 +213,7 @@
           </select>
         </div>
         <p class="text-xs text-[var(--ink-muted)]">Angka “terbeli” menghitung pesanan lunas yang memuat produk ini, termasuk isi bundling. Satu pesanan dihitung satu kali per produk; akun demo admin dikecualikan.</p>
+        <div id="ags-space-sales" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Rekap pembelian per Growth Space"></div>
         <div id="admin-products-list" class="space-y-2.5"></div>
       </div>
     </section>
@@ -354,10 +355,36 @@
       document.getElementById("kpi-milestone").textContent = `${milestoneCount} / 100`;
     }
 
+    const SPACE_ORDER = ['Self Space','Interpersonal','Brain Boost','Money Wise','Future Ready','Create'];
+
+    function selectAdminSpace(space) {
+      document.getElementById('admin-filter-space').value = space;
+      renderProducts();
+      document.getElementById('admin-products-list').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+
+    function renderSpaceSales() {
+      document.getElementById('ags-space-sales').innerHTML = SPACE_ORDER.map((space,index) => {
+        const units = demoProducts.filter(p => p.space === space)
+          .reduce((total,p) => total + (salesSummary?.counts.get(p.id) || 0),0);
+        const orders = salesSummary?.spaceCounts.get(space) || 0;
+        return `<button type="button" onclick="selectAdminSpace('${space}')" class="text-left rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 hover:border-[var(--brand-royal)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-royal)]">
+          <span class="block text-xs font-extrabold text-[var(--ink-navy)]">${String(index+1).padStart(2,'0')}. ${space}</span>
+          <span class="block text-lg font-extrabold text-[var(--brand-royal)] mt-1">${salesSummary ? orders : '—'} <span class="text-xs font-semibold text-[var(--ink-muted)]">pesanan</span></span>
+          <span class="block text-[11px] text-[var(--ink-muted)]">${salesSummary ? units + ' produk terbeli' : 'Login admin untuk melihat rekap'}</span>
+        </button>`;
+      }).join('');
+    }
+
     function renderProducts() {
       const filter = document.getElementById("admin-filter-space").value;
-      const list = demoProducts.filter(p => filter === "ALL" || p.space === filter);
-      document.getElementById("admin-products-list").innerHTML = list.map(p => `
+      const list = demoProducts.filter(p => filter === "ALL" || p.space === filter)
+        .sort((a,b) => SPACE_ORDER.indexOf(a.space)-SPACE_ORDER.indexOf(b.space) || a.title.localeCompare(b.title,'id'));
+      let previousSpace = null;
+      document.getElementById("admin-products-list").innerHTML = list.map(p => {
+        const heading = previousSpace === p.space ? '' : `<h4 class="pt-3 text-sm font-extrabold text-[var(--brand-royal)]">${p.space}</h4>`;
+        previousSpace = p.space;
+        return heading + `
         <div class="p-3.5 rounded-2xl bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0 space-y-0.5">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -375,7 +402,9 @@
             <button type="button" onclick="deleteProduct('${p.id}')" class="px-3 py-1.5 rounded-full bg-[var(--coral-soft)] text-[var(--coral-alert)] text-xs font-bold">Hapus</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
+      renderSpaceSales();
       updateKPIs();
     }
 
@@ -500,7 +529,7 @@
           rows.push(...(data||[]));
           if (!data || data.length < 500) break;
         }
-        salesSummary = window.AGSSales.summarizePaidOrders(rows);
+        salesSummary = window.AGSSales.summarizePaidOrders(rows, window.AGSSales.DEMO_EMAIL, demoProducts);
         document.getElementById('ags-sales-amount').textContent = formatRp(salesSummary.amount);
         document.getElementById('ags-sales-count').textContent = `${salesSummary.paidOrders} pesanan lunas · ${salesSummary.buyers} pembeli unik`;
         renderProducts();
