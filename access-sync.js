@@ -21,7 +21,20 @@
     products:[...new Set((Array.isArray(i.product_ids)?i.product_ids:[]).filter(id=>typeof id==='string'&&id))].map(id=>({id,product:owned.get(id)||null}))
    })));
  }
- root.AGSAccessSync={createAccessSync,purchasedBundles};
+ function paidProductIds(orders){
+  const ids=new Set();
+  for(const order of Array.isArray(orders)?orders:[]){
+   if(order.status!=='paid')continue;
+   const fulfilled=Array.isArray(order.fulfilled_product_ids)?order.fulfilled_product_ids:[];
+   if(fulfilled.length){for(const id of fulfilled)if(typeof id==='string')ids.add(id);continue;}
+   for(const item of Array.isArray(order.items)?order.items:[]){
+    if(Array.isArray(item.product_ids)){for(const id of item.product_ids)if(typeof id==='string')ids.add(id);}
+    else if(item.kind!=='premium'&&item.kind!=='bundling'&&typeof item.id==='string')ids.add(item.id);
+   }
+  }
+  return ids;
+ }
+ root.AGSAccessSync={createAccessSync,purchasedBundles,paidProductIds};
  if(typeof document==='undefined')return;
  const $=id=>document.getElementById(id),client=typeof sb!=='undefined'?sb:null;
  if(!client||!$('view-library'))return;
@@ -98,6 +111,7 @@
  }
  const sync=createAccessSync({getUserId:()=>state.user?.id,load:async()=>{const {data,error}=await client.rpc('get_my_ags_access');if(error)throw Error(error.message);return data;},apply:data=>{
   state.library=data.library;state.bookings=data.bookings;state.isPremium=data.is_premium;
+  state.paidProductIds=paidProductIds(data.orders);
   const badge=$('nav-tier-badge');badge.textContent=data.is_premium?'PREMIUM':'FREE';
   updateBadges();renderLibrary();renderBookings();renderFeatured();renderCatalog();renderBundlings();renderBundles(data.orders,data.user_id);renderHistory(data.orders);
  }});
@@ -115,6 +129,6 @@
  const whenVisible=()=>{if(!document.hidden&&state.user&&visible())root.refreshAgsAccess({quiet:true});};
  window.addEventListener('focus',whenVisible);document.addEventListener('visibilitychange',whenVisible);
  window.addEventListener('storage',event=>{if(event.key==='ags-access-updated'&&state.user)root.refreshAgsAccess({quiet:true});});
- client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')setTimeout(()=>{state.user=null;state.cart=[];AGSCartStore.clear();state.library=[];state.bookings=[];state.isPremium=false;sync();updateBadges();renderLibrary();renderBookings();clearBundleView();status.textContent='Masuk untuk memuat koleksi akunmu.';},0);});
+ client.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT')setTimeout(()=>{state.user=null;state.cart=[];AGSCartStore.clear();state.library=[];state.paidProductIds=new Set();state.bookings=[];state.isPremium=false;sync();updateBadges();renderLibrary();renderBookings();clearBundleView();status.textContent='Masuk untuk memuat koleksi akunmu.';},0);});
  setInterval(whenVisible,30000);
 })(typeof globalThis==='undefined'?window:globalThis);
