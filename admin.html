@@ -110,9 +110,10 @@
         <p id="ags-sales-count" class="text-xs font-bold text-[var(--ink-navy)]">Login admin untuk melihat rekap.</p>
       </div>
       <p class="text-[11px] text-[var(--ink-muted)]">Berdasarkan status lunas di AGS. Cocokkan mutasi QRIS/DANA dan pengembalian dana sebelum menyebutnya penerimaan kas final.</p>
+      <p id="ags-sales-unallocated" class="text-[11px] font-semibold text-[var(--amber-warn)] hidden"></p>
       <div class="border-t border-[var(--border-hairline)] pt-4 mt-3">
         <h2 class="text-sm font-extrabold text-[var(--ink-navy)] mb-1">Penjualan per Growth Space</h2>
-        <p class="text-[11px] text-[var(--ink-muted)] mb-3">Klik ruang untuk melihat rincian produk. Bundling lintas ruang muncul pada ruang terkait, tetapi nominal total tetap dihitung sekali.</p>
+        <p class="text-[11px] text-[var(--ink-muted)] mb-3">Nominal per ruang berasal dari pesanan lunas yang seluruh produknya ada di ruang itu, termasuk bundling. Ini omzet tercatat, belum laba atau pembagian tim.</p>
         <div id="ags-space-sales" class="grid grid-cols-2 lg:grid-cols-3 gap-2.5" aria-label="Rekap pembelian per Growth Space"></div>
       </div>
     </div>
@@ -372,9 +373,11 @@
         const units = demoProducts.filter(p => p.space === space)
           .reduce((total,p) => total + (salesSummary?.counts.get(p.id) || 0),0);
         const orders = salesSummary?.spaceCounts.get(space) || 0;
+        const revenue = salesSummary?.spaceRevenue.get(space) || 0;
         return `<button type="button" onclick="selectAdminSpace('${space}')" class="text-left rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-3 hover:border-[var(--brand-royal)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--brand-royal)]">
           <span class="block text-xs font-extrabold text-[var(--ink-navy)]">${String(index+1).padStart(2,'0')}. ${space}</span>
-          <span class="block text-lg font-extrabold text-[var(--brand-royal)] mt-1">${salesSummary ? orders : '—'} <span class="text-xs font-semibold text-[var(--ink-muted)]">pesanan</span></span>
+          <span class="block text-lg font-extrabold text-[var(--brand-royal)] mt-1">${salesSummary ? formatRp(revenue) : '—'}</span>
+          <span class="block text-[11px] font-semibold text-[var(--ink-navy)]">${salesSummary ? orders + ' pesanan lunas' : 'Menunggu login admin'}</span>
           <span class="block text-[11px] text-[var(--ink-muted)]">${salesSummary ? units + ' produk terbeli' : 'Login admin untuk melihat rekap'}</span>
         </button>`;
       }).join('');
@@ -517,6 +520,7 @@
       salesSummary = null;
       document.getElementById('ags-sales-amount').textContent = '—';
       document.getElementById('ags-sales-count').textContent = 'Memuat rekap…';
+      document.getElementById('ags-sales-unallocated').hidden = true;
       if (!sb || !window.AGSSales) return;
       try {
         const {data:{user},error:authError} = await sb.auth.getUser();
@@ -536,6 +540,9 @@
         salesSummary = window.AGSSales.summarizePaidOrders(rows, window.AGSSales.DEMO_EMAIL, demoProducts);
         document.getElementById('ags-sales-amount').textContent = formatRp(salesSummary.amount);
         document.getElementById('ags-sales-count').textContent = `${salesSummary.paidOrders} pesanan lunas · ${salesSummary.buyers} pembeli unik`;
+        const unallocated = document.getElementById('ags-sales-unallocated');
+        unallocated.hidden = !salesSummary.unallocatedAmount;
+        unallocated.textContent = salesSummary.unallocatedAmount ? `${formatRp(salesSummary.unallocatedAmount)} belum dialokasikan ke ruang (misalnya bundling lintas ruang atau Premium). Menunggu aturan pembagian.` : '';
         renderProducts();
       } catch(error) {
         if (generation !== salesGeneration) return;

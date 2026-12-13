@@ -17,9 +17,10 @@ export function purchasedProductIds(order) {
 export function summarizePaidOrders(orders, excludedEmail = DEMO_EMAIL, products = []) {
   const counts = new Map();
   const spaceCounts = new Map();
+  const spaceRevenue = new Map();
   const productSpaces = new Map(products.map(p => [p.id, p.space]));
   const buyers = new Set();
-  let paidOrders = 0, amount = 0;
+  let paidOrders = 0, amount = 0, unallocatedAmount = 0;
   for (const order of orders) {
     const email = String(order.buyer_email || '').trim().toLowerCase();
     if (order.status !== 'paid' || !email || email === excludedEmail) continue;
@@ -28,13 +29,24 @@ export function summarizePaidOrders(orders, excludedEmail = DEMO_EMAIL, products
     paidOrders++;
     buyers.add(email);
     amount += total;
+    const productIds = purchasedProductIds(order);
     const spacesInOrder = new Set();
-    for (const id of purchasedProductIds(order)) {
+    for (const id of productIds) {
       counts.set(id, (counts.get(id) || 0) + 1);
       const space = productSpaces.get(id);
       if (space) spacesInOrder.add(space);
     }
     for (const space of spacesInOrder) spaceCounts.set(space, (spaceCounts.get(space) || 0) + 1);
+    // The full paid amount belongs to one space only if every line and every
+    // component is known to be in that space. Cross-space bundles and Premium
+    // wait for an explicit allocation rule; never double-count their value.
+    const items = Array.isArray(order.items) ? order.items : [];
+    const eligible = items.length > 0 && items.every(i => i && (i.kind === 'product' || i.kind === 'bundling' || (!i.kind && typeof i.id === 'string')))
+      && productIds.length > 0 && productIds.every(id => productSpaces.has(id));
+    if (eligible && spacesInOrder.size === 1) {
+      const space = [...spacesInOrder][0];
+      spaceRevenue.set(space, (spaceRevenue.get(space) || 0) + total);
+    } else unallocatedAmount += total;
   }
-  return {paidOrders, buyers: buyers.size, amount, counts, spaceCounts};
+  return {paidOrders, buyers: buyers.size, amount, counts, spaceCounts, spaceRevenue, unallocatedAmount};
 }

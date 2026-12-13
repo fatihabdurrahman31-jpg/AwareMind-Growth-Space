@@ -44,4 +44,17 @@ test('a bundle counts once in each included Growth Space, without splitting or d
   assert.equal(result.spaceCounts.get('Self Space'),1);
   assert.equal(result.counts.get('mw-1'),2);
   assert.equal(result.counts.get('mw-2'),1);
+  assert.equal(result.spaceRevenue.get('Money Wise'),5000);
+  assert.equal(result.unallocatedAmount,10000);
+});
+
+test('single-space bundle counts its discounted paid amount once for that space', () => {
+  const result = summarizePaidOrders([
+    {status:'paid',buyer_email:'buyer@example.com',total_amount:7200,
+      items:[{kind:'bundling',id:'bnd-mw',price:8000,product_ids:['mw-1','mw-2']}],
+      fulfilled_product_ids:['mw-1','mw-2']}
+  ], DEMO_EMAIL,[{id:'mw-1',space:'Money Wise'},{id:'mw-2',space:'Money Wise'}]);
+  assert.equal(result.spaceRevenue.get('Money Wise'),7200);
+  assert.equal(result.unallocatedAmount,0);
+  assert.equal([...result.spaceRevenue.values()].reduce((a,b)=>a+b,0)+result.unallocatedAmount,result.amount);
 });
